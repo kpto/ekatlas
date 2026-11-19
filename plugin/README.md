@@ -29,7 +29,8 @@ Then it hands over a fixed sequence:
 4. start `kbs console` in the background and give the user its URL — the
    iteration ledger is `/console/` (Findings, Proposals, Revisions, Evaluations),
    for decision review only;
-5. `kbs check --project project` and `kbs workflow --project project`;
+5. `kbs check --project project`, `kbs workflow --project project`, and — once a
+   target exists — `kbs run --project project`;
 6. start `kbs view` in the background on port 8786 and give the user its URL —
    the graph is at `/`;
 7. `pytest -q`, which on a fresh project fails on the two design-record tests by
@@ -40,7 +41,8 @@ Then it hands over a fixed sequence:
 
 The console stays running for the session so the user can watch the ledger fill
 with findings, proposals and revisions. The viewer stays running beside it; after
-a build, rerun `kbs workflow` and refresh it.
+a design change, rerun `kbs workflow`; after a target exists, run `kbs run` and
+refresh it.
 
 The run is a conversation, not one prompt. Each stage ends with what was done,
 what was recorded, what was assumed and one question or next command; the agent

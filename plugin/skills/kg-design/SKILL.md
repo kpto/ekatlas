@@ -95,7 +95,9 @@ relation answers it, then the tests.
 that contributes a step. The plan must show it; a one-use helper is inlined.
 
 **Add a target.** Name the consumer, add the target to `manifest.py`, and say in
-the plan review who reads it. No consumer, no target.
+the plan review who reads it. No consumer, no target. Then run
+`uv run kbs run --project project`; a declared target that is not executed is not
+an output. Read the report and the artifact it names.
 
 **Keep the ledger.** Record each decision as you take it; the chat is not the
 record. `uv run kbs finding add --observation "<what you found>" --evidence
@@ -121,6 +123,8 @@ decision; otherwise the report is a few sentences about the domain.
 - `pytest` runs the philosophy gate; a failure means change the declaration, not
   the test.
 - `kbs workflow` shows the plan; every step must be one you can name.
+- `uv run kbs run --project project` executes the plan; a plan that is not run is
+  not a graph. Read its report and the artifact it names.
 - For every target, name its consumer.
 - The decisions are in the iteration ledger (`uv run kbs revision list`), not
   only in the conversation.

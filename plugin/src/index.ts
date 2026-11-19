@@ -286,9 +286,13 @@ Steps, in order:
    \`cd ${projectDirectory} && mkdir -p .kbs && setsid uv run kbs view --snapshot build/workflow_plan.json --host 127.0.0.1 --port 8786 --no-open > .kbs/view.log 2>&1 < /dev/null &\`
    The graph is at \`http://127.0.0.1:8786/\`. Keep it running beside the
    console; the console is for decisions and the viewer is for the graph. If
-   8786 is taken, pick the next free port and report it. After a build, rerun
-   \`uv run kbs workflow --project project\` and tell the user to refresh the
-   viewer.
+   8786 is taken, pick the next free port and report it. After a design change,
+   rerun \`uv run kbs workflow --project project\` and tell the user to refresh
+   the viewer.
+6c. When the project has a target, \`uv run kbs run --project project\` executes
+   the declared plan and writes the artifact the target names. On a fresh
+   scaffold with no target there is nothing to write. Read the report; if it
+   fails, fix the declaration it names.
 7. \`uv run pytest -q\`
 
 Step 7 is expected to fail on a fresh project: the template's tests demand an
@@ -333,6 +337,8 @@ Rules:
 - Add a target only when the purpose names a consumer; no consumer, no target.
 - Leave the console running for the whole session. Do not stop it at the end of a
   turn; it is how the user watches the decisions arrive.
+- A plan that is not run is not a graph. Once a target exists,
+  \`uv run kbs run --project project\` must produce the artifact it names.
 - End each turn with: what the user can now see or decide, what you recorded in
   one line, what you assumed, both URLs if they are running (decisions and
   graph), and the one question or next command. Keep it short; it is a report to
