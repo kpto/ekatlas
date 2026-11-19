@@ -2,7 +2,7 @@
 
 The OpenCode entry point for a `kg-build-system` project.
 
-It adds one command, with two entries:
+It adds two commands: `/kbs_init` and `/kbs_auto`.
 
 ```
 /kbs_init                    # read the workspace, propose, wait for correction
@@ -20,6 +20,19 @@ when the workspace is already a kg-build-system project.
   chosen. It records it as accepted, starts the first layer in that same turn,
   and asks only when a missing fact blocks it: the data, the scope, or who reads
   it.
+
+### Autonomous mode
+
+```
+/kbs_auto <task>     # work the task to the revision boundary
+/kbs_auto on         # continue the current task
+/kbs_auto off        # leave the mode
+```
+
+In autonomous mode the agent declares, builds, runs and tests without asking
+between layers. It stops immediately before `kbs revision record` and presents
+the candidate revision — proposals, gates and artifacts — for approval. It never
+records the revision itself.
 
 Then it hands over a fixed sequence:
 

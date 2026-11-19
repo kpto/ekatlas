@@ -36,6 +36,13 @@ A target is a consumer: add it only when the graph's purpose names who consumes 
 Read only this workspace and the sources the user names; use the framework checkout inside it.
 Run \`kbs check\` and the project tests before reporting done.`
 
+const AUTONOMY = `AUTONOMOUS MODE. Work the user's request to completion without asking for approval between layers.
+- Read the data and make the semantic decisions yourself; state an assumption instead of asking, unless a missing fact blocks you.
+- Declare sources, records, edges, derived relations and the target; run \`kbs check\`, \`kbs workflow\`, \`kbs run --project project\` and \`pytest\`; reconcile the outputs.
+- Fix a failure by changing the declaration, never the test or a built artifact; rerun until the gates pass.
+- Record findings and proposals as you go.
+- Stop immediately before \`kbs revision record\`. Do not create the revision. Present the candidate revision - proposals, gates and artifacts - and wait for the user's approval.`
+
 type QueuedRequest = {
   id?: string
   text?: unknown
@@ -383,6 +390,7 @@ export default Plugin.define({
     // and after a session loses its history, not on every prompt. The five
     // invariants in `context` are what ride every request.
     const skillAttached = new Set<string>()
+    const autonomous = new Set<string>()
     const designPrompt = /\b(node|edge|relation|binding|module|target|schema|meaning|declar\w*|adapter|record|graph)\b/i
 
     await ctx.session.hook("prompt", (event: any) => {
@@ -443,6 +451,53 @@ export default Plugin.define({
           }
           input.skills = [{ id: SKILL_ID }]
           await ctx.session.prompt(input)
+        },
+      })
+
+      editor.add({
+        name: "kbs_auto",
+        description:
+          "Run the current task to the revision boundary without asking between layers",
+        execute: async ({ sessionID, prompt, delivery }) => {
+          const project = findProject(directory)
+          if (!project) {
+            throw new Error(
+              "/kbs_auto expects a kg-build-system project; run /kbs_init first",
+            )
+          }
+          const key = String(sessionID)
+          const text =
+            typeof prompt.text === "string" ? prompt.text.trim() : ""
+
+          if (text.toLowerCase() === "off") {
+            autonomous.delete(key)
+            await ctx.session.instructions.entry
+              .remove({ sessionID, key: "kbs:autonomy" })
+              .catch(() => undefined)
+            await ctx.session.prompt({
+              sessionID,
+              text: "Autonomous mode is off.",
+              delivery,
+            })
+            return
+          }
+
+          autonomous.add(key)
+          await ctx.session.instructions.entry.put({
+            sessionID,
+            key: "kbs:autonomy",
+            value: AUTONOMY,
+          })
+
+          const task = text.toLowerCase() === "on" ? "" : text
+          await ctx.session.prompt({
+            sessionID,
+            text: task
+              ? `Autonomous mode is on. Work this request to the revision boundary:\n\n${task}\n\nDo not stop between layers; stop immediately before \`kbs revision record\` and present the candidate revision.`
+              : "Autonomous mode is on. Continue the current task to the revision boundary; stop immediately before \`kbs revision record\` and present the candidate revision.",
+            skills: [{ id: SKILL_ID }],
+            delivery,
+          })
         },
       })
     })
