@@ -235,11 +235,13 @@ missing, not the code.
 - The workbench opens on a bannerless tutorial document that reads the design
   from the whole argument to one record and its build: the Explorer and Graph
   document, a record's constitution with the two axes in one card, then the
-  Workflow. Each step uses a real viewer screenshot, and a change to a shown
-  surface refreshes its screenshot. One primary action pinned below the reading
-  column opens the Graph, and the tutorial stays open beside the graph it opens.
-  Closing the last document returns to the tutorial, so the tab strip is never
-  empty.
+  Workflow. Each step uses a real viewer screenshot with numbered pins and a
+  side comment for every named component; a change to a shown surface refreshes
+  the screenshot and its comments. The comments sit beside the image on a wide
+  surface and below it when the image would be too small. One primary action
+  pinned below the reading column opens the Graph, and the tutorial stays open
+  beside the graph it opens. Closing the last document returns to the tutorial,
+  so the tab strip is never empty.
 - Every concept detail ends with **Involved steps**: the shared workflow DAG
   narrowed to the steps that participate. A small subset is the step DAG; a
   large subset collapses to workflow components with their step counts. The card
