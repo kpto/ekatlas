@@ -71,6 +71,9 @@ export function EditorTabs({
           const active = tab.id === state.activeTabId;
           const title = documentTitle(tab.document);
           const concept = tabConcept(tab);
+          const closable =
+            !tab.pinned &&
+            !(tab.document.kind === "tutorial" && state.tabs.length === 1);
           return (
             <div
               key={tab.id}
@@ -102,7 +105,7 @@ export function EditorTabs({
                 <ConceptGlyph concept={concept} className="size-3" />
                 <span className={styles.tabTitle}>{title}</span>
               </button>
-              {tab.pinned ? null : (
+              {closable ? (
                 <button
                   type="button"
                   className={styles.tabClose}
@@ -112,7 +115,7 @@ export function EditorTabs({
                 >
                   <X aria-hidden className="size-3" />
                 </button>
-              )}
+              ) : null}
             </div>
           );
         })}

@@ -526,4 +526,53 @@ describe("workbench documents and geometry", () => {
     ]);
     expect(activeTitle(closed)).toBe("Tutorial");
   });
+
+  it("returns to the tutorial when the last document closes", () => {
+    let current = workbenchReducer(state(), { type: "show-graph" });
+    const tutorial = current.tabs.find(
+      (tab) => tab.document.kind === "tutorial",
+    )!;
+    current = workbenchReducer(current, {
+      type: "close-tab",
+      tabId: tutorial.id,
+    });
+    expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
+      "fixture_graph",
+    ]);
+
+    current = workbenchReducer(current, {
+      type: "close-tab",
+      tabId: current.activeTabId,
+    });
+    expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
+      "Tutorial",
+    ]);
+    expect(current.tabs[0].document).toEqual({ kind: "tutorial" });
+    expect(activeTitle(current)).toBe("Tutorial");
+
+    // The closed graph stays in history and reopens as a preview view.
+    const back = workbenchReducer(current, { type: "back" });
+    expect(activeTitle(back)).toBe("fixture_graph");
+    expect(back.tabs.map((tab) => documentTitle(tab.document))).toEqual([
+      "Tutorial",
+      "fixture_graph",
+    ]);
+    expect(
+      back.tabs.find(
+        (tab) => documentTitle(tab.document) === "fixture_graph",
+      )?.preview,
+    ).toBe(true);
+  });
+
+  it("keeps the tutorial when it is the only document", () => {
+    const initial = state();
+    const closed = workbenchReducer(initial, {
+      type: "close-tab",
+      tabId: initial.activeTabId,
+    });
+    expect(closed).toBe(initial);
+    expect(closed.tabs.map((tab) => documentTitle(tab.document))).toEqual([
+      "Tutorial",
+    ]);
+  });
 });

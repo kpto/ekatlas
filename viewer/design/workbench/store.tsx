@@ -158,14 +158,18 @@ function previewId(selection: SubjectSelection): string {
   return `preview:${selectionSignature(selection)}`;
 }
 
+const TUTORIAL_TAB_ID = "tutorial";
+
+/** The tutorial is the workbench's fallback document. */
+function tutorialTab(): WorkbenchTab {
+  return { id: TUTORIAL_TAB_ID, document: { kind: "tutorial" } };
+}
+
 export function createWorkbenchState(
   snapshot: ViewerSnapshot,
   index: ViewerIndex,
 ): WorkbenchState {
-  const tutorial: WorkbenchTab = {
-    id: "tutorial",
-    document: { kind: "tutorial" },
-  };
+  const tutorial = tutorialTab();
   return {
     snapshot,
     index,
@@ -211,7 +215,7 @@ function tabForDocument(
   preview = false,
 ): WorkbenchTab {
   if (document.kind === "tutorial") {
-    return { id: "tutorial", document };
+    return tutorialTab();
   }
   return {
     id: preview ? previewId(document.selection) : subjectId(document.selection),
@@ -448,7 +452,13 @@ export function workbenchReducer(
       const remaining = state.tabs.filter(
         (candidate) => candidate.id !== action.tabId,
       );
-      if (!remaining.length) return state;
+      if (!remaining.length) {
+        // The tutorial is the fallback: closing every document returns here.
+        if (tab.document.kind === "tutorial") return state;
+        const tutorial = tutorialTab();
+        const next = { ...state, tabs: [tutorial], activeTabId: tutorial.id };
+        return { ...next, ...pushHistory(next, tutorial.document) };
+      }
       const nextActive = nextActiveAfterClose(state, action.tabId);
       if (!nextActive) return state;
       if (nextActive.id === state.activeTabId) {
