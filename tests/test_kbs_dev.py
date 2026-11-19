@@ -35,12 +35,26 @@ def test_dev_env_reads_only_the_two_commands(tmp_path: Path) -> None:
     assert config.command("console") == "node scripts/dev-server.mjs viewer/console"
 
 
-def test_dev_env_requires_a_command(tmp_path: Path) -> None:
+def test_dev_env_defaults_a_missing_command(tmp_path: Path) -> None:
     env = tmp_path / ".env"
     env.write_text("KBS_DEV_VIEWER=viewer\n", encoding="utf-8")
     config = load_dev_config(env)
-    with pytest.raises(ValueError, match="KBS_DEV_CONSOLE"):
-        config.command("console")
+    assert config.command("viewer") == "viewer"
+    assert config.command("console") == "node scripts/dev-server.mjs viewer/console"
+
+
+def test_dev_env_uses_shipped_commands_without_a_file(tmp_path: Path) -> None:
+    config = load_dev_config(tmp_path / "missing.env")
+    assert config.cwd == tmp_path
+    assert config.command("viewer") == "node scripts/dev-server.mjs viewer/design"
+    assert config.command("console") == "node scripts/dev-server.mjs viewer/console"
+
+
+def test_dev_env_rejects_an_empty_command(tmp_path: Path) -> None:
+    env = tmp_path / ".env"
+    env.write_text("KBS_DEV_VIEWER=\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="KBS_DEV_VIEWER is empty"):
+        load_dev_config(env)
 
 
 def test_route_for_uses_the_longest_prefix() -> None:

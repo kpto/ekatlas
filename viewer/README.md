@@ -12,8 +12,22 @@ Install once from this directory:
 
 ```console
 cd viewer
-npm install
+npm ci
 ```
+
+## Source checkout without a wheel
+
+A source checkout needs no wheel and no static build:
+
+```console
+cd viewer && npm ci
+cd .. && kbs view --dev
+```
+
+`kbs view --dev` uses the shipped `scripts/dev-server.mjs viewer/design`
+command. The framework `.env` is optional: it overrides the shipped viewer and
+console commands when present. `kbs console --dev` starts both the viewer and
+the console.
 
 ## Build and serve
 
@@ -36,16 +50,16 @@ snapshot. Node is not required at runtime.
 
 ## Dev mode
 
-`kbs view --dev` and `kbs console --dev` read the untracked framework-repo
-`.env`:
+`kbs view --dev` and `kbs console --dev` use the shipped source commands. The
+untracked framework-repo `.env` is optional and overrides them:
 
 ```dotenv
 KBS_DEV_VIEWER="node scripts/dev-server.mjs viewer/design"
 KBS_DEV_CONSOLE="node scripts/dev-server.mjs viewer/console"
 ```
 
-Each command runs from the `.env` directory and must print its port as the first
-line. `kbs` reads that port, waits for the server, and serves the snapshot and
+Each command runs from the framework repository root (the `.env` directory when
+present) and must print its port as the first line. `kbs` reads that port, waits for the server, and serves the snapshot and
 API itself. The proxy binds `127.0.0.1:8000`, or the next free port in
 `8001–8010`. HTTP and the Next HMR WebSocket are proxied.
 

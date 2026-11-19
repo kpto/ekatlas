@@ -9,6 +9,12 @@ VIEWER_KEY = "KBS_DEV_VIEWER"
 CONSOLE_KEY = "KBS_DEV_CONSOLE"
 _KEYS = {VIEWER_KEY, CONSOLE_KEY}
 
+# The source checkout ships these commands. .env overrides either one.
+DEFAULT_COMMANDS = {
+    VIEWER_KEY: "node scripts/dev-server.mjs viewer/design",
+    CONSOLE_KEY: "node scripts/dev-server.mjs viewer/console",
+}
+
 
 @dataclass(frozen=True)
 class DevConfig:
@@ -45,15 +51,16 @@ def _unquote(value: str) -> str:
 
 
 def load_dev_config(path: Path | None = None) -> DevConfig:
-    """Load only KBS_DEV_VIEWER and KBS_DEV_CONSOLE from .env."""
+    """Load the dev commands, falling back to the shipped source commands.
+
+    The framework repo's ``.env`` is optional: it overrides one or both of the
+    commands without requiring a wheel or a static viewer build.
+    """
 
     file = (path or env_path()).resolve()
+    commands = dict(DEFAULT_COMMANDS)
     if not file.is_file():
-        raise ValueError(
-            f"dev mode requires {file}; it is the framework repo's untracked .env "
-            "with KBS_DEV_VIEWER and KBS_DEV_CONSOLE"
-        )
-    commands: dict[str, str] = {}
+        return DevConfig(path=file, cwd=file.parent, commands=commands)
     for number, raw in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):

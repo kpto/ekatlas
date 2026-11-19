@@ -17,20 +17,26 @@ sources:
 ---
 
 > [!lede]
-> `kbs view --dev` and `kbs console --dev` read the framework repository's
-> untracked `.env`, start the developer's own viewer and console commands, and
-> put both behind one reverse proxy. `kbs` keeps the snapshot and project API.
+> `kbs view --dev` and `kbs console --dev` start the shipped source viewer and
+> console commands, or their framework `.env` overrides, and put them behind one
+> reverse proxy. `kbs` keeps the snapshot and project API.
 
 ## Configuration
 
-The file is `<framework-repo>/.env` and is untracked. It has exactly two keys:
+The source checkout ships these commands:
 
 ```dotenv
 KBS_DEV_VIEWER="node scripts/dev-server.mjs viewer/design"
 KBS_DEV_CONSOLE="node scripts/dev-server.mjs viewer/console"
 ```
 
-Both commands run with the `.env` directory as their working directory. The
+They are used when `<framework-repo>/.env` is absent or omits a key. The
+untracked `.env` overrides either command; it is not required for the shipped
+viewer and console. Install the frontend dependencies once with
+`cd viewer && npm ci`, then run `kbs view --dev` or `kbs console --dev`.
+
+Both commands run with the framework repository root as their working
+directory, which is also the `.env` directory when that file exists. The
 command owns its framework and its port.
 
 ## First-line port contract

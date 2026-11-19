@@ -63,11 +63,17 @@ kbs generate --project . --watch --debounce 500
 
 ## `kbs view`
 
-`kbs view` serves the bundled design viewer for one project artifact. A wheel
-ships the static viewer build under `kg_build_system/viewer_dist`; a source
-checkout serves `viewer/design/out`. The command starts one local HTTP server:
-the viewer at `/`, the snapshot at `/snapshot`, and opens the viewer. Node is not
-required at runtime.
+`kbs view` serves the design viewer for one project artifact. A wheel ships the
+static viewer build under `kg_build_system/viewer_dist`. From a source checkout
+there are two paths, and neither needs a wheel:
+
+- `kbs view --dev` runs the shipped Next dev command after `cd viewer && npm ci`;
+  no static build and no `.env` are required.
+- build `viewer/design/out` with `npm run build:static --workspace design`, then
+  run `kbs view` as a static server.
+
+The static command serves the viewer at `/` and the snapshot at `/snapshot`, and
+opens the viewer. Node is not required at runtime once the static build exists.
 
 | Flag | Effect |
 | --- | --- |
@@ -76,18 +82,17 @@ required at runtime.
 | `--host ADDRESS` | Bind address; defaults to `127.0.0.1`. |
 | `--port PORT` | Port to serve on; defaults to `8001`, or `8000` in dev mode. |
 | `--no-open` | Do not open a browser. |
-| `--dev` | Run the viewer command from the framework `.env` and reverse-proxy it; the default port is 8000. |
+| `--dev` | Run the shipped viewer dev command, or the framework `.env` override, and reverse-proxy it; the default port is 8000. |
 
 `kbs view` serves the snapshot at `/snapshot`. It never falls back to a bundled
 sample: with no `--snapshot` and no `build/workflow_plan.json`, it exits with an
 error and asks for a plan.
 
-The command does not start Next and knows nothing about the viewer source.
-`--dev` is the framework-maintainer path: the untracked `.env` at the framework
-repo root supplies `KBS_DEV_VIEWER` and `KBS_DEV_CONSOLE`, each command prints
-its port on the first line, and `kbs` proxies the dev UI while serving the
-snapshot itself. One dev server per app is shared by every `kbs` session in the
-checkout and stops when the last session exits.
+The static command does not start Next and knows nothing about the viewer source.
+`--dev` is the source path: the shipped `scripts/dev-server.mjs` commands, or
+their `.env` overrides, print their port on the first line, and `kbs` proxies the
+dev UI while serving the snapshot itself. One dev server per app is shared by
+every `kbs` session in the checkout and stops when the last session exits.
 
 The wheel build compiles the viewer with `npm ci` and `npm run build:static`.
 `KBS_SKIP_VIEWER_BUILD=1` uses an existing `viewer/design/out`, `KBS_SKIP_VIEWER_INSTALL=1`

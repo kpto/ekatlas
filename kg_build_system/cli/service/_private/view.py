@@ -100,8 +100,10 @@ def _assets() -> Path:
     if (source / "index.html").exists():
         return source
     raise ValueError(
-        "the viewer assets are not available; install a wheel with viewer_dist "
-        "or build viewer/design/out with `npm run build:static`"
+        "the viewer assets are not available. From a source checkout run "
+        "`cd viewer && npm ci`, then `kbs view --dev`; or build "
+        "viewer/design/out with `npm run build:static --workspace design`; "
+        "or install a wheel with viewer_dist"
     )
 
 

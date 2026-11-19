@@ -330,16 +330,18 @@ def serve(
     project.ensure()
     if _asset_root(VIEWER_DIST, VIEWER_SOURCE) is None:
         raise ValueError(
-            "design viewer assets are missing; viewer/ is the npm workspace root. "
-            "From the repository run:\n"
+            "design viewer assets are missing. From the repository run:\n"
             "  cd viewer && npm ci\n"
+            "  kbs console --dev\n"
+            "Or build the static export with:\n"
             "  npm run build:static --workspace design"
         )
     if _asset_root(CONSOLE_DIST, CONSOLE_SOURCE) is None:
         raise ValueError(
-            "console assets are missing; viewer/ is the npm workspace root. "
-            "From the repository run:\n"
+            "console assets are missing. From the repository run:\n"
             "  cd viewer && npm ci\n"
+            "  kbs console --dev\n"
+            "Or build the static export with:\n"
             "  npm run build:static --workspace console"
         )
     server = ThreadingHTTPServer((host, port), make_handler(project))

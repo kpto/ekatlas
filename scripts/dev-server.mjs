@@ -207,7 +207,9 @@ function nextBinary(appDir) {
   ];
   const found = candidates.find(existsSync);
   if (!found) {
-    throw new Error(`next is not installed for ${appDir}`);
+    throw new Error(
+      `next is not installed for ${appDir}; run \`npm ci\` in ${path.dirname(appDir)}`,
+    );
   }
   return found;
 }
