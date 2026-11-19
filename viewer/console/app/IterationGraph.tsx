@@ -358,6 +358,242 @@ function Modal({
   );
 }
 
+function usePanZoom({
+  width,
+  height,
+  mode,
+  latestX,
+  latestY,
+}: {
+  width: number;
+  height: number;
+  mode: "fit" | "latest";
+  latestX?: number;
+  latestY?: number;
+}) {
+  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const panRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const padding = 60;
+
+  const measure = useCallback((node: HTMLDivElement | null) => {
+    canvasRef.current = node;
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    if (!node) return;
+    const update = () =>
+      setSize({ width: node.clientWidth, height: node.clientHeight });
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    observerRef.current = observer;
+  }, []);
+
+  useEffect(() => () => observerRef.current?.disconnect(), []);
+
+  const fit = useCallback(() => {
+    if (!width || !height || !size.width || !size.height) return;
+    const k = Math.max(
+      0.01,
+      Math.min(
+        1,
+        (size.width - padding * 2) / width,
+        (size.height - padding * 2) / height,
+      ),
+    );
+    setView({
+      k,
+      x: (size.width - width * k) / 2,
+      y: (size.height - height * k) / 2,
+    });
+  }, [width, height, size]);
+
+  const openLatest = useCallback(() => {
+    if (!width || !height || !size.width || !size.height) return;
+    const k = Math.min(
+      1,
+      (size.width - padding * 2) / width,
+      (size.height - padding * 2) / height,
+    );
+    if (k >= 1) {
+      setView({
+        k: 1,
+        x: (size.width - width) / 2,
+        y: (size.height - height) / 2,
+      });
+      return;
+    }
+    const top = latestY ?? 0;
+    setView({
+      k: 1,
+      x: latestX === undefined ? 0 : size.width / 2 - (latestX + CARD_W / 2),
+      y: padding - top,
+    });
+  }, [width, height, size, latestX, latestY]);
+
+  const frame = mode === "latest" ? openLatest : fit;
+  useEffect(() => {
+    frame();
+  }, [frame]);
+
+  useEffect(() => {
+    const element = canvasRef.current;
+    if (!element) return;
+    const target: HTMLDivElement = element;
+    function onWheel(event: WheelEvent) {
+      event.preventDefault();
+      setView((current) => {
+        const px = event.clientX - target.getBoundingClientRect().left;
+        const py = event.clientY - target.getBoundingClientRect().top;
+        const k = Math.min(
+          1.8,
+          Math.max(0.2, current.k * Math.exp(-event.deltaY * 0.0015)),
+        );
+        const ratio = k / current.k;
+        return {
+          k,
+          x: px - (px - current.x) * ratio,
+          y: py - (py - current.y) * ratio,
+        };
+      });
+    }
+    target.addEventListener("wheel", onWheel, { passive: false });
+    return () => target.removeEventListener("wheel", onWheel);
+  }, [width, height]);
+
+  function zoomBy(factor: number) {
+    setView((current) => {
+      const k = Math.min(1.8, Math.max(0.2, current.k * factor));
+      const cx = size.width / 2;
+      const cy = size.height / 2;
+      const ratio = k / current.k;
+      return {
+        k,
+        x: cx - (cx - current.x) * ratio,
+        y: cy - (cy - current.y) * ratio,
+      };
+    });
+  }
+
+  function startPan(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    panRef.current = { x: event.clientX, y: event.clientY, moved: false };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // A synthetic pointer has no capture; dragging still works.
+    }
+  }
+
+  function movePan(event: React.PointerEvent<HTMLDivElement>) {
+    const pan = panRef.current;
+    if (!pan) return;
+    const dx = event.clientX - pan.x;
+    const dy = event.clientY - pan.y;
+    if (Math.abs(dx) + Math.abs(dy) > 2) pan.moved = true;
+    pan.x = event.clientX;
+    pan.y = event.clientY;
+    setView((current) => ({ ...current, x: current.x + dx, y: current.y + dy }));
+  }
+
+  function endPan(event: React.PointerEvent<HTMLDivElement>) {
+    panRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  return { measure, view, zoomBy, fit, openLatest, startPan, movePan, endPan };
+}
+
+function GraphViewport({
+  nodes,
+  edges,
+  scene,
+  onOpen,
+  mode,
+  latestId,
+  topLeft,
+  ariaLabel,
+  showLatest = false,
+}: {
+  nodes: LineageNode[];
+  edges: LineageEdge[];
+  scene: Scene | null;
+  onOpen: (id: string) => void;
+  mode: "fit" | "latest";
+  latestId?: string;
+  topLeft?: React.ReactNode;
+  ariaLabel: string;
+  showLatest?: boolean;
+}) {
+  const latest = latestId ? scene?.nodes.get(latestId) : undefined;
+  const pan = usePanZoom({
+    width: scene?.width ?? 0,
+    height: scene?.height ?? 0,
+    mode,
+    latestX: latest?.x,
+    latestY: latest?.y,
+  });
+  return (
+    <div className={styles.canvas} ref={pan.measure}>
+      <div className={styles.toolbar} role="toolbar" aria-label={ariaLabel}>
+        {topLeft ?? <span />}
+        <div className={styles.zoomGroup} role="group" aria-label="Zoom">
+          <Control
+            type="button"
+            onClick={() => pan.zoomBy(1 / 1.2)}
+            aria-label="Zoom out"
+          >
+            −
+          </Control>
+          <Meta>{Math.round(pan.view.k * 100)}%</Meta>
+          <Control
+            type="button"
+            onClick={() => pan.zoomBy(1.2)}
+            aria-label="Zoom in"
+          >
+            +
+          </Control>
+          <Control type="button" onClick={pan.fit}>
+            Fit
+          </Control>
+          {showLatest ? (
+            <Control type="button" onClick={pan.openLatest}>
+              Latest
+            </Control>
+          ) : null}
+        </div>
+      </div>
+      <div
+        className={styles.viewport}
+        onPointerDown={pan.startPan}
+        onPointerMove={pan.movePan}
+        onPointerUp={pan.endPan}
+        onPointerCancel={pan.endPan}
+      >
+        {scene ? (
+          <div
+            className={styles.transformed}
+            style={{
+              transform: `translate(${pan.view.x}px, ${pan.view.y}px) scale(${pan.view.k})`,
+            }}
+          >
+            <GraphCanvas
+              nodes={nodes}
+              edges={edges}
+              scene={scene}
+              onOpen={onOpen}
+            />
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function IterationGraph({
   focusCode,
   onFocusOpened,
@@ -378,11 +614,6 @@ export function IterationGraph({
     scene: Scene;
   } | null>(null);
   const [focusLoading, setFocusLoading] = useState(false);
-  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  const canvasRef = useRef<HTMLDivElement | null>(null);
-  const observerRef = useRef<ResizeObserver | null>(null);
-  const panRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -421,128 +652,6 @@ export function IterationGraph({
       current = false;
     };
   }, [payload]);
-
-  const measure = useCallback((node: HTMLDivElement | null) => {
-    canvasRef.current = node;
-    observerRef.current?.disconnect();
-    observerRef.current = null;
-    if (!node) return;
-    const update = () =>
-      setSize({ width: node.clientWidth, height: node.clientHeight });
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
-    observerRef.current = observer;
-  }, []);
-
-  useEffect(() => () => observerRef.current?.disconnect(), []);
-
-  const openAtLatest = useCallback(() => {
-    if (!scene || !size.width || !size.height) return;
-    const fit = Math.min(
-      1,
-      (size.width - 60) / scene.width,
-      (size.height - 60) / scene.height,
-    );
-    if (fit >= 1) {
-      setView({
-        k: 1,
-        x: (size.width - scene.width) / 2,
-        y: (size.height - scene.height) / 2,
-      });
-      return;
-    }
-    const latest = payload.nodes?.find((node) => node.kind === "latest");
-    const place = latest ? scene.nodes.get(latest.id) : undefined;
-    const top = Math.min(...[...scene.nodes.values()].map((item) => item.y));
-    setView({
-      k: 1,
-      x: place ? size.width / 2 - (place.x + CARD_W / 2) : 0,
-      y: 64 - top,
-    });
-  }, [payload.nodes, scene, size]);
-
-  // The graph opens on the newest build, the way the page reads.
-  useEffect(() => {
-    openAtLatest();
-  }, [openAtLatest]);
-
-  useEffect(() => {
-    const element = canvasRef.current;
-    if (!element) return;
-    const target = element;
-    function onWheel(event: WheelEvent) {
-      event.preventDefault();
-      setView((current) => {
-        const px = event.clientX - target.getBoundingClientRect().left;
-        const py = event.clientY - target.getBoundingClientRect().top;
-        const k = Math.min(
-          2,
-          Math.max(0.2, current.k * Math.exp(-event.deltaY * 0.0015)),
-        );
-        const ratio = k / current.k;
-        return {
-          k,
-          x: px - (px - current.x) * ratio,
-          y: py - (py - current.y) * ratio,
-        };
-      });
-    }
-    target.addEventListener("wheel", onWheel, { passive: false });
-    return () => target.removeEventListener("wheel", onWheel);
-  }, [loading]);
-
-  function zoom(factor: number) {
-    setView((current) => {
-      const k = Math.min(1.8, Math.max(0.2, current.k * factor));
-      const cx = size.width / 2;
-      const cy = size.height / 2;
-      const ratio = k / current.k;
-      return { k, x: cx - (cx - current.x) * ratio, y: cy - (cy - current.y) * ratio };
-    });
-  }
-
-  function fit() {
-    if (!scene || !size.width || !size.height) return;
-    const k = Math.min(
-      1,
-      (size.width - 60) / scene.width,
-      (size.height - 60) / scene.height,
-    );
-    setView({
-      k,
-      x: (size.width - scene.width * k) / 2,
-      y: (size.height - scene.height * k) / 2,
-    });
-  }
-
-  function startPan(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0) return;
-    panRef.current = { x: event.clientX, y: event.clientY, moved: false };
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // A synthetic pointer has no capture; dragging still works.
-    }
-  }
-
-  function movePan(event: React.PointerEvent<HTMLDivElement>) {
-    const pan = panRef.current;
-    if (!pan) return;
-    const dx = event.clientX - pan.x;
-    const dy = event.clientY - pan.y;
-    if (Math.abs(dx) + Math.abs(dy) > 2) pan.moved = true;
-    pan.x = event.clientX;
-    pan.y = event.clientY;
-    setView((current) => ({ ...current, x: current.x + dx, y: current.y + dy }));
-  }
-
-  function endPan(event: React.PointerEvent<HTMLDivElement>) {
-    panRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  }
 
   const openFocus = useCallback(async (id: string) => {
     setDetailId(null);
@@ -638,52 +747,22 @@ export function IterationGraph({
 
   return (
     <div className={styles.pane}>
-      <div className={styles.canvas} ref={measure}>
-        <div className={styles.toolbar} role="toolbar" aria-label="Revision graph">
+      <GraphViewport
+        nodes={nodes}
+        edges={edges}
+        scene={scene}
+        onOpen={setDetailId}
+        mode="latest"
+        latestId={nodes.find((node) => node.kind === "latest")?.id}
+        ariaLabel="Revision graph"
+        showLatest
+        topLeft={
           <div className={styles.summary}>
             <Label>Revision lineage</Label>
             <Meta>{summary}</Meta>
           </div>
-          <div className={styles.zoomGroup} role="group" aria-label="Zoom">
-            <Control type="button" onClick={() => zoom(1 / 1.2)} aria-label="Zoom out">
-              −
-            </Control>
-            <Meta>{Math.round(view.k * 100)}%</Meta>
-            <Control type="button" onClick={() => zoom(1.2)} aria-label="Zoom in">
-              +
-            </Control>
-            <Control type="button" onClick={fit}>
-              Fit
-            </Control>
-            <Control type="button" onClick={openAtLatest}>
-              Latest
-            </Control>
-          </div>
-        </div>
-        <div
-          className={styles.viewport}
-          onPointerDown={startPan}
-          onPointerMove={movePan}
-          onPointerUp={endPan}
-          onPointerCancel={endPan}
-        >
-          {scene ? (
-            <div
-              className={styles.transformed}
-              style={{
-                transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`,
-              }}
-            >
-              <GraphCanvas
-                nodes={nodes}
-                edges={edges}
-                scene={scene}
-                onOpen={setDetailId}
-              />
-            </div>
-          ) : null}
-        </div>
-      </div>
+        }
+      />
 
       {focusId ? (
         <Modal
@@ -700,18 +779,24 @@ export function IterationGraph({
         >
           <div className={styles.focusBody}>
             {focusLoading ? (
-              <Hint>Loading the dependency diff…</Hint>
+              <div className={styles.focusNotice}>
+                <Hint>Loading the dependency diff…</Hint>
+              </div>
             ) : null}
             {!focusLoading && focus ? (
-              <GraphCanvas
+              <GraphViewport
                 nodes={focus.nodes}
                 edges={focus.edges}
                 scene={focus.scene}
                 onOpen={setDetailId}
+                mode="fit"
+                ariaLabel="Dependency graph"
               />
             ) : null}
             {!focusLoading && !focus ? (
-              <Hint>No dependency diff is available for this revision.</Hint>
+              <div className={styles.focusNotice}>
+                <Hint>No dependency diff is available for this revision.</Hint>
+              </div>
             ) : null}
           </div>
         </Modal>

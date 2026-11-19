@@ -105,7 +105,9 @@ per proposal a later build implements. A card's counts are the proposals,
 findings and withdrawals that build consumed; the latest build breathes, and a
 dangling build (no revision descends from it) is dashed. Clicking a card opens
 one universal detail panel whose fields are structured values, never serialised
-text. A revision also opens its focused diff: every dependency, with the walk
-stopping at a revision (inclusive), the runs that measured it and its external
-references. Named references are dotted, external references finely dashed, and
-outcomes gold.
+text. A revision also opens its focused diff in a near-full-width dialog: every
+dependency, with the walk stopping at a revision (inclusive), the runs that
+measured it and its external references. The diff is a graph surface of its own:
+it opens fitted to the dialog, and pans, zooms and fits on its own controls.
+Named references are dotted, external references finely dashed, and outcomes
+gold.
