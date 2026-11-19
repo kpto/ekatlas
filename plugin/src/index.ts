@@ -38,17 +38,19 @@ ask the user this, and wait for the answer:
   "What should this graph be for? Tell me the question it should answer, who
    will use it, and one thing it must not claim."
 
-Do not run a command until the user answers. If the answer cannot fill the
-purpose the project's tests demand, ask exactly one follow-up and then proceed
-with what you have; do not invent a purpose on the user's behalf.
+Do not run a command until the user answers. If the request above already
+states the question, the user and what it must not claim, do not ask again; use
+it. If the answer cannot fill the purpose the project's tests demand, ask
+exactly one follow-up and then proceed with what you have; do not invent a
+purpose on the user's behalf.
 
 This is a declaration-first framework. The declaration is the product and the
 build is replaceable. Read its philosophy after step 1 with
 \`uv run --project ${frameworkDirectory} kbs guide\`.
 
-Preconditions:
-1. Run \`ls -A\` first. If anything is listed, stop and say that /kbs_init expects
-   an empty directory. Do not delete or move what is there.
+Preconditions, after the user answers:
+1. Run \`ls -A\`. If anything is listed, stop and say that /kbs_init expects an
+   empty directory. Do not delete or move what is there.
 2. If \`uv\` is not on PATH, stop and say so.
 
 Steps, in order:
