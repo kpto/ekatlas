@@ -68,7 +68,8 @@ Options (all optional):
 A skill is advertised and the model chooses it; a command is a deliberate entry
 point the user invokes. `/kbs_init` is the first step of the user story, so it is
 a command. The design skill — how to change declarations rather than artifacts —
-belongs on top of it and is not part of this minimal version.
+belongs on top of it: it is attached when design work starts, while the five
+invariants ride every request.
 
 ## Viewer ↔ session queue
 

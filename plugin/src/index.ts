@@ -11,7 +11,7 @@ import { Plugin, Skill } from "@opencode/plugin"
  * The entry point for a kg-build-system project.
  *
  * It teaches four things the source cannot say by itself: the design skill is
- * loaded at admission, five invariants ride every request, generated artifacts
+ * attached when design work starts, five invariants ride every request, generated artifacts
  * are protected by the project's permissions, and a failed `kbs check` or test
  * run is fed back to the session that caused it.
  */
@@ -300,13 +300,25 @@ export default Plugin.define({
       })
     }
 
+    // The skill is a manual, not a mantra: attach it where design work starts
+    // and after a session loses its history, not on every prompt. The five
+    // invariants in `context` are what ride every request.
+    const skillAttached = new Set<string>()
+    const designPrompt = /\b(node|edge|relation|binding|module|target|schema|meaning|declar\w*|adapter|record|graph)\b/i
+
     await ctx.session.hook("prompt", (event: any) => {
       if (!projectRoot(directory)) return
+      const key = String(
+        event.sessionID ?? event.prompt?.sessionID ?? event.session?.id ?? "default",
+      )
+      const text = typeof event.prompt?.text === "string" ? event.prompt.text : ""
+      if (skillAttached.has(key) && !designPrompt.test(text)) return
       const skills = (event.prompt.skills ??= [])
       if (!Array.isArray(skills)) return
       if (!skills.some((item: any) => item?.id === SKILL_ID)) {
         skills.push({ id: SKILL_ID })
       }
+      skillAttached.add(key)
     })
 
     await ctx.session.hook("context", (event: any) => {
