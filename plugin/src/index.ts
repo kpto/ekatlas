@@ -33,6 +33,7 @@ const INVARIANTS = `This is a kg-build-system project. Change declarations, neve
 Every declaration states a Meaning: a purpose with a user, claims and limitations.
 An adapter decodes only; every transformation is a declared relation, stage or step.
 A target is a consumer: add it only when the graph's purpose names who consumes it.
+Read only this workspace and the sources the user names; use the framework checkout inside it.
 Run \`kbs check\` and the project tests before reporting done.`
 
 type QueuedRequest = {
@@ -227,6 +228,8 @@ Preconditions, after the user answers:
 
 Steps, in order:
 1. \`git clone ${frameworkUrl} ${frameworkDirectory}\`
+   Use the checkout you cloned for all framework reading; do not read another
+   copy of the framework on the host.
 2. \`uv run --project ${frameworkDirectory} kbs init ${projectDirectory}\`
 3. Write \`opencode.json\` in this directory (the workspace root) with edit-deny
    rules for \`${projectDirectory}/build/*\`, \`${projectDirectory}/notebook/records/views/*\`

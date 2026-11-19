@@ -77,6 +77,10 @@ Run `kbs guide` first. Read the directory `README.md` before writing in that
 directory. Read a worked example before inventing a pattern. Grep the source
 last, not first.
 
+Read the framework from the checkout this project depends on — the one in the
+workspace, or the path its `pyproject.toml` names. Do not read another copy of
+the framework on the machine, and keep scratch files inside the project.
+
 ## Recipes
 
 **Bring in a source.** Declare the asset (`asset/`), write the adapter as a
