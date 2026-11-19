@@ -232,6 +232,10 @@ missing, not the code.
   embedded in a detail card hides its own banner and keeps its controls over
   the canvas. The graph declaration is an Explorer item and detail document with
   the shared deck.
+- The workbench opens on a tutorial document: three steps for the viewer's
+  navigation, a node's constitution and the two-axis semantics model, then one
+  primary action that opens the Graph. The tutorial stays open beside the graph
+  it opens.
 - Every concept detail ends with **Involved steps**: the shared workflow DAG
   narrowed to the steps that participate. A small subset is the step DAG; a
   large subset collapses to workflow components with their step counts. The card
