@@ -1,4 +1,4 @@
-/* Tutorial: one reading column that ends in the one primary action. */
+/* Tutorial: one reading column over one primary action pinned to the tab. */
 
 @layer components {
   .root {
@@ -11,9 +11,14 @@
     font-size: var(--text-label);
   }
 
+  /* The banner keeps its natural height; only the body takes the shrink. */
+  .banner {
+    flex: none;
+  }
+
   .body {
     min-height: 0;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     overflow-y: auto;
     padding: var(--space-panel) var(--space-page);
   }
@@ -213,9 +218,20 @@
     text-align: center;
   }
 
-  /* One primary action, large and at the end of the reading order. */
+  /* One primary action, pinned below the reading column. The body scrolls
+     behind it, so the action never leaves the tab. */
   .action {
     display: flex;
+    flex: none;
+    padding: var(--space-group) var(--space-page);
+    border-top: var(--border-hairline) solid var(--color-line-deep);
+    background-color: var(--color-panel-raised);
+  }
+
+  .actionInner {
+    display: flex;
+    width: 100%;
+    max-width: 900px;
     flex-direction: column;
     gap: var(--space-stack);
   }
@@ -275,7 +291,8 @@
   }
 
   @media (max-width: 760px) {
-    .body {
+    .body,
+    .action {
       padding: var(--space-region);
     }
   }

@@ -40,6 +40,7 @@ export function TutorialEditor(props: WorkspaceProps) {
       data-concept="tutorial"
     >
       <TabBanner
+        className={styles.banner}
         concept="tutorial"
         kicker="Start here"
         title="Tutorial"
@@ -170,21 +171,23 @@ export function TutorialEditor(props: WorkspaceProps) {
               </section>
             </li>
           </ol>
+        </div>
+      </div>
 
-          <div className={styles.action}>
-            <button
-              type="button"
-              className={styles.cta}
-              onClick={() => props.actions.showGraph()}
-              data-testid="tutorial-open-graph"
-            >
-              Open Graph
-              <ArrowRight aria-hidden className={styles.ctaIcon} />
-            </button>
-            <p className={styles.actionHint}>
-              Opens the graph document; this tutorial stays open beside it.
-            </p>
-          </div>
+      <div className={styles.action}>
+        <div className={styles.actionInner}>
+          <button
+            type="button"
+            className={styles.cta}
+            onClick={() => props.actions.showGraph()}
+            data-testid="tutorial-open-graph"
+          >
+            Open Graph
+            <ArrowRight aria-hidden className={styles.ctaIcon} />
+          </button>
+          <p className={styles.actionHint}>
+            Opens the graph document; this tutorial stays open beside it.
+          </p>
         </div>
       </div>
     </article>
