@@ -45,6 +45,7 @@ def _run_console(arguments: argparse.Namespace) -> int:
                 project,
                 host=arguments.host,
                 port=arguments.port,
+                no_open=arguments.no_open,
             )
         except (OSError, RuntimeError) as error:
             raise ValueError(str(error)) from error
@@ -52,6 +53,7 @@ def _run_console(arguments: argparse.Namespace) -> int:
         project,
         host=arguments.host,
         port=arguments.port if arguments.port is not None else 0,
+        no_open=arguments.no_open,
     )
     return 0
 
@@ -118,6 +120,9 @@ def _parser() -> argparse.ArgumentParser:
     console.add_argument(
         "--dev", action="store_true",
         help="run the framework .env dev commands and reverse-proxy them",
+    )
+    console.add_argument(
+        "--no-open", action="store_true", help="do not open a browser",
     )
     console.set_defaults(command_handler=_run_console)
 

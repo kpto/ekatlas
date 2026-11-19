@@ -122,6 +122,7 @@ def serve_console_dev(
     *,
     host: str = "127.0.0.1",
     port: int | None = None,
+    no_open: bool = False,
 ) -> int:
     """Start the viewer and console dev commands and proxy them beside kbs."""
 
@@ -163,6 +164,8 @@ def serve_console_dev(
         print(f"kbs dev console: http://{display}:{server.server_port}/console/", flush=True)
         print(f"viewer -> 127.0.0.1:{viewer.port}", flush=True)
         print(f"console -> 127.0.0.1:{console.port}", flush=True)
+        if not no_open:
+            webbrowser.open(f"http://{display}:{server.server_port}/console/")
         return _run(server, session)
     except Exception:
         session.stop()

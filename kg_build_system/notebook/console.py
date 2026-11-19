@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import webbrowser
 import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -402,6 +403,7 @@ def serve(
     *,
     host: str = "127.0.0.1",
     port: int = 0,
+    no_open: bool = False,
 ) -> None:
     """Serve the console, the design viewer and the API on one origin."""
 
@@ -428,6 +430,8 @@ def serve(
     print(f"Project: {project.root}", flush=True)
     print(f"Notebook: {project.data_dir}", flush=True)
     print(f"Design viewer: http://{display}:{server.server_port}/", flush=True)
+    if not no_open:
+        webbrowser.open(f"http://{display}:{server.server_port}/console/")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
