@@ -11,6 +11,15 @@ the latest build is highlighted, a card opens a universal structured detail,
 and a revision opens its focused diff. The catalog's cards
 link through the ledger's typed links; there are no captured revision views.
 
+## Dev mode
+
+```console
+kbs console --dev --project /path/to/project --port 9000
+```
+
+Starts this app and the design viewer with hot reload behind the kbs proxy; the
+console API and snapshot stay on the Python host.
+
 ## Build and serve
 
 The console is a static Next export with `basePath=/console`:

@@ -97,7 +97,9 @@ its catalog from the ledger: revisions, findings, proposals, evaluation protocol
 and evaluation runs, with the event timeline ordered by time. The snapshot is
 resolved under the project root (`build/workflow_plan.json`, then
 `data/build/workflow_plan.json`, then `viewer.snapshot.json`), or named
-explicitly with `--snapshot PATH`. The console reads; the `kbs` nouns write.
+explicitly with `--snapshot PATH`. `kbs console --dev` starts the source dev servers for both pages behind the same
+origin, with the ledger API and snapshot still served by kbs. The console reads;
+the `kbs` nouns write.
 
 The Iteration page is the revision lineage. The main graph has one card per
 build: the beginning at the bottom, the newest build at the top, and one link

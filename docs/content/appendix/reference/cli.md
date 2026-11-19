@@ -35,6 +35,7 @@ perspective: reference
 | `kbs generate ...` | Generate or check edit-time declaration products. |
 | `kbs view ...` | Serve the bundled design viewer for a plan, blueprint or snapshot. |
 | `kbs up --project PATH` | Serve the console and the design viewer on one host and open both pages. It is the shortcut for the two surfaces; `kbs console` serves the same host but opens only the console. |
+| `kbs console --dev` | Run the source dev servers for both frontends behind the kbs proxy. |
 
 The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
 console are a separate surface: [Iteration ledger](/appendix/reference/iteration).
@@ -88,6 +89,7 @@ the viewer. Node is not required at runtime.
 | `--title TEXT` | Display title for a bare workflow plan or blueprint. |
 | `--host ADDRESS` | Bind address; defaults to `127.0.0.1`. |
 | `--port PORT` | Port to serve on; defaults to `8001`. |
+| `--dev` | Run the viewer source dev server behind kbs instead of the static export. |
 | `--no-open` | Do not open a browser. |
 
 `kbs view` serves the snapshot at `/snapshot`. It never falls back to a bundled

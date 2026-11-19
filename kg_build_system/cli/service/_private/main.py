@@ -51,9 +51,29 @@ def _add_console_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--no-open", action="store_true", help="do not open a browser",
     )
+    parser.add_argument(
+        "--dev",
+        action="store_true",
+        help="run the source dev servers for the console and viewer behind kbs",
+    )
 
 
 def _run_console(arguments: argparse.Namespace) -> int:
+    if getattr(arguments, "dev", False):
+        from .console import _snapshot as read_snapshot
+        from .dev.service import serve_console_dev
+
+        root = Path(arguments.project)
+        snapshot, snapshot_type = read_snapshot(root, arguments.snapshot)
+        return serve_console_dev(
+            root,
+            snapshot,
+            snapshot_type,
+            host=arguments.host,
+            port=arguments.port,
+            no_open=arguments.no_open,
+            open_viewer=getattr(arguments, "also_viewer", False),
+        )
     from .console import run_console
 
     return run_console(arguments)

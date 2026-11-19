@@ -86,6 +86,11 @@ def add_view_command(commands: argparse._SubParsersAction[Any]) -> None:
         help="port to serve on; defaults to 8001",
     )
     parser.add_argument("--no-open", action="store_true", help="do not open a browser")
+    parser.add_argument(
+        "--dev",
+        action="store_true",
+        help="run the viewer source dev server behind kbs",
+    )
     parser.set_defaults(command_handler=run_view)
 
 
@@ -155,6 +160,16 @@ def _snapshot(path: Path | None, title: str | None) -> tuple[bytes, str]:
 
 def run_view(arguments: argparse.Namespace) -> int:
     snapshot, snapshot_type = _snapshot(arguments.snapshot, arguments.title)
+    if arguments.dev:
+        from .dev.service import serve_view_dev
+
+        return serve_view_dev(
+            snapshot,
+            snapshot_type,
+            host=arguments.host,
+            port=arguments.port,
+            no_open=arguments.no_open,
+        )
     assets = _assets()
     port = 8001 if arguments.port is None else arguments.port
     server = ViewerServer((arguments.host, port), ViewerHandler)
