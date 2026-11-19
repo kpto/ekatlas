@@ -24,10 +24,10 @@ def test_top_level_help_names_the_groups(capsys) -> None:
 
 def test_each_noun_lists_its_verbs(capsys) -> None:
     expected = {
-        "finding": {"add", "list", "accept", "reject", "close"},
-        "proposal": {"create", "list", "accept", "reject", "close"},
+        "finding": {"add", "list", "withdraw"},
+        "proposal": {"create", "list", "withdraw"},
         "revision": {"record", "list", "compare"},
-        "evaluation": {"run"},
+        "evaluation": {"run", "list"},
     }
     for noun, verbs in expected.items():
         with pytest.raises(SystemExit) as stopped:
@@ -46,7 +46,7 @@ def test_the_old_notebook_surface_is_gone(capsys) -> None:
     assert "invalid choice" in capsys.readouterr().err
 
 
-def test_a_finding_is_added_and_listed(tmp_path: Path, capsys) -> None:
+def test_a_finding_is_added_listed_and_withdrawn(tmp_path: Path, capsys) -> None:
     root = _project(tmp_path)
     assert (
         kbs_main(
@@ -55,20 +55,32 @@ def test_a_finding_is_added_and_listed(tmp_path: Path, capsys) -> None:
                 "--project", str(root),
                 "--observation", "One site is hot.",
                 "--evidence", "row 42",
-                "--decision", "inspect it",
             ]
         )
         == 0
     )
     capsys.readouterr()
     assert kbs_main(["finding", "list", "--project", str(root), "--json"]) == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["ok"] is True
-    assert payload["errors"] == []
-    assert payload["findings"][0]["observation"] == "One site is hot."
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert rows[0]["observation"] == "One site is hot."
+    assert rows[0]["withdrawn"] is False
+    assert (
+        kbs_main(
+            [
+                "finding", "withdraw",
+                "--project", str(root),
+                "--id", rows[0]["code"],
+                "--reason", "superseded",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert kbs_main(["finding", "list", "--project", str(root), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["rows"][0]["withdrawn"] is True
 
 
-def test_a_proposal_is_created_listed_and_accepted(tmp_path: Path, capsys) -> None:
+def test_a_proposal_is_created_listed_and_withdrawn(tmp_path: Path, capsys) -> None:
     root = _project(tmp_path)
     assert (
         kbs_main(
@@ -76,41 +88,117 @@ def test_a_proposal_is_created_listed_and_accepted(tmp_path: Path, capsys) -> No
                 "proposal", "create",
                 "--project", str(root),
                 "--subject", "edge:associated_with",
-                "--instruction", "Add a semantics frame.",
+                "--rationale", "Add a semantics frame.",
             ]
         )
         == 0
     )
     capsys.readouterr()
     assert kbs_main(["proposal", "list", "--project", str(root), "--json"]) == 0
-    rows = json.loads(capsys.readouterr().out)["proposals"]
-    assert rows and rows[0]["id"].startswith("P")
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert rows and rows[0]["code"].startswith("P")
+    assert rows[0]["based_revision"] == "BEGIN-1"
     assert (
         kbs_main(
-            ["proposal", "accept", "--project", str(root), "--id", rows[0]["id"]]
+            [
+                "proposal", "withdraw",
+                "--project", str(root),
+                "--id", rows[0]["code"],
+                "--reason", "not now",
+            ]
+        )
+        == 0
+    )
+
+
+def test_a_revision_records_the_proposals_it_implements(
+    tmp_path: Path, capsys
+) -> None:
+    root = _project(tmp_path)
+    assert (
+        kbs_main(
+            [
+                "proposal", "create",
+                "--project", str(root),
+                "--subject", "edge:associated_with",
+                "--rationale", "Add a semantics frame.",
+            ]
         )
         == 0
     )
     capsys.readouterr()
-    assert kbs_main(["proposal", "list", "--project", str(root), "--json"]) == 0
-    assert json.loads(capsys.readouterr().out)["proposals"][0]["state"] == "accepted"
+    assert (
+        kbs_main(
+            [
+                "revision", "record",
+                "--project", str(root),
+                "--based-proposal", "P-1",
+                "--message", "First revision",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert kbs_main(["revision", "list", "--project", str(root), "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert rows[0]["code"] == "B-1"
+    assert rows[0]["based_on"] == "P-1"
+
+
+def test_an_evaluation_run_names_the_revision_it_measured(
+    tmp_path: Path, capsys
+) -> None:
+    root = _project(tmp_path)
+    assert (
+        kbs_main(
+            [
+                "proposal", "create",
+                "--project", str(root),
+                "--subject", "edge:associated_with",
+                "--rationale", "Add a semantics frame.",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert (
+        kbs_main(
+            [
+                "revision", "record",
+                "--project", str(root),
+                "--based-proposal", "P-1",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert (
+        kbs_main(
+            [
+                "evaluation", "run",
+                "--project", str(root),
+                "--revision", "B-1",
+                "--result", '{"status": "passed"}',
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert kbs_main(["evaluation", "list", "--project", str(root), "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert rows[0]["revision"] == "B-1"
+    assert rows[0]["protocol"] == "E-1"
 
 
 def test_a_missing_proposal_reports_an_error(tmp_path: Path, capsys) -> None:
     root = _project(tmp_path)
     assert (
-        kbs_main(["proposal", "accept", "--project", str(root), "--id", "NOPE"])
+        kbs_main(
+            ["proposal", "withdraw", "--project", str(root), "--id", "P-9",
+             "--reason", "none"]
+        )
         == 1
     )
     streams = capsys.readouterr()
     assert streams.out == ""
-    assert "proposal NOPE not found" in streams.err
-
-
-def test_revisions_and_evaluations_are_top_level_nouns(capsys) -> None:
-    with pytest.raises(SystemExit) as stopped:
-        kbs_main(["revision", "list", "--help"])
-    assert stopped.value.code == 0
-    out = capsys.readouterr().out
-    assert "usage: kbs revision list" in out
-    assert "--project PROJECT" in out
+    assert "proposal P-9 not found" in streams.err

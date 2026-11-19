@@ -1,8 +1,7 @@
 """The iteration command surface: findings, proposals, revisions, evaluations.
 
-Groups are nouns; their subcommands are verbs. Each command writes or reads the
-project's records and returns one result; human output is key/value text and
-``--json`` prints the same result as JSON.
+Groups are nouns; their subcommands are verbs. Every command appends or reads
+typed events in the project's ledger under ``iteration/events``.
 
 Example:
     ```python
@@ -17,14 +16,31 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from kg_build_system.notebook import ledger, project_commands
-from kg_build_system.notebook import revisions as revisions_service
-from kg_build_system.notebook.config import Project, load_project
+from kg_build_system.iteration import (
+    Beginning,
+    EvaluationCreated,
+    EvaluationRun,
+    EvaluationWithdrawal,
+    Event,
+    ExternalReference,
+    FindingCreated,
+    FindingWithdrawal,
+    ProposalCreated,
+    ProposalWithdrawal,
+    RevisionCreated,
+    append_event,
+    load_ledger,
+    new_event_id,
+    next_event_code,
+    verify_ledger,
+)
+
+BEGINNING_CODE = "BEGIN-1"
+DEFAULT_PROTOCOL_CODE = "E-1"
 
 
 def _text(value: Any) -> str:
@@ -51,79 +67,13 @@ def _compact(value: Any) -> str:
     return _text(value)
 
 
-def _print_row(item: dict[str, Any], indent: int = 0) -> None:
-    pad = "  " * indent
-    parts: list[str] = []
-    for key in ("id", "revision"):
-        if item.get(key):
-            parts.append(str(item[key]))
-            break
-    for key in ("state", "status"):
-        if item.get(key):
-            parts.append(str(item[key]))
-    label = (
-        item.get("observation")
-        or item.get("title")
-        or item.get("summary")
-        or item.get("instruction")
-    )
-    if label:
-        parts.append(_first_line(label))
-    if not parts:
-        parts.append(_compact(item))
-    print(f"{pad}{'  '.join(parts)}")
-
-
-def _print_mapping(mapping: dict[str, Any], indent: int = 0) -> None:
-    pad = "  " * indent
-    for key, value in mapping.items():
-        if key in {"ok", "error"}:
-            continue
-        if value is None or value == "":
-            continue
-        if isinstance(value, dict):
-            if not value:
-                print(f"{pad}{key}: none")
-                continue
-            print(f"{pad}{key}:")
-            _print_mapping(value, indent + 1)
-        elif isinstance(value, list):
-            print(f"{pad}{key}: {len(value)}")
-            for item in value:
-                if isinstance(item, dict):
-                    _print_row(item, indent + 1)
-                else:
-                    print(f"{pad}  {_text(item)}")
-        else:
-            print(f"{pad}{key}: {_text(value)}")
-
-
-def _print_proposals(result: dict[str, Any]) -> None:
-    rows = result.get("proposals") or []
-    print(f"proposals: {len(rows)}")
+def _print_rows(title: str, rows: list[dict[str, Any]]) -> None:
+    print(f"{title}: {len(rows)}")
     for row in rows:
-        parts = [str(row.get("id") or ""), str(row.get("state") or "")]
-        print(f"  {'  '.join(p for p in parts if p)}  {_first_line(row.get('observation'))}")
-
-
-def _print_revisions(result: dict[str, Any]) -> None:
-    rows = result.get("revisions") or []
-    print(f"revisions: {len(rows)}")
-    for row in rows:
-        counts = row.get("counts") or {}
-        count_text = _compact(counts) if counts else ""
-        line = f"  {row.get('revision', '')}  {row.get('recorded_at') or ''}".rstrip()
-        print(f"{line}  {count_text}".rstrip())
-
-
-def _print_revision_record(result: dict[str, Any]) -> None:
-    facts = result.get("facts") or {}
-    print(f"revision: {facts.get('revision', '')}")
-    print(f"recorded_at: {facts.get('recorded_at', '')}")
-    print(f"path: {result.get('path', '')}")
-    evaluation = facts.get("evaluation")
-    if isinstance(evaluation, dict) and evaluation.get("status"):
-        print(f"evaluation: {evaluation['status']}")
+        code = str(row.get("code") or "")
+        state = "withdrawn" if row.get("withdrawn") else ""
+        label = _first_line(row.get("title") or row.get("observation"))
+        print(f"  {code}  {state}  {label}".rstrip())
 
 
 def _render(arguments: argparse.Namespace, result: Any) -> int:
@@ -139,26 +89,19 @@ def _render(arguments: argparse.Namespace, result: Any) -> int:
     if not isinstance(result, dict):
         print(result)
         return 0
-    view = getattr(arguments, "view", "")
-    if view == "findings" and isinstance(result.get("findings"), list):
-        rows = result["findings"]
-        print(f"findings: {len(rows)}")
-        for row in rows:
-            parts = [
-                str(row.get("id") or ""),
-                str(row.get("layer") or ""),
-                str(row.get("state") or ""),
-            ]
-            label = _first_line(row.get("observation"))
-            print(f"  {'  '.join(p for p in parts if p)}  {label}".rstrip())
-    elif view == "proposals":
-        _print_proposals(result)
-    elif view == "revisions" and isinstance(result.get("revisions"), list):
-        _print_revisions(result)
-    elif view == "revision":
-        _print_revision_record(result)
-    else:
-        _print_mapping(result)
+    rows = result.get("rows")
+    if isinstance(rows, list) and result.get("view"):
+        _print_rows(str(result["view"]), rows)
+        return 0
+    for key, value in result.items():
+        if key in {"ok", "error"} or value is None or value == "":
+            continue
+        if isinstance(value, dict):
+            print(f"{key}:")
+            for inner, item in value.items():
+                print(f"  {inner}: {_text(item)}")
+        else:
+            print(f"{key}: {_text(value)}")
     return 0
 
 
@@ -174,124 +117,294 @@ def _run(arguments: argparse.Namespace) -> int:
     return _render(arguments, result)
 
 
-def _project(root: str) -> Project:
-    return load_project(root)
+def _source(command: str) -> list[ExternalReference]:
+    return [ExternalReference(type="cli", name=f"kbs {command}")]
 
 
-def _findings_path(project: Project) -> Path:
-    return project.path(
-        str(project.config.get("findings") or "notebook/records/findings")
+def _find(events: list[Event], code: str) -> Event | None:
+    return next((event for event in events if event.code == code), None)
+
+
+def _append(
+    root: Path, events: list[Event], event: Event, key: str
+) -> dict[str, Any]:
+    problems = verify_ledger([*events, event])
+    if problems:
+        return {"ok": False, "error": "; ".join(problems)}
+    path = append_event(root, event)
+    payload = event.model_dump(mode="json")
+    payload["path"] = str(path)
+    return {"ok": True, key: payload}
+
+
+def _ensure_beginning(root: Path, events: list[Event]) -> Beginning:
+    for event in events:
+        if isinstance(event, Beginning):
+            return event
+    beginning = Beginning(
+        id=new_event_id(),
+        code=BEGINNING_CODE,
+        subject=BEGINNING_CODE,
+        created_time=datetime.now(UTC) - timedelta(seconds=1),
+        title="Beginning",
+        external_references=_source("init"),
     )
+    append_event(root, beginning)
+    events.insert(0, beginning)
+    return beginning
 
 
-def _proposals_path(project: Project) -> Path:
-    return project.path(
-        str(project.config.get("proposals") or "notebook/records/proposals")
-    )
-
-
-def command_finding_list(args: argparse.Namespace) -> dict[str, Any]:
-    project = _project(args.root)
-    path = _findings_path(project)
-    if not path.exists():
-        return {"ok": True, "findings": [], "errors": []}
-    rows, errors = ledger.read_ledger(path)
-    if args.state:
-        rows = [row for row in rows if row.get("state") == args.state]
-    return {"ok": True, "findings": rows, "errors": errors}
+def _withdrawn(events: list[Event], family: type[Event]) -> set[str]:
+    ids: set[str] = set()
+    for event in events:
+        if isinstance(event, FindingWithdrawal) and family is FindingCreated:
+            ids.add(event.withdrawn_finding)
+        if isinstance(event, ProposalWithdrawal) and family is ProposalCreated:
+            ids.add(event.withdrawn_proposal)
+        if isinstance(event, EvaluationWithdrawal) and family is EvaluationCreated:
+            ids.add(event.withdrawn_evaluation)
+    return ids
 
 
 def command_finding_add(args: argparse.Namespace) -> dict[str, Any]:
-    project = _project(args.root)
-    path = _proposals_path(project) if args.layer == "proposal" else _findings_path(project)
-    rows, _errors = ledger.read_ledger(path) if path.exists() else ([], [])
-    row = {
-        "id": ledger.next_id(rows),
-        "opened": datetime.now(UTC).isoformat(timespec="seconds"),
-        "layer": args.layer or "unspecified",
-        "observation": args.observation,
-        "evidence": args.evidence or "",
-        "decision": args.decision or "",
-        "metric": args.metric or "",
-        "state": args.state or "proposed",
-    }
-    result = ledger.append_finding(path, row)
-    if result["status"] != "accepted":
-        return {"ok": False, "error": "; ".join(result["errors"]), "finding": row}
-    return {"ok": True, "finding": row}
+    root = Path(args.root)
+    events = load_ledger(root)
+    _ensure_beginning(root, events)
+    code = next_event_code(events, "finding")
+    event = FindingCreated(
+        id=new_event_id(),
+        code=code,
+        subject=code,
+        created_time=datetime.now(UTC),
+        title=args.title or _first_line(args.observation),
+        observation=args.observation,
+        evidence=args.evidence,
+        metric=args.metric,
+        external_references=_source("finding add"),
+    )
+    return _append(root, events, event, "finding")
 
 
-def _set_state(
-    args: argparse.Namespace,
-    path: Callable[[Project], Path],
-    *,
-    kind: str,
-) -> dict[str, Any]:
-    project = _project(args.root)
-    target = path(project)
-    if not target.exists():
-        return {"ok": False, "error": f"{kind} {args.id} not found"}
-    result = ledger.update_state(target, args.id, args.decision, note=args.note)
-    if result["status"] != "accepted":
-        errors = [
-            str(error).replace(
-                f"finding {args.id} not found",
-                f"{kind} {args.id} not found",
-            )
-            for error in result["errors"]
-        ]
-        return {"ok": False, "error": "; ".join(errors)}
-    return {"ok": True, kind: result["row"]}
+def command_finding_list(args: argparse.Namespace) -> dict[str, Any]:
+    events = load_ledger(Path(args.root))
+    withdrawn = _withdrawn(events, FindingCreated)
+    rows = [
+        {
+            "code": event.code,
+            "title": event.title,
+            "observation": event.observation,
+            "withdrawn": event.id in withdrawn,
+        }
+        for event in events
+        if isinstance(event, FindingCreated)
+    ]
+    return {"ok": True, "view": "findings", "rows": rows}
 
 
-def command_proposal_list(args: argparse.Namespace) -> dict[str, Any]:
-    project = _project(args.root)
-    path = _proposals_path(project)
-    if not path.exists():
-        return {"ok": True, "proposals": [], "errors": []}
-    rows, errors = ledger.read_ledger(path)
-    return {"ok": True, "proposals": rows, "errors": errors}
+def command_finding_withdraw(args: argparse.Namespace) -> dict[str, Any]:
+    root = Path(args.root)
+    events = load_ledger(root)
+    target = _find(events, args.id)
+    if not isinstance(target, FindingCreated):
+        return {"ok": False, "error": f"finding {args.id} not found"}
+    event = FindingWithdrawal(
+        id=new_event_id(),
+        code=next_event_code(events, "finding.withdrawal"),
+        subject=target.subject,
+        created_time=datetime.now(UTC),
+        title=f"Withdraw {target.code}",
+        withdrawn_finding=target.id,
+        reason=args.reason,
+        external_references=_source("finding withdraw"),
+    )
+    return _append(root, events, event, "withdrawal")
 
 
 def command_proposal_create(args: argparse.Namespace) -> dict[str, Any]:
-    project = _project(args.root)
-    path = _proposals_path(project)
-    rows, _errors = ledger.read_ledger(path) if path.exists() else ([], [])
-    row = {
-        "id": ledger.next_id(rows, prefix="P"),
-        "opened": datetime.now(UTC).isoformat(timespec="seconds"),
-        "layer": "proposal",
-        "subject": args.subject or "",
-        "observation": args.instruction,
-        "evidence": args.evidence or "",
-        "decision": "",
-        "metric": args.metric or "",
-        "state": "proposed",
-    }
-    result = ledger.append_finding(path, row)
-    if result["status"] != "accepted":
-        return {"ok": False, "error": "; ".join(result["errors"]), "proposal": row}
-    return {"ok": True, "proposal": row}
+    root = Path(args.root)
+    events = load_ledger(root)
+    beginning = _ensure_beginning(root, events)
+    code = next_event_code(events, "proposal")
+    if args.based_revision:
+        target: Event | None = _find(events, args.based_revision)
+        if target is None:
+            return {"ok": False, "error": f"revision {args.based_revision} not found"}
+    else:
+        revisions = [event for event in events if isinstance(event, RevisionCreated)]
+        target = revisions[-1] if revisions else beginning
+    event = ProposalCreated(
+        id=new_event_id(),
+        code=code,
+        subject=args.subject,
+        created_time=datetime.now(UTC),
+        title=args.title or _first_line(args.rationale),
+        rationale=args.rationale,
+        based_revision=target.id,
+        external_references=_source("proposal create"),
+    )
+    payload = _append(root, events, event, "proposal")
+    if payload.get("ok"):
+        payload["based_revision"] = target.code
+    return payload
+
+
+def command_proposal_list(args: argparse.Namespace) -> dict[str, Any]:
+    events = load_ledger(Path(args.root))
+    withdrawn = _withdrawn(events, ProposalCreated)
+    by_id = {event.id: event for event in events}
+    rows = [
+        {
+            "code": event.code,
+            "title": event.title,
+            "subject": event.subject,
+            "based_revision": getattr(
+                by_id.get(event.based_revision), "code", event.based_revision
+            ),
+            "withdrawn": event.id in withdrawn,
+        }
+        for event in events
+        if isinstance(event, ProposalCreated)
+    ]
+    return {"ok": True, "view": "proposals", "rows": rows}
+
+
+def command_proposal_withdraw(args: argparse.Namespace) -> dict[str, Any]:
+    root = Path(args.root)
+    events = load_ledger(root)
+    target = _find(events, args.id)
+    if not isinstance(target, ProposalCreated):
+        return {"ok": False, "error": f"proposal {args.id} not found"}
+    event = ProposalWithdrawal(
+        id=new_event_id(),
+        code=next_event_code(events, "proposal.withdrawal"),
+        subject=target.subject,
+        created_time=datetime.now(UTC),
+        title=f"Withdraw {target.code}",
+        withdrawn_proposal=target.id,
+        reason=args.reason,
+        external_references=_source("proposal withdraw"),
+    )
+    return _append(root, events, event, "withdrawal")
 
 
 def command_revision_record(args: argparse.Namespace) -> dict[str, Any]:
-    project = _project(args.root)
-    return revisions_service.record_revision(project, message=args.message)
+    root = Path(args.root)
+    events = load_ledger(root)
+    proposals: list[ProposalCreated] = []
+    for code in args.based_proposal:
+        target = _find(events, code)
+        if not isinstance(target, ProposalCreated):
+            return {"ok": False, "error": f"proposal {code} not found"}
+        proposals.append(target)
+    if not proposals:
+        return {"ok": False, "error": "at least one --based-proposal is required"}
+    code = next_event_code(events, "revision")
+    event = RevisionCreated(
+        id=new_event_id(),
+        code=code,
+        subject=args.subject or code,
+        created_time=datetime.now(UTC),
+        title=args.message or "Revision",
+        based_proposals=[proposal.id for proposal in proposals],
+        description={"message": args.message} if args.message else {},
+        external_references=_source("revision record"),
+    )
+    return _append(root, events, event, "revision")
 
 
 def command_revision_list(args: argparse.Namespace) -> dict[str, Any]:
-    return revisions_service.list_revisions(_project(args.root))
+    events = load_ledger(Path(args.root))
+    by_id = {event.id: event for event in events}
+    rows = [
+        {
+            "code": event.code,
+            "title": event.title,
+            "based_on": ", ".join(
+                getattr(by_id.get(item), "code", item) for item in event.based_proposals
+            ),
+            "description": _compact(event.description),
+        }
+        for event in events
+        if isinstance(event, RevisionCreated)
+    ]
+    return {"ok": True, "view": "revisions", "rows": rows}
 
 
 def command_revision_compare(args: argparse.Namespace) -> dict[str, Any]:
-    return revisions_service.compare_revisions(
-        _project(args.root), args.before, args.after
-    )
+    events = load_ledger(Path(args.root))
+    before = _find(events, args.before)
+    after = _find(events, args.after)
+    if not isinstance(before, RevisionCreated):
+        return {"ok": False, "error": f"revision {args.before} not found"}
+    if not isinstance(after, RevisionCreated):
+        return {"ok": False, "error": f"revision {args.after} not found"}
+    return {
+        "ok": True,
+        "before": before.code,
+        "after": after.code,
+        "before_description": _compact(before.description),
+        "after_description": _compact(after.description),
+    }
 
 
 def command_evaluation_run(args: argparse.Namespace) -> dict[str, Any]:
-    mode = "--full" if args.full else "--quick"
-    return project_commands.run(_project(args.root), "eval", mode=mode)
+    root = Path(args.root)
+    events = load_ledger(root)
+    revision = _find(events, args.revision)
+    if not isinstance(revision, RevisionCreated):
+        return {"ok": False, "error": f"revision {args.revision} not found"}
+    protocol = _find(events, args.protocol)
+    if protocol is None:
+        protocol = EvaluationCreated(
+            id=new_event_id(),
+            code=args.protocol,
+            subject=args.protocol,
+            created_time=datetime.now(UTC) - timedelta(seconds=1),
+            title="Evaluation protocol",
+            method="project evaluation gates",
+            external_references=_source("evaluation run"),
+        )
+        append_event(root, protocol)
+        events.append(protocol)
+    if not isinstance(protocol, EvaluationCreated):
+        return {"ok": False, "error": f"{args.protocol} is not an evaluation protocol"}
+    result = None
+    if args.result:
+        try:
+            result = json.loads(args.result)
+        except json.JSONDecodeError as error:
+            return {"ok": False, "error": f"--result is not JSON: {error.msg}"}
+    event = EvaluationRun(
+        id=new_event_id(),
+        code=next_event_code(events, "evaluation.run"),
+        subject=args.revision,
+        created_time=datetime.now(UTC),
+        title=args.title or f"Evaluation of {revision.code}",
+        evaluation=protocol.id,
+        evaluated_revision=revision.id,
+        result=result,
+        external_references=_source("evaluation run"),
+    )
+    return _append(root, events, event, "run")
+
+
+def command_evaluation_list(args: argparse.Namespace) -> dict[str, Any]:
+    events = load_ledger(Path(args.root))
+    by_id = {event.id: event for event in events}
+    rows = [
+        {
+            "code": event.code,
+            "title": event.title,
+            "revision": getattr(
+                by_id.get(event.evaluated_revision), "code", event.evaluated_revision
+            ),
+            "protocol": getattr(by_id.get(event.evaluation), "code", event.evaluation),
+            "result": _compact(event.result),
+        }
+        for event in events
+        if isinstance(event, EvaluationRun)
+    ]
+    return {"ok": True, "view": "evaluations", "rows": rows}
 
 
 def _project_argument(command: argparse.ArgumentParser) -> None:
@@ -311,99 +424,74 @@ def _leaf(
     handler: Any,
     *,
     help: str,
-    view: str,
 ) -> argparse.ArgumentParser:
     command = parent.add_parser(name, help=help)
     _project_argument(command)
-    command.set_defaults(handler=handler, command_handler=_run, view=view)
+    command.set_defaults(handler=handler, command_handler=_run)
     return command
-
-
-def _decide_arguments(command: argparse.ArgumentParser, decision: str) -> None:
-    command.add_argument("--id", required=True)
-    command.add_argument("--note", default=None)
-    command.set_defaults(decision=decision)
 
 
 def add_iteration_commands(sub: Any) -> None:
     """Add the iteration nouns to an existing subparser registry."""
 
-    finding = sub.add_parser("finding", help="record, list or decide a finding")
+    finding = sub.add_parser("finding", help="record, list or withdraw a finding")
     finding_sub = finding.add_subparsers(dest="action", required=True)
-    finding_add = _leaf(
-        finding_sub, "add", command_finding_add,
-        help="append a finding", view="finding",
+    add = _leaf(finding_sub, "add", command_finding_add, help="append a finding")
+    add.add_argument("--observation", required=True)
+    add.add_argument("--evidence")
+    add.add_argument("--metric")
+    add.add_argument("--title")
+    _leaf(finding_sub, "list", command_finding_list, help="list findings")
+    withdraw = _leaf(
+        finding_sub, "withdraw", command_finding_withdraw, help="withdraw a finding"
     )
-    finding_add.add_argument("--layer")
-    finding_add.add_argument("--observation", required=True)
-    finding_add.add_argument("--evidence", required=True)
-    finding_add.add_argument("--decision", required=True)
-    finding_add.add_argument("--metric")
-    finding_add.add_argument("--state")
-    finding_list = _leaf(
-        finding_sub, "list", command_finding_list,
-        help="list findings", view="findings",
-    )
-    finding_list.add_argument("--state")
-    for verb in ("accept", "reject", "close"):
-        command = _leaf(
-            finding_sub, verb,
-            lambda args, verb=verb: _set_state(args, _findings_path, kind="finding"),
-            help=f"mark a finding {verb}ed" if verb != "close" else "close a finding",
-            view="finding",
-        )
-        _decide_arguments(command, {"accept": "accepted", "reject": "rejected", "close": "closed"}[verb])
+    withdraw.add_argument("--id", required=True)
+    withdraw.add_argument("--reason", required=True)
 
-    proposal = sub.add_parser("proposal", help="create, list or decide a proposal")
+    proposal = sub.add_parser("proposal", help="create, list or withdraw a proposal")
     proposal_sub = proposal.add_subparsers(dest="action", required=True)
-    proposal_create = _leaf(
-        proposal_sub, "create", command_proposal_create,
-        help="record a change proposal", view="proposal",
+    create = _leaf(
+        proposal_sub, "create", command_proposal_create, help="record a proposal"
     )
-    proposal_create.add_argument("--subject", required=True)
-    proposal_create.add_argument("--instruction", required=True)
-    proposal_create.add_argument("--evidence")
-    proposal_create.add_argument("--metric")
-    _leaf(
-        proposal_sub, "list", command_proposal_list,
-        help="list proposals", view="proposals",
+    create.add_argument("--subject", required=True)
+    create.add_argument("--rationale", required=True)
+    create.add_argument("--based-revision")
+    create.add_argument("--title")
+    _leaf(proposal_sub, "list", command_proposal_list, help="list proposals")
+    withdraw = _leaf(
+        proposal_sub, "withdraw", command_proposal_withdraw, help="withdraw a proposal"
     )
-    for verb in ("accept", "reject", "close"):
-        command = _leaf(
-            proposal_sub, verb,
-            lambda args, verb=verb: _set_state(args, _proposals_path, kind="proposal"),
-            help=f"mark a proposal {verb}ed" if verb != "close" else "close a proposal",
-            view="proposal",
-        )
-        _decide_arguments(command, {"accept": "accepted", "reject": "rejected", "close": "closed"}[verb])
+    withdraw.add_argument("--id", required=True)
+    withdraw.add_argument("--reason", required=True)
 
     revision = sub.add_parser("revision", help="record, list or compare revisions")
     revision_sub = revision.add_subparsers(dest="action", required=True)
     record = _leaf(
         revision_sub, "record", command_revision_record,
-        help="pin the current build with its evaluation", view="revision",
+        help="record a revision from the proposals it implements",
     )
+    record.add_argument("--based-proposal", action="append", required=True)
     record.add_argument("--message")
-    _leaf(
-        revision_sub, "list", command_revision_list,
-        help="list recorded revisions", view="revisions",
-    )
+    record.add_argument("--subject")
+    _leaf(revision_sub, "list", command_revision_list, help="list revisions")
     compare = _leaf(
         revision_sub, "compare", command_revision_compare,
-        help="compare two recorded revisions", view="revision",
+        help="compare two recorded revisions",
     )
     compare.add_argument("--before", required=True)
     compare.add_argument("--after", required=True)
 
-    evaluation = sub.add_parser("evaluation", help="run the evaluation gates")
+    evaluation = sub.add_parser("evaluation", help="record or list evaluation runs")
     evaluation_sub = evaluation.add_subparsers(dest="action", required=True)
     run = _leaf(
         evaluation_sub, "run", command_evaluation_run,
-        help="run the project's evaluation command", view="evaluation",
+        help="record an evaluation run for a revision",
     )
-    mode = run.add_mutually_exclusive_group()
-    mode.add_argument("--quick", action="store_true")
-    mode.add_argument("--full", action="store_true")
+    run.add_argument("--revision", required=True)
+    run.add_argument("--protocol", default=DEFAULT_PROTOCOL_CODE)
+    run.add_argument("--result", help="the run's result as JSON")
+    run.add_argument("--title")
+    _leaf(evaluation_sub, "list", command_evaluation_list, help="list evaluation runs")
 
 
 __all__ = ["add_iteration_commands"]

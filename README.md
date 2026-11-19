@@ -10,7 +10,7 @@ publishes the graph with the meaning declared for it.
 
 `kbs init <dir>` writes an empty project: the declaration tree, one graph
 declaration with a placeholder purpose, an unanswered `START-HERE.md` design
-record, the philosophy gate and the notebook. The first `uv run pytest` fails two
+record, the philosophy gate and the ledger. The first `uv run pytest` fails two
 tests until the design record and the graph purpose are answered; that failure is
 the first task. `kbs init --fixture <dir>` writes the conformance example: a
 complete small project that builds and passes its tests.
@@ -92,26 +92,25 @@ surfaces are in
 The conformance example under `templates/fixture/` carries a runnable value
 operation, input adapter and relation operation.
 
-## Project notebook and console
+## Iteration ledger
 
-The project records are part of `kbs`. `kbs init` creates them with the project;
-the iteration nouns record findings, proposals, revisions and evaluations:
+The project's records are an append-only ledger of typed events under
+`iteration/events/`. `kbs init` creates it; the iteration nouns append and read
+it:
 
 ```console
-uv run kbs finding list
-uv run kbs proposal list
-uv run kbs revision list
-uv run kbs console
+uv run kbs finding add --observation "One site is hot."
+uv run kbs proposal create --subject edge:associated_with --rationale "Add a frame."
+uv run kbs revision record --based-proposal P-1 --message "First revision"
+uv run kbs evaluation run --revision B-1
 ```
 
-`kbs console` serves the console at `/console/`, the design viewer at `/` and the
-API on one available port; the Viewer tab embeds the viewer and pushes snapshots
-over the embed bridge. `kbs view` remains the standalone design viewer. The
-notebook (`notebook/records/`) holds revisions, events, findings, proposals,
-change designs, documents and captured views. Project-specific `ops/` and
-`eval/` commands run as JSON commands from the manifest config.
+Every command takes `--project` (default `.`) and `--json`. A revision names the
+proposals it implements, a proposal names the revision it is based on, and every
+link points at an earlier event. `kbs view` serves the design viewer for a plan,
+blueprint or snapshot.
 
-See [Project notebook and console](docs/content/appendix/reference/notebook.md).
+See [Iteration ledger](docs/content/appendix/reference/iteration.md).
 
 ## Authoring model
 

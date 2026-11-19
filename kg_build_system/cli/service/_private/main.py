@@ -31,32 +31,6 @@ def _configure_logging() -> None:
     logger.propagate = False
 
 
-def _run_console(arguments: argparse.Namespace) -> int:
-    from kg_build_system.notebook.config import load_project
-    from kg_build_system.notebook.console import serve
-
-    project = load_project(arguments.project)
-    if arguments.dev:
-        from kg_build_system.cli.service._private.dev.service import serve_console_dev
-
-        try:
-            return serve_console_dev(
-                project,
-                host=arguments.host,
-                port=arguments.port,
-                no_open=arguments.no_open,
-            )
-        except (OSError, RuntimeError) as error:
-            raise ValueError(str(error)) from error
-    serve(
-        project,
-        host=arguments.host,
-        port=arguments.port if arguments.port is not None else 0,
-        no_open=arguments.no_open,
-    )
-    return 0
-
-
 def _run_guide(arguments: argparse.Namespace) -> int:
     from importlib.resources import files
 
@@ -75,7 +49,7 @@ def _parser() -> argparse.ArgumentParser:
             "command groups:\n"
             "  model      init, generate, blueprint, workflow, check, run\n"
             "  iteration  finding, proposal, revision, evaluation\n"
-            "  read       view, console, guide\n"
+            "  read       view, guide\n"
         ),
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -84,31 +58,6 @@ def _parser() -> argparse.ArgumentParser:
     add_manifest_commands(commands)
     add_view_command(commands)
     add_iteration_commands(commands)
-
-    console = commands.add_parser(
-        "console",
-        help="serve the project console and design viewer",
-    )
-    console.add_argument(
-        "--project", dest="project", metavar="PROJECT", default=".",
-        help="project directory",
-    )
-    console.add_argument(
-        "--root", dest="project", metavar="PROJECT", help=argparse.SUPPRESS,
-    )
-    console.add_argument("--host", default="127.0.0.1", help="bind address")
-    console.add_argument(
-        "--port", type=int, default=None,
-        help="console port; defaults to 0, or 8000 in dev mode",
-    )
-    console.add_argument(
-        "--dev", action="store_true",
-        help="run the framework .env dev commands and reverse-proxy them",
-    )
-    console.add_argument(
-        "--no-open", action="store_true", help="do not open a browser",
-    )
-    console.set_defaults(command_handler=_run_console)
 
     guide = commands.add_parser(
         "guide",

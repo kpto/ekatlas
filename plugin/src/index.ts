@@ -54,7 +54,7 @@ type KbsProject = { root: string; package: string }
 
 function findProject(directory: string): KbsProject | undefined {
   for (const root of [join(directory, "graph"), directory]) {
-    if (!existsSync(join(root, "notebook", "config.json"))) continue
+    if (!existsSync(join(root, "iteration", "events"))) continue
     let entries: string[]
     try {
       entries = readdirSync(root)
@@ -232,8 +232,8 @@ Steps, in order:
    copy of the framework on the host.
 2. \`uv run --project ${frameworkDirectory} kbs init ${projectDirectory}\`
 3. Write \`opencode.json\` in this directory (the workspace root) with edit-deny
-   rules for \`${projectDirectory}/build/*\`, \`${projectDirectory}/notebook/records/views/*\`
-   and \`${projectDirectory}/exports/*\`, copying the shape from
+   rules for \`${projectDirectory}/build/*\` and
+   \`${projectDirectory}/exports/*\`, copying the shape from
    \`${projectDirectory}/.opencode/opencode.json\`. This is how generated
    artifacts become read-only for the rest of the session.
 4. \`cd ${projectDirectory} && uv sync\`
@@ -252,13 +252,13 @@ Then encode the user's answer, and only their answer:
   with the same purpose, keeping the declaration's existing shape;
 - add a limitation for the thing the user said it must not claim;
 - rerun \`uv run pytest -q\`. Stop when it is green, or when only the user can
-  decide what to write. Never edit the tests, the template or the notebook to
+  decide what to write. Never edit the tests, the template or the records to
   make a check pass.
 
 Rules:
 - Report every command with its exit status. Stop at the first failure and quote
   the failing output rather than retrying with a different command.
-- Never edit a built artifact, generated notebook view or lockfile to make a step
+- Never edit a built artifact, generated view or lockfile to make a step
   pass. If a check fails, read the declaration it names and change that.
 - Do not invent files the template does not contain. The template is the
   starting point; the user's graph is written later.

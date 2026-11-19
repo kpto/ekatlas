@@ -14,7 +14,7 @@ question it answers, who uses it, and what it must not claim — and waits for t
 answer before running anything. Then it hands over a fixed sequence:
 
 1. clone the framework into `kg-build-system/`;
-2. `kbs init graph` — copy the project template and create the notebook;
+2. `kbs init graph` — copy the project template and create the records;
 3. `uv sync` in `graph/`;
 4. `kbs check --project project` and `kbs workflow --project project`;
 5. `pytest -q`, which on a fresh project fails on the two design-record tests by
@@ -27,7 +27,7 @@ The layout it produces:
 ```
 <project>/
   kg-build-system/   the framework checkout
-  graph/             the project: project/, notebook/, tests/
+  graph/             the project: project/, iteration/, tests/
 ```
 
 The plugin does not build the graph itself. It fixes the first interaction so

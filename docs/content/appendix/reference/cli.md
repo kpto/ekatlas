@@ -27,7 +27,7 @@ perspective: reference
 
 | Command | Job |
 | --- | --- |
-| `kbs init [PATH] [--fixture]` | Write an empty project (or the conformance example with `--fixture`) into an empty directory, point its `pyproject.toml` at the framework, and create the notebook. Refuses a non-empty directory unless `--force` is passed. |
+| `kbs init [PATH] [--fixture]` | Write an empty project (or the conformance example with `--fixture`) into an empty directory, point its `pyproject.toml` at the framework, and create the iteration ledger. Refuses a non-empty directory unless `--force` is passed. |
 | `kbs check --project PATH` | Read the blueprint and print the authored semantic argument: graph purpose, records, relations, bindings and review notes. It is a reading report, not a proof; the project's tests remain the gate. |
 | `kbs blueprint --project PATH [--output PATH]` | Build and print, or write, the blueprint document. |
 | `kbs workflow --project PATH [--output PATH]` | Compile and print, or write, the workflow-plan document. |
@@ -36,7 +36,7 @@ perspective: reference
 | `kbs view ...` | Serve the bundled design viewer for a plan, blueprint or snapshot. |
 
 The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
-console are a separate surface: [Iteration records and console](/appendix/reference/notebook).
+console are a separate surface: [Iteration ledger](/appendix/reference/iteration).
 
 ## `kbs generate`
 
@@ -73,9 +73,9 @@ Node:
 kbs view --snapshot path/to/snapshot.json
 ```
 
-To edit the viewer, use `kbs view --dev` after `cd viewer && npm ci`; no static
-build and no `.env` are required. After changing the viewer, rebuild the
-committed export with `npm run build:static --workspace design`.
+To edit the viewer, run `cd viewer && npm ci` and use its dev server directly;
+after changing it, rebuild the committed export with
+`npm run build:static --workspace design`.
 
 The command serves the viewer at `/` and the snapshot at `/snapshot`, and opens
 the viewer. Node is not required at runtime.
@@ -85,27 +85,21 @@ the viewer. Node is not required at runtime.
 | `--snapshot PATH` | Workflow plan, blueprint, viewer snapshot or gzip of one. Defaults to `build/workflow_plan.json`. |
 | `--title TEXT` | Display title for a bare workflow plan or blueprint. |
 | `--host ADDRESS` | Bind address; defaults to `127.0.0.1`. |
-| `--port PORT` | Port to serve on; defaults to `8001`, or `8000` in dev mode. |
+| `--port PORT` | Port to serve on; defaults to `8001`. |
 | `--no-open` | Do not open a browser. |
-| `--dev` | Run the shipped viewer dev command, or the framework `.env` override, and reverse-proxy it; the default port is 8000. |
 
 `kbs view` serves the snapshot at `/snapshot`. It never falls back to a bundled
 sample: with no `--snapshot` and no `build/workflow_plan.json`, it exits with an
 error and asks for a plan.
 
-The static command does not start Next and knows nothing about the viewer source.
-`--dev` is the source path: the shipped `scripts/dev-server.mjs` commands, or
-their `.env` overrides, print their port on the first line, and `kbs` proxies the
-dev UI while serving the snapshot itself. One dev server per app is shared by
-every `kbs` session in the checkout and stops when the last session exits.
+The static command does not start Next and knows nothing about the viewer
+source.
 
-A wheel packages the committed `viewer/design/out` and `viewer/console/out`
-and needs no Node. Set `KBS_BUILD_VIEWER=1` and/or `KBS_BUILD_CONSOLE=1` to
-rebuild them before packaging; that path runs `npm ci` and
-`npm run build:static`. `KBS_SKIP_VIEWER_INSTALL=1` reuses
-`viewer/node_modules`, and `KBS_NPM` selects an npm executable.
-`KBS_SKIP_VIEWER_BUILD=1` and `KBS_SKIP_CONSOLE_BUILD=1` force the committed
-exports even when a build was requested.
+A wheel packages the committed `viewer/design/out` and needs no Node. Set
+`KBS_BUILD_VIEWER=1` to rebuild it before packaging; that path runs `npm ci` and
+`npm run build:static`. `KBS_SKIP_VIEWER_INSTALL=1` reuses `viewer/node_modules`,
+and `KBS_NPM` selects an npm executable. `KBS_SKIP_VIEWER_BUILD=1` forces the
+committed export even when a build was requested.
 
 `compile` and `execute` are Python calls, not console commands. Use `compile` to turn a blueprint into a plan and `execute` to run it; the calls are listed on [API surface](/appendix/reference/api) and walked through on [Generation](/book/part-2/09-generation).
 
