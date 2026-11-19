@@ -71,6 +71,19 @@ same server and print the same port. Each session holds one lease connection.
 - A short grace period merges a stop followed immediately by a start.
 - If a supervisor is killed, the next session reaps the orphan server and starts
   a fresh one.
+- `kbs console --dev` waits for both upstreams before it binds its proxy. A
+  console upstream failure leaves no console proxy; the command exits with the
+  upstream error instead of serving a partial stack.
+
+The viewer and console are two Next dev servers. If one reports
+`OS file watch limit reached`, raise the user's inotify budget and retry:
+
+```console
+sudo sysctl -w fs.inotify.max_user_watches=524288
+```
+
+Both servers share `viewer/node_modules`, so a low limit is reached quickly
+when the viewer is already running and a console session starts.
 
 State, lock and logs live in `.kbs/dev/` under the framework repository and are
 ignored by git. Stop the shared server manually with:

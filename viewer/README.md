@@ -73,7 +73,12 @@ API itself. The proxy binds `127.0.0.1:8000`, or the next free port in
 
 One dev server runs per app and is shared by every `kbs` session in the
 checkout. The first session starts it; later sessions print the same port. When
-the last session exits, the shared server stops. Stop it manually with:
+the last session exits, the shared server stops.
+
+`kbs console --dev` needs both the viewer and console upstreams before it binds
+its proxy. If either reports `OS file watch limit reached`, raise the inotify
+budget (`sudo sysctl -w fs.inotify.max_user_watches=524288`) and retry. Stop a
+shared server manually with:
 
 ```console
 node scripts/dev-server.mjs stop viewer/design

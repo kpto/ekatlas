@@ -40,6 +40,15 @@ const GRACE_MS = 1000;
 const START_TIMEOUT_MS = 30000;
 const TAIL_MS = 200;
 const LOCK_STALE_MS = 15000;
+const LOG_TAIL_BYTES = 200_000;
+const LOG_TAIL_CHARS = 4_000;
+const FATAL_WATCH = [
+  "OS file watch limit reached",
+  "System limit for number of file watchers reached",
+  "file watch limit is exhausted",
+];
+
+class FatalNextError extends Error {}
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -247,13 +256,32 @@ async function tryLease(state) {
   return socket;
 }
 
-function logTail(file, size = 2000) {
+function logTail(file, size = LOG_TAIL_CHARS) {
   try {
-    const content = readFileSync(file, "utf8");
-    return content.slice(-size);
+    const stat = statSync(file);
+    const length = Math.min(stat.size, LOG_TAIL_BYTES);
+    const fd = openSync(file, "r");
+    const buffer = Buffer.alloc(length);
+    try {
+      readSync(fd, buffer, 0, length, stat.size - length);
+    } finally {
+      closeSync(fd);
+    }
+    return buffer.toString("utf8").slice(-size);
   } catch {
     return "";
   }
+}
+
+function fatalLogError(file) {
+  const tail = logTail(file, LOG_TAIL_BYTES);
+  if (FATAL_WATCH.some((marker) => tail.includes(marker))) {
+    return (
+      "next dev could not start: the OS file watch limit is exhausted. " +
+      "Raise fs.inotify.max_user_watches (for example to 524288) and retry."
+    );
+  }
+  return undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -318,6 +346,11 @@ async function runSupervisor(appDir) {
       if (running.exitCode !== null) {
         throw new Error(`next dev exited with ${running.exitCode}`);
       }
+      const fatal = fatalLogError(paths.log);
+      if (fatal) {
+        if (running.exitCode === null) killTree(running.pid);
+        throw new FatalNextError(fatal);
+      }
       if (await httpHealthy(serverPort)) {
         running.once("exit", (code, signal) => {
           if (shuttingDown || child !== running) return;
@@ -361,6 +394,8 @@ async function runSupervisor(appDir) {
         await launch(port);
         return;
       } catch (error) {
+        const fatal = fatalLogError(paths.log);
+        if (fatal) throw new FatalNextError(fatal);
         lastError = error;
         log(`[supervisor] ${String(error)}`);
         if (child && child.exitCode === null) {
@@ -620,6 +655,10 @@ async function runClient(appDir) {
         return;
       }
     }
+    if (supervisorPid && !isAlive(supervisorPid) && !readState(paths.state)) {
+      const fatal = fatalLogError(paths.log);
+      if (fatal) throw new Error(fatal);
+    }
     if (supervisorPid && isAlive(supervisorPid)) {
       // The supervisor is still starting; wait for its state file.
     } else if (spawns < 3) {
@@ -632,7 +671,8 @@ async function runClient(appDir) {
     await delay(150);
   }
 
-  const output = logTail(paths.log);
+  const fatal = fatalLogError(paths.log);
+  const output = fatal ?? logTail(paths.log);
   throw new Error(
     `dev server for ${appDir} did not become ready` +
       (output ? `\n${output}` : ""),
