@@ -38,7 +38,7 @@ on Iteration. Node is not required at runtime.
 - the Iteration tab: the revision lineage and a focused dependency diff, with a
   structured detail for every card;
 - Revisions, Eval designs, Eval runs, Findings and Proposals catalog tabs, with
-  linked navigation;
+  linked navigation; every card title opens the universal structured detail;
 - the shared `@kbs/design` tokens and primitives.
 
 The console identity lives at the bottom of the rail, not in a top banner.

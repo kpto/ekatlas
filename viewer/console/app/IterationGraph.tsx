@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import ELK, { type ElkNode } from "elkjs/lib/elk.bundled.js";
 import { Control, Empty, Hint, Label, Meta, cx } from "@kbs/design";
 
+import { EventDetailDialog, type Detail } from "./EventDetail";
 import styles from "./iteration.module.css";
 
 type CountLine = { noun: string; text: string };
@@ -31,20 +32,6 @@ type LineageEdge = {
   kind: "typed" | "reference" | "outcome" | "external";
   detail?: string;
   count?: number;
-};
-
-type JsonTree =
-  | { kind: "object"; entries: [string, JsonTree][] }
-  | { kind: "array"; items: JsonTree[] }
-  | { kind: "scalar"; text: string; tone?: string };
-
-type Detail = {
-  id: string;
-  code: string;
-  type: string;
-  when: string;
-  title: string;
-  rows: [string, JsonTree][];
 };
 
 type Lineage = {
@@ -272,39 +259,6 @@ function GraphCanvas({
         );
       })}
     </div>
-  );
-}
-
-function StructuredValue({ value }: { value: JsonTree }) {
-  if (value.kind === "scalar") {
-    return (
-      <span className={styles.value} data-tone={value.tone ?? "string"}>
-        {value.text}
-      </span>
-    );
-  }
-  if (value.kind === "array") {
-    return (
-      <ol className={styles.array}>
-        {value.items.map((item, index) => (
-          <li key={index}>
-            <StructuredValue value={item} />
-          </li>
-        ))}
-      </ol>
-    );
-  }
-  return (
-    <dl className={styles.object}>
-      {value.entries.map(([key, item]) => (
-        <div key={key} className={styles.valueRow}>
-          <dt>{key}</dt>
-          <dd>
-            <StructuredValue value={item} />
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -803,34 +757,12 @@ export function IterationGraph({
       ) : null}
 
       {detail ? (
-        <Modal
-          title={`${detail.code} · ${detail.type}`}
-          subtitle={detail.when ? `${detail.when} · ${detail.id}` : detail.id}
+        <EventDetailDialog
+          detail={detail}
+          canFocus={canFocus}
           onClose={() => setDetailId(null)}
-        >
-          <div className={styles.detailBody}>
-            <h3 className={styles.detailTitle}>{detail.title}</h3>
-            <dl className={styles.detailRows}>
-              {detail.rows.map(([label, value]) => (
-                <div key={label} className={styles.detailRow}>
-                  <dt>{label}</dt>
-                  <dd>
-                    <StructuredValue value={value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {canFocus ? (
-              <button
-                type="button"
-                className={styles.focusLink}
-                onClick={() => void openFocus(detail.id)}
-              >
-                open focused view →
-              </button>
-            ) : null}
-          </div>
-        </Modal>
+          onFocus={() => void openFocus(detail.id)}
+        />
       ) : null}
     </div>
   );

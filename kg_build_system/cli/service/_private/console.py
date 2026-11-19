@@ -87,6 +87,8 @@ def _object(event: Event, by_id: dict[str, Event]) -> dict[str, Any] | None:
             fields.append({"label": "Evidence", "value": str(event.evidence)})
     elif isinstance(event, EvaluationCreated):
         summary = str(event.method)
+        if event.metric:
+            fields.append({"label": "Metric", "value": str(event.metric)})
     elif isinstance(event, EvaluationRun):
         links.append(
             {
@@ -102,14 +104,51 @@ def _object(event: Event, by_id: dict[str, Event]) -> dict[str, Any] | None:
                 "role": "runs",
             }
         )
-        if event.result is not None:
-            fields.append(
-                {
-                    "label": "Result",
-                    "value": json.dumps(event.result, sort_keys=True),
-                    "kind": "code",
-                }
-            )
+        result = event.result
+        if isinstance(result, dict):
+            design = result.get("design")
+            if design:
+                links.append(
+                    {
+                        "id": str(design),
+                        "kind": "evaluation_design",
+                        "role": "design",
+                    }
+                )
+            for label, key in (
+                ("Method", "method"),
+                ("Design", "design"),
+                ("Graph", "graph"),
+            ):
+                value = result.get(key)
+                if value:
+                    fields.append({"label": label, "value": str(value)})
+            metrics = result.get("metrics")
+            if isinstance(metrics, dict):
+                for label, key in (
+                    ("Macro AUPRC", "macro_auprc"),
+                    ("Micro AUPRC", "micro_auprc"),
+                ):
+                    value = metrics.get(key)
+                    if isinstance(value, (int, float)):
+                        fields.append(
+                            {"label": label, "value": f"{value:.6f}"}
+                        )
+            if result.get("report"):
+                fields.append(
+                    {"label": "Report", "value": str(result["report"])}
+                )
+            detail = result.get("detail")
+            if detail:
+                text = " ".join(str(detail).split())
+                fields.append(
+                    {
+                        "label": "Result",
+                        "value": text[:400] + ("…" if len(text) > 400 else ""),
+                    }
+                )
+        elif result is not None:
+            fields.append({"label": "Result", "value": str(result)})
     return {
         "id": event.code,
         "kind": kind,

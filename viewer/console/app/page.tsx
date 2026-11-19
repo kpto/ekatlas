@@ -15,6 +15,7 @@ import {
 } from "@kbs/design";
 
 import { ConceptMark, ConceptPill, CONCEPTS, conceptFor } from "./concepts";
+import { EventDetailDialog, type Detail } from "./EventDetail";
 import { IterationGraph } from "./IterationGraph";
 import styles from "./page.module.css";
 
@@ -91,11 +92,13 @@ function newestFirst(entities: Entity[]): Entity[] {
 function EntityCard({
   entity,
   onOpen,
+  onOpenDetail,
   onOpenDependencies,
   focus,
 }: {
   entity: Entity;
   onOpen: (kind: string, id: string) => void;
+  onOpenDetail: (code: string) => void;
   onOpenDependencies: (code: string) => void;
   focus: boolean;
 }) {
@@ -119,7 +122,15 @@ function EntityCard({
         <Meta>{time(entity.created)}</Meta>
       </PanelHeader>
       <div className={styles.entityBody}>
-        <h2 className={styles.entityTitle}>{entity.title || entity.id}</h2>
+        <h2 className={styles.entityTitle}>
+          <button
+            type="button"
+            className={styles.entityTitleButton}
+            onClick={() => onOpenDetail(entity.id)}
+          >
+            {entity.title || entity.id}
+          </button>
+        </h2>
         {entity.summary && entity.summary !== entity.title ? (
           <Hint className={styles.entitySummary}>{entity.summary}</Hint>
         ) : null}
@@ -182,6 +193,7 @@ function CatalogPane({
   objects,
   focusId,
   onOpen,
+  onOpenDetail,
   onOpenDependencies,
 }: {
   kind: string;
@@ -189,6 +201,7 @@ function CatalogPane({
   objects: Entity[];
   focusId: string | null;
   onOpen: (kind: string, id: string) => void;
+  onOpenDetail: (code: string) => void;
   onOpenDependencies: (code: string) => void;
 }) {
   const rows = newestFirst(objects.filter((entity) => entity.kind === kind));
@@ -206,6 +219,7 @@ function CatalogPane({
           key={entity.id}
           entity={entity}
           onOpen={onOpen}
+          onOpenDetail={onOpenDetail}
           onOpenDependencies={onOpenDependencies}
           focus={focusId === entity.id}
         />
@@ -220,6 +234,8 @@ export default function ConsolePage() {
   const [active, setActive] = useState<TabID>("iteration");
   const [focusCode, setFocusCode] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [details, setDetails] = useState<Record<string, Detail> | null>(null);
+  const [detailCode, setDetailCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -285,7 +301,37 @@ export default function ConsolePage() {
     setActive("iteration");
   }, []);
 
+  const openDetail = useCallback(
+    async (code: string) => {
+      let known = details;
+      if (!known) {
+        try {
+          const response = await fetch("api/revisions", { cache: "no-store" });
+          if (!response.ok) return;
+          const body = (await response.json()) as {
+            details?: Record<string, Detail>;
+          };
+          known = Object.fromEntries(
+            Object.values(body.details ?? {}).map((item) => [item.code, item]),
+          );
+          setDetails(known);
+        } catch {
+          return;
+        }
+      }
+      if (known[code]) setDetailCode(code);
+    },
+    [details],
+  );
+
+  useEffect(() => {
+    if (!detailCode) return;
+    document.body.classList.add(styles.bodyLocked);
+    return () => document.body.classList.remove(styles.bodyLocked);
+  }, [detailCode]);
+
   const clearFocusCode = useCallback(() => setFocusCode(null), []);
+  const detail = detailCode && details ? details[detailCode] : null;
 
   return (
     <div className={styles.app}>
@@ -380,11 +426,23 @@ export default function ConsolePage() {
               objects={objects}
               focusId={focusId}
               onOpen={openLink}
+              onOpenDetail={openDetail}
               onOpenDependencies={openDependencies}
             />
           ) : null}
         </section>
       </main>
+      {detail ? (
+        <EventDetailDialog
+          detail={detail}
+          canFocus={detail.type.startsWith("revision.")}
+          onClose={() => setDetailCode(null)}
+          onFocus={() => {
+            setDetailCode(null);
+            openDependencies(detail.code);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

@@ -152,6 +152,27 @@
   padding: var(--space-group) var(--space-section);
 }
 
+.entityTitleButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entityTitleButton:hover {
+  color: var(--color-selection);
+  text-decoration: underline;
+}
+
+.entityTitleButton:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-selection);
+  outline-offset: 2px;
+}
+
 .entityTitle {
   margin: 0;
   color: var(--color-text);
