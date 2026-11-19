@@ -1,7 +1,9 @@
 # Console
 
-The console Next app. It renders the project catalog and the current design
-viewer, and talks to the Python console API, which reads the iteration ledger.
+The console Next app. It renders the project catalog and the iteration graph,
+and talks to the Python console API, which reads the iteration ledger. The
+console opens on Iteration; there is no viewer tab. The same host still serves
+the design viewer as a separate page at `/`.
 The Iteration tab is the revision lineage: `/console/api/revisions` supplies one
 card per build with the events it consumed collapsed into counted lines, and
 `?focus=<id>` supplies one build's dependency diff. ELK lays out both graphs;
@@ -25,18 +27,17 @@ Serve it with the Python host:
 kbs console --project /path/to/project
 ```
 
-`kbs console` serves the console at `/console/`, the design viewer at `/` and the
-API at `/console/api/`. The Viewer tab frames the static viewer; a revision tab
-adds `?snapshot=/console/api/revision-view?revision=...` and the viewer reloads
-that snapshot. Node is not required at runtime.
+`kbs console` serves the console at `/console/`, the design viewer as a separate
+page at `/` and the API at `/console/api/`. The console has no viewer tab; it
+opens on Iteration. Node is not required at runtime.
 
 ## Scope
 
 - the shell and tab rail;
-- the Viewer tab and its static viewer frame;
-- the Iteration tab as a lane graph of typed events;
-- Revisions, Eval designs, Eval runs, Results, Findings, Proposals and Designs
-  catalog tabs, with linked navigation;
+- the Iteration tab: the revision lineage and a focused dependency diff, with a
+  structured detail for every card;
+- Revisions, Eval designs, Eval runs, Findings and Proposals catalog tabs, with
+  linked navigation;
 - the shared `@kbs/design` tokens and primitives.
 
 The console identity lives at the bottom of the rail, not in a top banner.

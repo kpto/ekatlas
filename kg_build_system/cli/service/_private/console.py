@@ -152,7 +152,6 @@ def config_payload(root: Path) -> dict[str, Any]:
     return {
         "project": root.resolve().name,
         "dataDir": str(root.resolve() / "iteration" / "events"),
-        "viewerUrl": "/",
     }
 
 

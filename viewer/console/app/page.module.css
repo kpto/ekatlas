@@ -126,45 +126,6 @@
   gap: var(--space-stack);
 }
 
-.viewerBody {
-  display: flex;
-  flex: 1;
-  min-height: 360px;
-  padding: var(--space-stack);
-}
-
-.iframe {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  border: var(--border-hairline) solid var(--color-line-soft);
-  border-radius: var(--radius-sm);
-  background: var(--color-inset);
-}
-
-.notice {
-  display: grid;
-  max-width: 720px;
-  gap: var(--space-stack);
-  padding: var(--space-section);
-}
-
-.notice code {
-  color: var(--color-accent-strong);
-}
-
-.notice pre {
-  margin: var(--space-stack) 0 0;
-  padding: var(--space-group);
-  overflow-x: auto;
-  border: var(--border-hairline) solid var(--color-line-soft);
-  border-radius: var(--radius-sm);
-  background: var(--color-inset);
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-}
-
 .catalog {
   display: grid;
   max-width: 920px;

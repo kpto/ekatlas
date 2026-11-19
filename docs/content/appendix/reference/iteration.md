@@ -91,7 +91,8 @@ rule would break, so a failed command leaves the ledger unchanged.
 ## Console
 
 `kbs console --project PATH` serves the console at `/console/`, the design viewer
-at `/`, the snapshot at `/snapshot` and the API on one port. The console builds
+as a separate page at `/`, the snapshot at `/snapshot` and the API on one port.
+The console opens on the Iteration page; it has no viewer tab. The console builds
 its catalog from the ledger: revisions, findings, proposals, evaluation protocols
 and evaluation runs, with the event timeline ordered by time. The snapshot is
 resolved under the project root (`build/workflow_plan.json`, then

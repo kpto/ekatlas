@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Control,
@@ -42,10 +42,9 @@ type TimelineEvent = {
   revision_id?: string | null;
 };
 type GraphPayload = { project?: string; objects?: Entity[]; timeline?: TimelineEvent[] };
-type ConfigPayload = { viewerUrl?: string; project?: string; dataDir?: string };
+type ConfigPayload = { project?: string; dataDir?: string };
 
 const TABS = [
-  { id: "viewer", label: "Viewer" },
   { id: "iteration", label: "Iteration" },
   { id: "revisions", label: "Revisions", kind: "revision" },
   { id: "eval_designs", label: "Eval designs", kind: "evaluation_design" },
@@ -80,20 +79,6 @@ function shortTime(value?: string): string {
   return `${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function resolveViewer(raw?: string): string {
-  const base = raw?.trim() ? raw : "/";
-  if (typeof window === "undefined") return base;
-  try {
-    const url = new URL(base, window.location.href);
-    if (["127.0.0.1", "localhost", "0.0.0.0", "[::1]", "::1"].includes(url.hostname)) {
-      url.hostname = window.location.hostname;
-    }
-    return url.toString();
-  } catch {
-    return "/";
-  }
-}
-
 function newestFirst(entities: Entity[]): Entity[] {
   return entities
     .slice()
@@ -101,25 +86,6 @@ function newestFirst(entities: Entity[]): Entity[] {
       const byTime = String(right.created ?? "").localeCompare(String(left.created ?? ""));
       return byTime || String(right.id).localeCompare(String(left.id));
     });
-}
-
-function ViewerPane({ viewer }: { viewer: string }) {
-  return (
-    <Panel className={styles.viewerPanel}>
-      <PanelHeader className={styles.viewerHead}>
-        <Label>Design viewer</Label>
-        <Meta>current</Meta>
-      </PanelHeader>
-      <div className={styles.viewerBody}>
-        <iframe
-          className={styles.iframe}
-          src={viewer}
-          title="Knowledge graph design viewer"
-          referrerPolicy="no-referrer"
-        />
-      </div>
-    </Panel>
-  );
 }
 
 function EntityCard({
@@ -251,7 +217,7 @@ function CatalogPane({
 export default function ConsolePage() {
   const [graph, setGraph] = useState<GraphPayload>({});
   const [config, setConfig] = useState<ConfigPayload>({});
-  const [active, setActive] = useState<TabID>("viewer");
+  const [active, setActive] = useState<TabID>("iteration");
   const [focusCode, setFocusCode] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -296,8 +262,6 @@ export default function ConsolePage() {
     target?.scrollIntoView({ block: "center" });
     setFocusId(null);
   }, [active, focusId]);
-
-  const viewer = useMemo(() => resolveViewer(config.viewerUrl), [config.viewerUrl]);
 
   const objects = graph.objects ?? [];
   const events = graph.timeline ?? [];
@@ -408,9 +372,6 @@ export default function ConsolePage() {
               focusCode={focusCode}
               onFocusOpened={clearFocusCode}
             />
-          ) : null}
-          {!loading && !error && active === "viewer" ? (
-            <ViewerPane viewer={viewer} />
           ) : null}
           {!loading && !error && activeKind ? (
             <CatalogPane
