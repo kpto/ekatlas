@@ -7,6 +7,7 @@ from pathlib import Path
 from kg_build_system.cli.service._private.console import (
     _snapshot,
     config_payload,
+    history_payload,
     relations_payload,
 )
 from kg_build_system.iteration import (
@@ -34,7 +35,7 @@ def _seed(root: Path) -> None:
         FindingCreated(
             id=new_event_id(), code="F-1", subject="F-1",
             created_time=T + timedelta(seconds=1), title="A site is hot",
-            observation="One site is hot.",
+            observation="One site is hot.", evidence="row 42",
         ),
     )
     proposal = ProposalCreated(
@@ -105,3 +106,36 @@ def test_the_snapshot_is_resolved_under_the_project_root(tmp_path: Path) -> None
 def test_a_missing_snapshot_serves_the_empty_document(tmp_path: Path) -> None:
     body, _ = _snapshot(tmp_path)
     assert json.loads(body) == {"format": "kg-viewer-snapshot", "version": 1}
+
+
+def test_the_history_is_the_event_graph(tmp_path: Path) -> None:
+    _seed(tmp_path)
+    payload = history_payload(tmp_path)
+    assert [event["code"] for event in payload["events"]] == [
+        "BEGIN-1",
+        "F-1",
+        "P-1",
+        "B-1",
+        "E-1",
+        "EV-1",
+    ]
+    by_code = {event["code"]: event for event in payload["events"]}
+    assert by_code["B-1"]["family"] == "revision"
+    assert by_code["B-1"]["tagline"] == "First revision"
+    assert by_code["F-1"]["fields"] == [{"label": "Evidence", "value": "row 42"}]
+
+    identifiers = {event["id"]: event["code"] for event in payload["events"]}
+    resolved = {
+        (edge["role"], identifiers[edge["from"]], identifiers[edge["to"]])
+        for edge in payload["edges"]
+    }
+    assert resolved == {
+        ("based_revision", "P-1", "BEGIN-1"),
+        ("implements", "B-1", "P-1"),
+        ("runs", "EV-1", "E-1"),
+        ("measures", "EV-1", "B-1"),
+    }
+    revisions = by_code["B-1"]["links"]
+    assert [(link["role"], link["kind"], link["id"]) for link in revisions] == [
+        ("implements", "typed", "P-1")
+    ]

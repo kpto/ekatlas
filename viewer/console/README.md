@@ -2,8 +2,10 @@
 
 The console Next app. It renders the project catalog and the current design
 viewer, and talks to the Python console API, which reads the iteration ledger.
-The catalog's cards link through the ledger's typed links; there are no captured
-revision views.
+The Iteration tab is a native event graph: `/console/api/history` supplies one
+node per event and one edge per link, dagre ranks the scene, and the canvas
+offers family filters, pan, zoom, fit and a detail panel. The catalog's cards
+link through the ledger's typed links; there are no captured revision views.
 
 ## Build and serve
 

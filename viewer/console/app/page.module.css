@@ -110,6 +110,11 @@
   padding: var(--space-panel);
 }
 
+.contentGraph {
+  overflow: hidden;
+  padding: 0;
+}
+
 .viewerPanel {
   display: flex;
   height: 100%;

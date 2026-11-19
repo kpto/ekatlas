@@ -15,6 +15,7 @@ import {
 } from "@kbs/design";
 
 import { ConceptMark, ConceptPill, CONCEPTS, conceptFor } from "./concepts";
+import { IterationGraph } from "./IterationGraph";
 import styles from "./page.module.css";
 
 type FieldValue = { label: string; value: string; kind?: string; tone?: string };
@@ -353,7 +354,14 @@ export default function ConsolePage() {
       </aside>
 
       <main className={styles.main}>
-        <section className={styles.content} aria-label={activeTab.label}>
+        <section
+          className={
+            active === "iteration"
+              ? `${styles.content} ${styles.contentGraph}`
+              : styles.content
+          }
+          aria-label={activeTab.label}
+        >
           {loading ? <Empty className={styles.emptyState}>Loading the ledger…</Empty> : null}
           {error ? (
             <Panel className={styles.viewerPanel}>
@@ -371,6 +379,9 @@ export default function ConsolePage() {
                 </Control>
               </div>
             </Panel>
+          ) : null}
+          {!loading && !error && active === "iteration" ? (
+            <IterationGraph />
           ) : null}
           {!loading && !error && active === "viewer" ? (
             <ViewerPane viewer={viewer} />

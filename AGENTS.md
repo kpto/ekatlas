@@ -184,7 +184,9 @@ missing, not the code.
   them. The view keeps only the document anchors, labels and frames.
 - A graph surface opens fitted: it fits its scene on first display and whenever
   its document changes; a previous document's pan and zoom do not carry over.
-  Within one document the view is the tab's state.
+  Within one document the view is the tab's state. A scene too dense to read
+  when fitted opens at reading scale on its newest rank, and fit is a named
+  control.
 - An abstract category with children is a container node: the smallest circle
   enclosing its direct members, where a child abstract category is its own
   container inside it. Draw it behind the links, label it at the top-left, make

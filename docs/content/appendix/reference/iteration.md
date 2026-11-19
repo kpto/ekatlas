@@ -98,5 +98,9 @@ resolved under the project root (`build/workflow_plan.json`, then
 `data/build/workflow_plan.json`, then `viewer.snapshot.json`), or named
 explicitly with `--snapshot PATH`. The console reads; the `kbs` nouns write.
 
-The iteration page is intentionally empty in this release; the catalog tabs and
-the viewer are the current surface.
+The Iteration page renders the ledger itself as a native graph: one card per
+event, one edge per typed link or named reference, and the newest rank at the
+top. Family filters and the zoom, fit and pan controls sit on the canvas. A
+card's selection or keyboard focus fills the detail panel and dims unrelated
+cards; clicking empty space clears it. A scene too dense to read when fitted
+opens at reading scale on its newest rank, and Fit shows the whole graph.
