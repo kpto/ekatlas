@@ -59,8 +59,9 @@ async function layoutScene(
   nodes: LineageNode[],
   edges: LineageEdge[],
   direction: "UP" | "DOWN",
+  focus = false,
 ): Promise<Scene> {
-  const main = direction === "UP";
+  const main = !focus;
   const padding = main ? 30 : 22;
   const layout = (await new ELK().layout({
     id: "root",
@@ -626,7 +627,8 @@ export function IterationGraph({
         const laid = await layoutScene(
           body.focus.nodes,
           body.focus.edges,
-          "DOWN",
+          "UP",
+          true,
         );
         setFocus({
           nodes: body.focus.nodes,

@@ -166,6 +166,32 @@ def test_a_focused_diff_stops_at_revisions_and_keeps_references(
     assert ("measures", "outcome") in kinds
     assert ("runs", "typed") in kinds
     assert ("file", "external") in kinds
+
+    by_code = {node["code"]: node["id"] for node in focus["nodes"]}
+    implements = next(
+        edge for edge in focus["edges"] if edge["label"] == "implements"
+    )
+    assert (implements["from"], implements["to"]) == (
+        by_code["P-1"], by_code["B-1"],
+    )
+    based = next(
+        edge for edge in focus["edges"] if edge["label"] == "based_revision"
+    )
+    assert (based["from"], based["to"]) == (
+        by_code["BEGIN-1"], by_code["P-1"],
+    )
+    measures = next(
+        edge for edge in focus["edges"] if edge["label"] == "measures"
+    )
+    assert (measures["from"], measures["to"]) == (
+        by_code["EV-1"], by_code["B-1"],
+    )
+    external_edge = next(
+        edge for edge in focus["edges"] if edge["kind"] == "external"
+    )
+    assert (external_edge["from"], external_edge["to"]) == (
+        by_code["file"], by_code["F-1"],
+    )
     external = next(
         detail
         for detail in payload["details"].values()

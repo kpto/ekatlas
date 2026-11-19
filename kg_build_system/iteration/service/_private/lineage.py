@@ -527,7 +527,8 @@ def _focused(
 
     The selected build is the root. Runs that measured it and the protocol each
     run used hang below it as the outcome branch; external references hang off
-    the member that carries them.
+    the member that carries them. Every edge points from the dependency to the
+    event that uses it, so the graph reads upward into the selected revision.
     """
 
     members = {revision_id}
@@ -538,7 +539,9 @@ def _focused(
         for target in edges_out.get(node_id, []):
             label = link_labels.get((node_id, target), "")
             kind = link_kinds.get((node_id, target), "typed")
-            pairs.add((node_id, target, label, kind))
+            # The focused graph reads in the same direction as the lineage:
+            # from the dependency it needs to the event that needs it.
+            pairs.add((target, node_id, label, kind))
             if target in members:
                 continue
             members.add(target)
@@ -582,8 +585,8 @@ def _focused(
             known.add(run.id)
             edges.append(
                 {
-                    "from": revision_id,
-                    "to": run.id,
+                    "from": run.id,
+                    "to": revision_id,
                     "label": "measures",
                     "kind": "outcome",
                 }
@@ -594,8 +597,8 @@ def _focused(
             known.add(protocol.id)
             edges.append(
                 {
-                    "from": run.id,
-                    "to": protocol.id,
+                    "from": protocol.id,
+                    "to": run.id,
                     "label": "runs",
                     "kind": "typed",
                 }
@@ -620,8 +623,8 @@ def _focused(
             )
             edges.append(
                 {
-                    "from": event.id,
-                    "to": ext_id,
+                    "from": ext_id,
+                    "to": event.id,
                     "label": reference.type,
                     "kind": "external",
                 }
