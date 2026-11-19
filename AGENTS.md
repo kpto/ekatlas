@@ -240,8 +240,9 @@ missing, not the code.
 - Each region states one job in its header and does not repeat another region's
   content; a subject's detail belongs to one region.
 - Production serving is the static viewer and console exports behind the Python
-  host; a source checkout commits those exports so a clone serves without Node.
-  Dev mode may run the shipped source commands, or the framework `.env`
+  host; a source checkout commits those exports so a clone serves without Node,
+  and a wheel packages the committed exports by default. Rebuilding them is
+  opt-in. Dev mode may run the shipped source commands, or the framework `.env`
   overrides, behind a kbs reverse proxy; each command prints its port first, and
   kbs remains the public origin and owns the snapshot and project API. A source
   checkout therefore needs no wheel and no static build for dev mode. One dev
