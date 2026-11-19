@@ -32,7 +32,13 @@ def test_the_project_compiles() -> None:
 
 
 def test_the_empty_graph_builds_without_assuming_an_output(tmp_path) -> None:
-    report = execute(compile_project(), output_directory=tmp_path)
+    # Use the project's toolchain: the default executors cannot run a
+    # project-local instruction kind.
+    report = execute(
+        compile_project(),
+        output_directory=tmp_path,
+        toolchain=workflow_declaration.toolchain,
+    )
     assert report.succeeded
     # The template declares no target: a target is a consumer, and this project
     # names none. A file here would mean the framework had a canonical shape.
