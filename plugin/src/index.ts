@@ -32,6 +32,16 @@ function instructions(
     : ""
   return `Initialise a kg-build-system project in this empty directory.
 ${extra}
+A graph is an argument, so start with the argument. Before you run anything,
+ask the user this, and wait for the answer:
+
+  "What should this graph be for? Tell me the question it should answer, who
+   will use it, and one thing it must not claim."
+
+Do not run a command until the user answers. If the answer cannot fill the
+purpose the project's tests demand, ask exactly one follow-up and then proceed
+with what you have; do not invent a purpose on the user's behalf.
+
 This is a declaration-first framework. The declaration is the product and the
 build is replaceable. Read its philosophy after step 1 with
 \`uv run --project ${frameworkDirectory} kbs guide\`.
@@ -51,8 +61,17 @@ Steps, in order:
 
 Step 6 is expected to fail on a fresh project: the template's tests demand an
 answered START-HERE.md and a graph declaration with a purpose. That failure is
-the next task, not a defect. Report the two failing test names and stop. Do not
-edit the tests, the template or the notebook to make them pass.
+the next task, not a defect.
+
+Then encode the user's answer, and only their answer:
+- fill section 1 of \`START-HERE.md\` in their words: the question, the user,
+  and what the graph must not claim;
+- replace the placeholder purpose in \`${projectDirectory}/project/graph/graph.py\`
+  with the same purpose, keeping the declaration's existing shape;
+- add a limitation for the thing the user said it must not claim;
+- rerun \`uv run pytest -q\`. Stop when it is green, or when only the user can
+  decide what to write. Never edit the tests, the template or the notebook to
+  make a check pass.
 
 Rules:
 - Report every command with its exit status. Stop at the first failure and quote
@@ -80,7 +99,7 @@ export default Plugin.define({
       editor.add({
         name: "kbs_init",
         description:
-          "Initialise a kg-build-system project in the current empty directory",
+          "Ask what the graph is for, then initialise a kg-build-system project in the current empty directory",
         execute: async ({ sessionID, prompt, delivery }) => {
           let entries: string[]
           try {

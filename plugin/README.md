@@ -9,7 +9,9 @@ It adds one command:
 ```
 
 Run it in an **empty directory**. The command refuses to run when the directory
-has any entry, then hands the agent a fixed sequence:
+has any entry. It first asks the agent to find out what the graph is *for* — the
+question it answers, who uses it, and what it must not claim — and waits for the
+answer before running anything. Then it hands over a fixed sequence:
 
 1. clone the framework into `kg-build-system/`;
 2. `kbs init graph` — copy the project template and create the notebook;
@@ -17,7 +19,8 @@ has any entry, then hands the agent a fixed sequence:
 4. `kbs check --project project` and `kbs workflow --project project`;
 5. `pytest -q`, which on a fresh project fails on the two design-record tests by
    design: the template demands an answered `START-HERE.md` and a graph purpose.
-   That failure is the next task, not a defect.
+6. encode the user's answer in `START-HERE.md` section 1 and in the graph
+   declaration's purpose and limitations, then re-run `pytest` until green.
 
 The layout it produces:
 
