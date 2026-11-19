@@ -14,7 +14,10 @@ has any entry, then hands the agent a fixed sequence:
 1. clone the framework into `kg-build-system/`;
 2. `kbs init graph` — copy the project template and create the notebook;
 3. `uv sync` in `graph/`;
-4. `kbs notebook validate`, `kbs check --project project`, `pytest -q`.
+4. `kbs check --project project` and `kbs workflow --project project`;
+5. `pytest -q`, which on a fresh project fails on the two design-record tests by
+   design: the template demands an answered `START-HERE.md` and a graph purpose.
+   That failure is the next task, not a defect.
 
 The layout it produces:
 

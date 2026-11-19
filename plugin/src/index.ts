@@ -45,9 +45,14 @@ Steps, in order:
 1. \`git clone ${frameworkUrl} ${frameworkDirectory}\`
 2. \`uv run --project ${frameworkDirectory} kbs init ${projectDirectory}\`
 3. \`cd ${projectDirectory} && uv sync\`
-4. \`uv run kbs notebook validate\`
-5. \`uv run kbs check --project project\`
+4. \`uv run kbs check --project project\`
+5. \`uv run kbs workflow --project project\`
 6. \`uv run pytest -q\`
+
+Step 6 is expected to fail on a fresh project: the template's tests demand an
+answered START-HERE.md and a graph declaration with a purpose. That failure is
+the next task, not a defect. Report the two failing test names and stop. Do not
+edit the tests, the template or the notebook to make them pass.
 
 Rules:
 - Report every command with its exit status. Stop at the first failure and quote
@@ -56,8 +61,8 @@ Rules:
   pass. If a check fails, read the declaration it names and change that.
 - Do not invent files the template does not contain. The template is the
   starting point; the user's graph is written later.
-- Finish with: the project path, \`uv run kbs notebook status\`, and the single
-  next command the user should run.`
+- Finish with: the project path, \`uv run kbs notebook status\`, the two
+  failing design tests, and the single next command the user should run.`
 }
 
 export default Plugin.define({
