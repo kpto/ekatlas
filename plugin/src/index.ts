@@ -350,7 +350,10 @@ Rules:
   one line, what you assumed, both URLs if they are running (decisions and
   graph), and the one question or next command. Keep it short; it is a report to
   the user, not a changelog. Then wait. Do not report the work as finished while
-  a decision is still theirs.`
+  a decision is still theirs.
+- At the first stage boundary, tell the user they can say
+  \`/kbs_auto <task>\` to let you finish the remaining work autonomously; it
+  stops at the revision boundary for their approval.`
 }
 
 export default Plugin.define({

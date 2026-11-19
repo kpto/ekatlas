@@ -111,6 +111,10 @@ not a silent edit.
 each turn with what you did, what you recorded, what you assumed and one
 question or next command. Do not try to finish the graph in one turn.
 
+At the first stage boundary, tell the user that `/kbs_auto <task>` lets the
+agent finish the remaining work without questions and stop at the revision
+boundary for approval.
+
 In the plugin's autonomous mode these stages are internal: finish them, run the
 gates, and stop at the revision boundary. Never record the revision before the
 user approves it.
