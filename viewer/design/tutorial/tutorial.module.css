@@ -11,16 +11,13 @@
     font-size: var(--text-label);
   }
 
-  /* The banner keeps its natural height; only the body takes the shrink. */
-  .banner {
-    flex: none;
-  }
-
+  /* The tutorial is one page: the reading body takes the height and the
+     primary action stays pinned below it. */
   .body {
     min-height: 0;
     flex: 1 1 0;
     overflow-y: auto;
-    padding: var(--space-panel) var(--space-page);
+    padding: var(--space-region) var(--space-page);
   }
 
   .content {

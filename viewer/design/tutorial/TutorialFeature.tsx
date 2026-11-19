@@ -10,7 +10,6 @@
 
 import { ArrowRight } from "lucide-react";
 
-import { TabBanner } from "@/shared/ui/TabBanner";
 import { cx } from "@kbs/design";
 import type { WorkspaceProps } from "@/workbench/types";
 import styles from "./tutorial.module.css";
@@ -22,18 +21,6 @@ export function TutorialEditor(props: WorkspaceProps) {
       data-testid="tutorial-editor"
       data-concept="tutorial"
     >
-      <TabBanner
-        className={styles.banner}
-        concept="tutorial"
-        kicker="Start here"
-        title="Tutorial"
-        subtitle="Read the design, then open it."
-        facts={[
-          { label: "Steps", value: "4" },
-          { label: "Axes", value: "2" },
-        ]}
-      />
-
       <div className={cx(styles.body, "thin-scrollbar")}>
         <div className={styles.content}>
           <ol className={styles.steps} aria-label="How to read the viewer">
@@ -74,49 +61,22 @@ export function TutorialEditor(props: WorkspaceProps) {
               <section className={styles.step}>
                 <div className={styles.stepCopy}>
                   <p className={styles.stepNumber}>02</p>
-                  <h2 className={styles.stepTitle}>Follow the two axes</h2>
+                  <h2 className={styles.stepTitle}>
+                    Read a record's constitution
+                  </h2>
                   <p className={styles.stepText}>
+                    A node's Constitution is the two-axis model in one card.
                     Records are what the graph asserts: purpose, claims and
                     limitations. Relations are what the domain contains: an
                     asset, its source relations and the derived relations built
                     from them. A binding is the fulfilment — how a relation
                     answers one record's use, at which grain and identity, and
-                    where it falls short. The banner names the binding's record;
-                    the Constitution names the fulfilment and the relation.
+                    where it falls short.
                   </p>
-                </div>
-                <figure className={styles.figure}>
-                  <img
-                    className={styles.shot}
-                    src="/tutorial/binding-constitution.png"
-                    alt="A binding document. The banner names its record. The Constitution shows the binding in the FULFILMENT frame, and its relation and asset below in the RELATION frame."
-                    width={1137}
-                    height={866}
-                    decoding="async"
-                    data-testid="tutorial-shot-binding"
-                  />
-                  <figcaption className={styles.caption}>
-                    A binding: RECORD in the banner, FULFILMENT and RELATION in
-                    the Constitution.
-                  </figcaption>
-                </figure>
-              </section>
-            </li>
-
-            <li>
-              <section className={styles.step}>
-                <div className={styles.stepCopy}>
-                  <p className={styles.stepNumber}>03</p>
-                  <h2 className={styles.stepTitle}>
-                    Read a record's constitution
-                  </h2>
                   <p className={styles.stepText}>
-                    Open a node or edge and its Constitution traces the chain
-                    that produces it. Contribution shows what it adds to the
-                    record above. Meaning states the record's contract;
-                    Properties, Connections and Bindings carry its members and
-                    edges. Involved steps narrows the workflow to the steps that
-                    build it.
+                    The rest of the deck adds Contribution, Meaning, Properties,
+                    Connections and Bindings. Involved steps narrows the
+                    workflow to the steps that build it.
                   </p>
                 </div>
                 <figure className={styles.figure}>
@@ -130,8 +90,9 @@ export function TutorialEditor(props: WorkspaceProps) {
                     data-testid="tutorial-shot-node"
                   />
                   <figcaption className={styles.caption}>
-                    A node: constitution, contribution, meaning, members,
-                    connections, bindings and involved steps.
+                    A node: GRAPH, FULFILMENT and RELATION in one Constitution,
+                    then contribution, meaning, members, connections, bindings
+                    and involved steps.
                   </figcaption>
                 </figure>
               </section>
@@ -140,7 +101,7 @@ export function TutorialEditor(props: WorkspaceProps) {
             <li>
               <section className={styles.step}>
                 <div className={styles.stepCopy}>
-                  <p className={styles.stepNumber}>04</p>
+                  <p className={styles.stepNumber}>03</p>
                   <h2 className={styles.stepTitle}>See how it is built</h2>
                   <p className={styles.stepText}>
                     The Workflow document is the production account: components,
