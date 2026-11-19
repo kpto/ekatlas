@@ -234,8 +234,8 @@ missing, not the code.
   the shared deck.
 - The workbench opens on a tutorial document: three steps for the viewer's
   navigation, a node's constitution and the two-axis semantics model, then one
-  primary action that opens the Graph. The tutorial stays open beside the graph
-  it opens.
+  primary action pinned below the reading column that opens the Graph. The
+  tutorial stays open beside the graph it opens.
 - Every concept detail ends with **Involved steps**: the shared workflow DAG
   narrowed to the steps that participate. A small subset is the step DAG; a
   large subset collapses to workflow components with their step counts. The card
