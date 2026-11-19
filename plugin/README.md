@@ -8,10 +8,12 @@ It adds one command:
 /kbs_init
 ```
 
-Run it in an **empty directory**. The command refuses to run when the directory
-has any entry. It first asks the agent to find out what the graph is *for* — the
-question it answers, who uses it, and what it must not claim — and waits for the
-answer before running anything. Then it hands over a fixed sequence:
+Run it in a **workspace**. Data may already be there; the command refuses only
+when the workspace is already a kg-build-system project. It first has the agent
+read what is present or named, then propose what the graph is *for* — the
+question it answers, who reads it, the records and relations, and what it must
+not claim — and record that proposal in the notebook. The user corrects the
+proposal across turns. Then it hands over a fixed sequence:
 
 1. clone the framework into `kg-build-system/`;
 2. `kbs init graph` — copy the project template and create the notebook;
@@ -19,8 +21,13 @@ answer before running anything. Then it hands over a fixed sequence:
 4. `kbs check --project project` and `kbs workflow --project project`;
 5. `pytest -q`, which on a fresh project fails on the two design-record tests by
    design: the template demands an answered `START-HERE.md` and a graph purpose.
-6. encode the user's answer in `START-HERE.md` section 1 and in the graph
-   declaration's purpose and limitations, then re-run `pytest` until green.
+6. write the proposal into `START-HERE.md` section 1 and the graph declaration's
+   purpose and limitations, mark it as proposed until the user confirms it, and
+   record it with `kbs notebook propose`.
+
+The run is a conversation, not one prompt. Each stage ends with what was done,
+what was recorded, what was assumed and one question or next command; the agent
+does not try to finish the graph in one turn.
 
 The layout it produces:
 

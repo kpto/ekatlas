@@ -204,26 +204,38 @@ function instructions(
   const extra = request.trim()
     ? `\nThe user also said: ${request.trim()}\n`
     : ""
-  return `Initialise a kg-build-system project in this empty directory.
+  return `Initialise a kg-build-system project in this workspace.
 ${extra}
-A graph is an argument, so start with the argument. Before you run anything,
-ask the user this, and wait for the answer:
+A graph is an argument, so start with the argument. Read before you ask.
 
-  "What should this graph be for? Tell me the question it should answer, who
-   will use it, one thing it must not claim, and who will consume the graph."
+1. Look at what is here, and at anything the user named: files, formats, what
+   one row or record is, what identifies it, how the inputs connect, what is
+   missing or contradictory.
+2. Propose, in plain language and with evidence from what you saw: the question
+   this data can answer, who would read the result, the records and relations
+   you would declare, and what the graph must not claim. Do not ask the user to
+   supply a specification; draft it and let them correct you.
+3. Ask at most one question, and only if two materially different graphs are
+   possible. Otherwise proceed and state what you assumed. If there is no data
+   and the request says nothing, ask one open question: what are you trying to
+   find out, and where is the data? If the request names a question but no
+   source, propose two or three public sources, say what each covers and its
+   licence, and fetch only after the user agrees; keep the raw response under
+   \`data/source/\`.
 
-Do not run a command until the user answers. If the request above already
-states these, do not ask again; use it. If the answer cannot fill the purpose
-the project's tests demand, ask exactly one follow-up and then proceed with what
-you have; do not invent a purpose on the user's behalf.
+This is a conversation, not one request with one answer. Work in stages: read
+and propose, then declare one layer, then the next. At the end of each stage,
+stop and report what you did, what you recorded, what you assumed, and what you
+need confirmed. Never try to finish the whole graph in one turn.
 
 This is a declaration-first framework. The declaration is the product and the
 build is replaceable. Read its philosophy after step 1 with
 \`uv run --project ${frameworkDirectory} kbs guide\`.
 
-Preconditions, after the user answers:
-1. Run \`ls -A\`. If anything is listed, stop and say that /kbs_init expects an
-   empty directory. Do not delete or move what is there.
+Preconditions:
+1. If this is already a kg-build-system project (\`${projectDirectory}/\`,
+   \`.kbs/\`, or a \`pyproject.toml\` declaring \`kg-build-system\`), stop and say
+   so. Other files are input; do not delete or move them.
 2. If \`uv\` is not on PATH, stop and say so.
 
 Steps, in order:
@@ -245,15 +257,27 @@ Step 7 is expected to fail on a fresh project: the template's tests demand an
 answered START-HERE.md and a graph declaration with a purpose. That failure is
 the next task, not a defect.
 
-Then encode the user's answer, and only their answer:
-- fill section 1 of \`START-HERE.md\` in their words: the question, the user,
-  what it must not claim, and who consumes it;
+Then write your proposal into the project, marked as proposed:
+- fill section 1 of \`START-HERE.md\`: the question, the reader, what it must not
+  claim, and who consumes it. If the user has not confirmed it, say so;
 - replace the placeholder purpose in \`${projectDirectory}/project/graph/graph.py\`
   with the same purpose, keeping the declaration's existing shape;
-- add a limitation for the thing the user said it must not claim;
+- add a limitation for the thing it must not claim;
+- record the proposal in the notebook (below);
 - rerun \`uv run pytest -q\`. Stop when it is green, or when only the user can
   decide what to write. Never edit the tests, the template or the notebook to
   make a check pass.
+
+Record decisions as you take them; chat is not the record. From
+\`${projectDirectory}/\`:
+- \`uv run kbs notebook propose --subject "<decision>" --instruction "<what changes>" --evidence "<what you saw>"\`
+- \`uv run kbs notebook decide --id <id> --accept --note "<why>"\` (or \`--reject\`)
+- \`uv run kbs notebook findings add --observation "<what you found>" --decision "<what you did>"\`
+- \`uv run kbs notebook revisions record --message "<what changed>"\` after an
+  accepted design change
+- \`uv run kbs notebook status\` to read what is recorded
+Record the proposal before you build on it. Record the user's correction as a
+decision or a new proposal, not as a silent edit.
 
 Rules:
 - Report every command with its exit status. Stop at the first failure and quote
@@ -262,9 +286,10 @@ Rules:
   pass. If a check fails, read the declaration it names and change that.
 - Do not invent files the template does not contain. The template is the
   starting point; the user's graph is written later.
-- Add a target only when the answer names a consumer; no consumer, no target.
-- Finish with: the project path, \`uv run kbs notebook status\`, the two
-  failing design tests, and the single next command the user should run.`
+- Add a target only when the purpose names a consumer; no consumer, no target.
+- End each turn with: what you did, what you recorded in the notebook, what you
+  assumed, and the one question or next command. Then wait for the user. Do not
+  report the work as finished while a decision is still theirs.`
 }
 
 export default Plugin.define({
@@ -332,18 +357,24 @@ export default Plugin.define({
       editor.add({
         name: "kbs_init",
         description:
-          "Ask what the graph is for, then initialise a kg-build-system project in the current empty directory",
+          "Read the workspace, propose what the graph is for, then initialise a kg-build-system project",
         execute: async ({ sessionID, prompt, delivery }) => {
-          let entries: string[]
+          const projectPath = join(directory, projectDirectory)
+          let declaredProject = false
           try {
-            entries = await readdir(directory)
-          } catch (error) {
-            throw new Error(`cannot read ${directory}: ${String(error)}`)
+            declaredProject = (
+              await readFile(join(directory, "pyproject.toml"), "utf8")
+            ).includes("kg-build-system")
+          } catch {
+            declaredProject = false
           }
-          if (entries.length > 0) {
-            const listed = entries.slice(0, 6).join(", ")
+          if (
+            existsSync(projectPath) ||
+            existsSync(join(directory, ".kbs")) ||
+            declaredProject
+          ) {
             throw new Error(
-              `/kbs_init expects an empty directory; ${directory} contains ${listed}`,
+              `/kbs_init expects a workspace without a kg-build-system project; ${projectPath} is already in use`,
             )
           }
           const input: any = {
