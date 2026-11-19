@@ -17,7 +17,6 @@ from kg_build_system import (
     default_languages,
     default_toolchain,
 )
-from kg_build_system.distribution import DeduplicationPlanner
 
 ROOT = Path(__file__).parent
 
@@ -28,7 +27,12 @@ blueprint = Blueprint(namespace_path=ROOT, languages=languages)
 toolchain = default_toolchain(
     languages=languages,
     planners=(
-        DeduplicationPlanner(),
+        # A guard, not a stage: keep it when two rows can produce one build_key.
+        # Leave it out when the identity is unique by construction.
+        #
+        #   from kg_build_system.distribution import DeduplicationPlanner
+        #   DeduplicationPlanner(),
+        #
         # Targets are consumers, not stages. Name who consumes this graph, then
         # add only the target that consumer needs:
         #

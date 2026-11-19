@@ -68,12 +68,12 @@ workflow's planners and its executor to the workflow's toolchain:
 
 ```python
 from kg_build_system import DEFAULT_TOOLCHAIN, default_toolchain
-from kg_build_system.distribution import FileConfiguration, FilePlanner
 from project.modules.my_format import MyFormatExecutor, MyFormatPlanner
 
 toolchain = default_toolchain(
     planners=(
-        FilePlanner(FileConfiguration("graph.jsonl")),
+        # A target is a consumer: this example adds the module, not an output.
+        # Add the target that consumes the graph, if the project names one.
         MyFormatPlanner(),
     ),
     executors=(*DEFAULT_TOOLCHAIN.executors, MyFormatExecutor()),
