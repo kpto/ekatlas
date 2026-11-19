@@ -29,6 +29,10 @@ uv run kbs workflow --project project
 uv run kbs run --project project
 ```
 
+On an interactive terminal `kbs run` shows a live progress display on stderr;
+the JSON report stays on stdout. `--no-monitor` suppresses the display and
+`--monitor` forces it in a non-interactive shell.
+
 `create_blueprint`, `compile` and `execute` remain the Python entry points for
 tests and embedding.
 

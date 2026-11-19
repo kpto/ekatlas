@@ -17,6 +17,7 @@ from kg_build_system.distribution.interpreter.service.internal.codec import (
     blueprint_to_document,
 )
 from kg_build_system.distribution.model.public.manifest import Blueprint, Workflow
+from kg_build_system.frontend import RichMonitor
 from kg_build_system.kernel import WorkflowPlan
 from kg_build_system.kernel.service.internal.report_codec import (
     workflow_report_to_document,
@@ -143,8 +144,14 @@ def run_workflow_plan(arguments: argparse.Namespace) -> int:
         or workflow.output_directory
         or arguments.project / "build"
     )
+    monitor: RichMonitor | None = None
+    if arguments.monitor is True or (
+        arguments.monitor is None and sys.stderr.isatty()
+    ):
+        monitor = RichMonitor()
     report = execute(
         plan, output_directory=output_directory, toolchain=workflow.toolchain,
+        monitor=monitor,
     )
     text = json.dumps(
         workflow_report_to_document(report), indent=2, sort_keys=True,
@@ -316,6 +323,14 @@ def add_manifest_commands(commands: Any) -> None:
     run.add_argument(
         "--output-directory", type=Path, default=None,
         help="where the run writes, instead of the workflow's output directory",
+    )
+    run.add_argument(
+        "--monitor", dest="monitor", action="store_true", default=None,
+        help="show live progress even when stderr is not a terminal",
+    )
+    run.add_argument(
+        "--no-monitor", dest="monitor", action="store_false",
+        help="do not show live progress",
     )
     run.set_defaults(command_handler=run_workflow_plan)
 
