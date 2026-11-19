@@ -12,9 +12,8 @@ from typing import Any, Sequence, cast
 from kg_build_system.generation.code_generation.service.internal import (
     add_generate_command,
 )
-from kg_build_system.notebook.cli import add_notebook_commands
-
 from .init import add_init_command
+from .iteration import add_iteration_commands
 from .manifest_command import add_manifest_commands
 from .view import add_view_command
 
@@ -74,10 +73,9 @@ def _parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "command groups:\n"
-            "  model     generate, init, blueprint, workflow, check, run\n"
-            "  read      view (design viewer), console (project console), guide\n"
-            "  notebook  kbs notebook status|relations|snapshot|findings|propose|"
-            "decide|revisions|compare|eval\n"
+            "  model      init, generate, blueprint, workflow, check, run\n"
+            "  iteration  finding, proposal, revision, evaluation\n"
+            "  read       view, console, guide\n"
         ),
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -85,21 +83,7 @@ def _parser() -> argparse.ArgumentParser:
     add_init_command(commands)
     add_manifest_commands(commands)
     add_view_command(commands)
-
-    notebook = commands.add_parser(
-        "notebook",
-        help="record findings, proposals, designs, evaluations and revisions",
-        description=(
-            "Record findings, proposals, change designs, revisions and captured "
-            "views for the project, and read the notebook catalog."
-        ),
-        epilog=(
-            "The notebook lives in ./notebook. A project command is a JSON contract "
-            "declared under 'commands' in notebook/config.json."
-        ),
-    )
-    notebook_sub = notebook.add_subparsers(dest="command", required=True)
-    add_notebook_commands(notebook_sub)
+    add_iteration_commands(commands)
 
     console = commands.add_parser(
         "console",

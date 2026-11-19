@@ -119,7 +119,7 @@ def run_init(arguments: argparse.Namespace) -> int:
 def add_init_command(commands: Any) -> None:
     """Register ``init`` on the CLI registry."""
     parser = commands.add_parser(
-        "init", help="copy the project template and create the notebook",
+        "init", help="copy the project template and create its records",
     )
     parser.add_argument(
         "path", nargs="?", type=Path, default=Path.cwd(),

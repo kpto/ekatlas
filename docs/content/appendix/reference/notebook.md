@@ -1,6 +1,6 @@
 ---
-title: Project notebook and console
-summary: The kbs notebook, its catalog, findings, proposals and revisions, and the console that serves the design viewer on the same origin.
+title: Iteration records and console
+summary: The kbs iteration nouns for findings, proposals, revisions and evaluations, and the console that serves the design viewer on the same origin.
 section: reference
 perspective: reference
 order: 181
@@ -15,9 +15,9 @@ sources:
 ---
 
 > [!lede]
-> `kbs notebook` records the project's findings, proposals, change designs,
-> revisions and captured views, and reads the catalog. It is not the graph
-> language and it is not the design viewer. `kbs console` serves the console at
+> `kbs` records the project's findings, proposals, revisions and evaluations as
+> noun groups with verb subcommands. It is not the graph language and it is not
+> the design viewer. `kbs console` serves the console at
 > `/console/` and the design viewer at `/` on one origin; the Viewer tab frames
 > the static viewer, and a revision is read from a snapshot URL.
 
@@ -25,24 +25,22 @@ sources:
 
 | Command | Job |
 | --- | --- |
-| `kbs init` | Create an empty project and its notebook; `--fixture` copies the conformance example. |
-| `kbs notebook repair` | Create the notebook directory, config and records if missing. |
-| `kbs notebook status` | Show the project and notebook state. |
-| `kbs notebook relations` | Print the catalog and iteration timeline. |
-| `kbs notebook snapshot` | Import a viewer snapshot or a compiled workflow/blueprint. |
-| `kbs notebook findings add` / `list` | Append or read findings. |
-| `kbs notebook propose` / `proposal` / `decide` | Record, read and resolve a proposal. |
-| `kbs notebook revisions record` / `list` | Record or list revision pins. |
-| `kbs notebook compare --before … --after …` | Compare two revisions. |
-| `kbs notebook validate` / `build` / `audit` / `eval` | Run the project-owned commands from `notebook/config.json`. |
+| `kbs init` | Create an empty project and its records; `--fixture` copies the conformance example. |
+| `kbs finding add` / `list` | Append or read findings. |
+| `kbs finding accept` / `reject` / `close` | Resolve a finding. |
+| `kbs proposal create` / `list` | Record or read a proposal. |
+| `kbs proposal accept` / `reject` / `close` | Resolve a proposal. |
+| `kbs revision record` / `list` | Record or list revision pins. |
+| `kbs revision compare --before … --after …` | Compare two revisions. |
+| `kbs evaluation run [--quick\|--full]` | Run the project's evaluation command. |
 | `kbs console` | Serve the console at `/console/`, the design viewer at `/` and the API on one available port. `--dev` starts the shipped source commands, or their `.env` overrides, and proxies them. It opens `/console/` unless `--no-open` is passed. |
 
-Every notebook command takes `--project <dir>` (default `.`) and `--json`.
+Every iteration command takes `--project <dir>` (default `.`) and `--json`.
 Human output is key/value text; `--json` prints the same result as JSON. A
 failed command writes `error: …` to stderr and exits non-zero.
 
-The notebook is `notebook/records/`: revisions, events, findings, proposals, change
-designs, documents and captured views. The package owns `records/`; the project
+The records live in `notebook/records/`: revisions, findings, proposals,
+documents and captured views. The package owns `records/`; the project
 owns `notebook/ops/` and `notebook/eval/`.
 
 ## The catalog
@@ -53,8 +51,8 @@ The catalog has seven kinds:
 revision -> evaluation_run -> result -> finding -> change_design -> revision
 ```
 
-An `evaluation_design` describes a mode; a `proposal` is referenced by a change
-design.
+An evaluation protocol describes a mode; a proposal is advice until it is
+accepted.
 
 A finding states an observation, its evidence and the decision it motivates. A
 proposal is advice, not a decision; accepting it makes it available as a change

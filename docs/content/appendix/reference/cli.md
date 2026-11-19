@@ -35,7 +35,8 @@ perspective: reference
 | `kbs generate ...` | Generate or check edit-time declaration products. |
 | `kbs view ...` | Serve the bundled design viewer for a plan, blueprint or snapshot. |
 
-The project notebook and console are a separate surface: [Project notebook and console](/appendix/reference/notebook).
+The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
+console are a separate surface: [Iteration records and console](/appendix/reference/notebook).
 
 ## `kbs generate`
 

@@ -85,7 +85,7 @@ not to supply an answer.
 proposals there, capture revisions, and serve the project console:
 
 ```console
-kbs notebook status --project .
+kbs revision list --project .
 kbs console --project .
 ```
 

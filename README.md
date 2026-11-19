@@ -94,13 +94,13 @@ operation, input adapter and relation operation.
 
 ## Project notebook and console
 
-The project notebook is part of `kbs`. `kbs init` creates it with the project;
-`kbs notebook` records findings, proposals, change designs, revisions and
-captured views, and reads the catalog:
+The project records are part of `kbs`. `kbs init` creates them with the project;
+the iteration nouns record findings, proposals, revisions and evaluations:
 
 ```console
-uv run kbs notebook status
-uv run kbs notebook relations
+uv run kbs finding list
+uv run kbs proposal list
+uv run kbs revision list
 uv run kbs console
 ```
 

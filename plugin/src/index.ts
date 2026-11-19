@@ -263,7 +263,7 @@ Rules:
 - Do not invent files the template does not contain. The template is the
   starting point; the user's graph is written later.
 - Add a target only when the answer names a consumer; no consumer, no target.
-- Finish with: the project path, \`uv run kbs notebook status\`, the two
+- Finish with: the project path, \`uv run kbs revision list\`, the two
   failing design tests, and the single next command the user should run.`
 }
 
