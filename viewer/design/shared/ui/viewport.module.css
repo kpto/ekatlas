@@ -24,7 +24,20 @@
     overflow: hidden;
   }
 
-  .nav {
+  .embeddedActions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: var(--z-overlay);
+  display: flex;
+  max-width: calc(100% - 12px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-stack);
+  pointer-events: none;
+}
+
+.nav {
     position: absolute;
     bottom: 6px;
     left: 6px;

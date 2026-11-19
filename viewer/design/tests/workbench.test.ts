@@ -17,6 +17,8 @@ function activeTitle(current: WorkbenchState): string | undefined {
   return tab ? documentTitle(tab.document) : undefined;
 }
 
+const initialTitle = documentTitle(state().tabs[0].document);
+
 const defectNode = {
   kind: "node" as const,
   level: "node" as const,
@@ -33,20 +35,17 @@ const defectProperty = {
 };
 
 describe("workbench documents and geometry", () => {
-  it("starts with the canonical Graph and Workflow documents", () => {
+  it("starts with one open graph detail and no permanent visualisation tabs", () => {
     const initial = state();
-    expect(initial.tabs).toHaveLength(2);
+    expect(initial.tabs).toHaveLength(1);
     expect(initial.tabs[0]).toMatchObject({
-      id: "graph",
-      document: { kind: "graph" },
-      pinned: true,
+      document: {
+        kind: "subject",
+        selection: { kind: "graph", component: "fixture_graph" },
+      },
     });
-    expect(initial.tabs[1]).toMatchObject({
-      id: "workflow",
-      document: { kind: "workflow" },
-      pinned: true,
-    });
-    expect(activeTitle(initial)).toBe("Graph");
+    expect(initial.tabs[0].pinned).toBeUndefined();
+    expect(activeTitle(initial)).toBe(initialTitle);
     expect(initial.inspection).toBeUndefined();
     expect(initial.layout.sidebarWidth).toBe(300);
   });
@@ -67,7 +66,7 @@ describe("workbench documents and geometry", () => {
     expect(current.layout.sidebarWidth).toBe(520);
   });
 
-  it("opens the graph declaration as a document beside the graph view", () => {
+  it("opens the graph declaration as one reusable detail document", () => {
     const current = workbenchReducer(state(), {
       type: "open-tab",
       input: {
@@ -78,11 +77,9 @@ describe("workbench documents and geometry", () => {
         },
       },
     });
-    expect(current.tabs).toHaveLength(3);
-    const tab = current.tabs[2];
-    expect(tab.id).not.toBe("graph");
-    expect(documentTitle(tab.document)).toBe("fixture_graph");
-    expect(current.activeTabId).toBe(tab.id);
+    expect(current.tabs).toHaveLength(1);
+    expect(documentTitle(current.tabs[0].document)).toBe("fixture_graph");
+    expect(current.activeTabId).toBe(current.tabs[0].id);
   });
 
   it("reuses one preview tab for single-click navigation", () => {
@@ -90,21 +87,20 @@ describe("workbench documents and geometry", () => {
       type: "open-tab",
       input: { selection: defectNode, preview: true },
     });
-    expect(current.tabs).toHaveLength(3);
-    expect(current.tabs[2].preview).toBe(true);
+    expect(current.tabs).toHaveLength(2);
+    expect(current.tabs[1].preview).toBe(true);
 
     current = workbenchReducer(current, {
       type: "open-tab",
       input: { selection: defectProperty, preview: true },
     });
-    expect(current.tabs).toHaveLength(3);
+    expect(current.tabs).toHaveLength(2);
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect.title",
     ]);
     expect(activeTitle(current)).toBe("defect.title");
-    expect(current.tabs[2].preview).toBe(true);
+    expect(current.tabs[1].preview).toBe(true);
   });
 
   it("keeps preview ids unique when the shown subject changes", () => {
@@ -121,12 +117,11 @@ describe("workbench documents and geometry", () => {
       input: { selection: defectNode },
     });
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect.title",
       "defect",
     ]);
-    expect(new Set(current.tabs.map((tab) => tab.id)).size).toBe(4);
+    expect(new Set(current.tabs.map((tab) => tab.id)).size).toBe(3);
   });
 
   it("promotes a preview tab when the document is opened explicitly", () => {
@@ -138,8 +133,8 @@ describe("workbench documents and geometry", () => {
       type: "open-tab",
       input: { selection: defectNode },
     });
-    expect(current.tabs).toHaveLength(3);
-    expect(current.tabs[2].preview).toBeUndefined();
+    expect(current.tabs).toHaveLength(2);
+    expect(current.tabs[1].preview).toBeUndefined();
   });
 
   it("pins a preview tab into a permanent document", () => {
@@ -149,14 +144,14 @@ describe("workbench documents and geometry", () => {
     });
     const previewId = current.activeTabId;
     current = workbenchReducer(current, { type: "pin-tab", tabId: previewId });
-    expect(current.tabs[2].preview).toBeUndefined();
+    expect(current.tabs[1].preview).toBeUndefined();
 
     current = workbenchReducer(current, {
       type: "open-tab",
       input: { selection: defectProperty, preview: true },
     });
     // The former preview was pinned, so the new preview needs its own tab.
-    expect(current.tabs).toHaveLength(4);
+    expect(current.tabs).toHaveLength(3);
   });
 
   it("inspects without opening a document", () => {
@@ -164,9 +159,9 @@ describe("workbench documents and geometry", () => {
       type: "inspect",
       selection: defectNode,
     });
-    expect(inspected.tabs).toHaveLength(2);
+    expect(inspected.tabs).toHaveLength(1);
     expect(inspected.inspection).toMatchObject(defectNode);
-    expect(inspected.activeTabId).toBe("graph");
+    expect(inspected.activeTabId).toBe(inspected.tabs[0].id);
   });
 
   it("opens and reuses subject documents", () => {
@@ -175,15 +170,14 @@ describe("workbench documents and geometry", () => {
       input: { selection: defectNode },
     });
     expect(opened.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect",
     ]);
     const again = workbenchReducer(opened, {
       type: "open-tab",
       input: { selection: defectNode },
     });
-    expect(again.tabs).toHaveLength(3);
+    expect(again.tabs).toHaveLength(2);
   });
 
   it("deduplicates equivalent explorer and pill selections", () => {
@@ -200,7 +194,7 @@ describe("workbench documents and geometry", () => {
         preview: true,
       },
     });
-    expect(current.tabs).toHaveLength(3);
+    expect(current.tabs).toHaveLength(2);
     expect(
       current.tabs.filter((tab) => documentTitle(tab.document) === "defect"),
     ).toHaveLength(1);
@@ -251,7 +245,7 @@ describe("workbench documents and geometry", () => {
         },
       },
     });
-    expect(current.tabs).toHaveLength(3);
+    expect(current.tabs).toHaveLength(2);
     expect(activeTitle(current)).toBe("defect.title");
   });
 
@@ -265,8 +259,7 @@ describe("workbench documents and geometry", () => {
       input: { selection: defectProperty },
     });
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect",
       "defect.title",
     ]);
@@ -304,8 +297,7 @@ describe("workbench documents and geometry", () => {
     const propertyId = current.activeTabId;
     current = workbenchReducer(current, { type: "close-tab", tabId: propertyId });
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect",
     ]);
     expect(activeTitle(current)).toBe("defect");
@@ -317,11 +309,10 @@ describe("workbench documents and geometry", () => {
       input: { selection: defectNode, background: true },
     });
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect",
     ]);
-    expect(activeTitle(current)).toBe("Graph");
+    expect(activeTitle(current)).toBe(initialTitle);
     expect(current.history).toHaveLength(1);
 
     current = workbenchReducer(current, {
@@ -329,12 +320,11 @@ describe("workbench documents and geometry", () => {
       input: { selection: defectProperty, background: true },
     });
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect",
       "defect.title",
     ]);
-    expect(activeTitle(current)).toBe("Graph");
+    expect(activeTitle(current)).toBe(initialTitle);
     expect(current.history).toHaveLength(1);
 
     current = workbenchReducer(current, {
@@ -342,7 +332,7 @@ describe("workbench documents and geometry", () => {
       input: { selection: defectNode },
     });
     expect(activeTitle(current)).toBe("defect");
-    expect(current.tabs).toHaveLength(4);
+    expect(current.tabs).toHaveLength(3);
   });
 
   it("reopens a closed view when history reaches it", () => {
@@ -363,8 +353,7 @@ describe("workbench documents and geometry", () => {
       tabId: nodeTab!.id,
     });
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect.title",
     ]);
     expect(current.history).toHaveLength(3);
@@ -372,8 +361,7 @@ describe("workbench documents and geometry", () => {
     current = workbenchReducer(current, { type: "back" });
     expect(activeTitle(current)).toBe("defect");
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect.title",
       "defect",
     ]);
@@ -410,8 +398,7 @@ describe("workbench documents and geometry", () => {
     current = workbenchReducer(current, { type: "back" });
     expect(activeTitle(current)).toBe("defect.title");
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "defect",
       "defect.title",
     ]);
@@ -458,8 +445,7 @@ describe("workbench documents and geometry", () => {
       },
     });
     expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "Graph",
-      "Workflow",
+      initialTitle,
       "binding #0",
       "binding #1",
     ]);
@@ -507,21 +493,26 @@ describe("workbench documents and geometry", () => {
         },
       },
     });
-    expect(component.tabs).toHaveLength(4);
+    expect(component.tabs).toHaveLength(3);
     expect(activeTitle(component)).toBe("duckdb");
   });
 
-  it("does not close the pinned Graph or Workflow document", () => {
+  it("does not pin the initial graph detail", () => {
     const initial = state();
-    const afterGraph = workbenchReducer(initial, {
-      type: "close-tab",
-      tabId: "graph",
+    expect(initial.tabs[0].pinned).toBeUndefined();
+    const opened = workbenchReducer(initial, {
+      type: "open-tab",
+      input: { selection: defectNode },
     });
-    expect(afterGraph.tabs).toHaveLength(2);
-    const afterWorkflow = workbenchReducer(afterGraph, {
+    const graphTab = opened.tabs.find(
+      (tab) => tab.document.selection.kind === "graph",
+    )!;
+    const closed = workbenchReducer(opened, {
       type: "close-tab",
-      tabId: "workflow",
+      tabId: graphTab.id,
     });
-    expect(afterWorkflow.tabs).toHaveLength(2);
+    expect(closed.tabs.map((tab) => documentTitle(tab.document))).toEqual([
+      "defect",
+    ]);
   });
 });

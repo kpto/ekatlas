@@ -423,7 +423,10 @@ export function WorkflowStepEditor({ state }: WorkspaceProps) {
 // Workflow document: component map
 // ---------------------------------------------------------------------------
 
-export function WorkflowEditor(props: WorkspaceProps) {
+export function WorkflowEditor(
+  props: WorkspaceProps & { embedded?: boolean },
+) {
+  const embedded = props.embedded ?? false;
   const model = useMemo(() => workflowModel(props.state), [props.state.index]);
   const componentMap = useMemo(
     () => buildWorkflowComponentMap(props.state.index, model),
@@ -554,6 +557,7 @@ export function WorkflowEditor(props: WorkspaceProps) {
 
   return (
     <ViewportFrame
+      embedded={embedded}
       concept="workflow"
       kicker={inStepGroup ? "Workflow · Step group" : "Workflow"}
       title={inStepGroup ? (focusedNode?.id ?? "Step group") : "Compositor"}

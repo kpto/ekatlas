@@ -56,8 +56,6 @@ const SUBJECT_KINDS = new Set<SubjectKind>([
 
 const DETAIL_LEVELS = new Set(["property", "node", "edge", "abstract", "asset"]);
 
-const GRAPH_TAB_ID = "graph";
-const WORKFLOW_TAB_ID = "workflow";
 
 /** The one persisted value for a snapshot: its workbench geometry. */
 export function workbenchStorageKey(snapshotName: string): string {
@@ -160,25 +158,21 @@ function previewId(selection: SubjectSelection): string {
   return `preview:${selectionSignature(selection)}`;
 }
 
-function graphTab(): WorkbenchTab {
-  return { id: GRAPH_TAB_ID, document: { kind: "graph" }, pinned: true };
-}
-
-function workflowTab(): WorkbenchTab {
-  return { id: WORKFLOW_TAB_ID, document: { kind: "workflow" }, pinned: true };
-}
-
 export function createWorkbenchState(
   snapshot: ViewerSnapshot,
   index: ViewerIndex,
 ): WorkbenchState {
-  const graph = graphTab();
-  const workflow = workflowTab();
+  const name = index.graphDeclaration?.name ?? "Graph";
+  const selection: SubjectSelection = { kind: "graph", component: name, name };
+  const graph: WorkbenchTab = {
+    id: subjectId(selection),
+    document: { kind: "subject", selection },
+  };
   return {
     snapshot,
     index,
     layout: normalizeLayout(undefined),
-    tabs: [graph, workflow],
+    tabs: [graph],
     activeTabId: graph.id,
     history: [graph.document],
     historyIndex: 0,
@@ -218,8 +212,6 @@ function tabForDocument(
   document: WorkbenchDocument,
   preview = false,
 ): WorkbenchTab {
-  if (document.kind === "graph") return graphTab();
-  if (document.kind === "workflow") return workflowTab();
   return {
     id: preview ? previewId(document.selection) : subjectId(document.selection),
     document,
@@ -365,10 +357,9 @@ export function workbenchReducer(
       if (!tab) return state;
       const selection = normalizeSelection(action.selection);
       if (!selection) return state;
-      if (tab.document.kind === "graph") {
+      if (tab.document.selection.kind === "graph") {
         return { ...state, inspection: selection };
       }
-      if (tab.document.kind === "workflow") return state;
       const document: WorkbenchDocument = { kind: "subject", selection };
       const history = state.history.slice();
       if (history[state.historyIndex]) {
@@ -406,18 +397,39 @@ export function workbenchReducer(
       return appendTab(state, action.input);
 
     case "show-graph": {
-      const graphTab = state.tabs.find((tab) => tab.document.kind === "graph");
-      if (!graphTab) return state;
-      const selection = normalizeSelection(action.selection);
-      const next = activate(state, graphTab.id);
-      return selection ? { ...next, inspection: selection } : next;
+      const name = state.index.graphDeclaration?.name ?? "Graph";
+      const selection: SubjectSelection = {
+        kind: "graph",
+        component: name,
+        name,
+      };
+      const graphTab = state.tabs.find(
+        (tab) =>
+          tab.document.kind === "subject" &&
+          tab.document.selection.kind === "graph",
+      );
+      const next = graphTab
+        ? activate(state, graphTab.id)
+        : appendTab(state, { selection });
+      const inspected = normalizeSelection(action.selection);
+      return inspected ? { ...next, inspection: inspected } : next;
     }
 
     case "show-workflow": {
+      const selection: SubjectSelection = {
+        kind: "collection",
+        collection: "workflow",
+        name: "Workflow",
+      };
       const workflowTab = state.tabs.find(
-        (tab) => tab.document.kind === "workflow",
+        (tab) =>
+          tab.document.kind === "subject" &&
+          tab.document.selection.kind === "collection" &&
+          tab.document.selection.collection === "workflow",
       );
-      return workflowTab ? activate(state, workflowTab.id) : state;
+      return workflowTab
+        ? activate(state, workflowTab.id)
+        : appendTab(state, { selection });
     }
 
     case "pin-tab":

@@ -2,11 +2,7 @@
 
 import { DetailEditor } from "@/detail/DetailFeature";
 import { cx } from "@kbs/design";
-import { TopologyEditor } from "@/topology/TopologyFeature";
-import {
-  WorkflowEditor,
-  WorkflowStepEditor,
-} from "@/workflow/WorkflowFeature";
+import { WorkflowStepEditor } from "@/workflow/WorkflowFeature";
 import { EditorTabs } from "./EditorTabs";
 import styles from "./editorArea.module.css";
 import { useWorkbench } from "./store";
@@ -37,26 +33,14 @@ export function EditorArea({
       >
         {state.tabs.map((tab) => {
           const active = tab.id === state.activeTabId;
-          const fullBleed =
-            tab.document.kind === "graph" || tab.document.kind === "workflow";
-          const step =
-            tab.document.kind === "subject" &&
-            tab.document.selection.kind === "step";
-          const Editor =
-            tab.document.kind === "graph"
-              ? TopologyEditor
-              : tab.document.kind === "workflow"
-                ? WorkflowEditor
-                : step
-                  ? WorkflowStepEditor
-                  : DetailEditor;
+          const step = tab.document.selection.kind === "step";
+          const Editor = step ? WorkflowStepEditor : DetailEditor;
           const current = paneState(state, tab);
           return (
             <div
               key={`${tab.id}:${documentSignature(tab.document)}`}
               className={styles.editorPane}
               data-active={active ? "true" : undefined}
-              data-full-bleed={fullBleed ? "true" : undefined}
               data-testid="editor-pane"
               data-tab-id={tab.id}
               aria-hidden={!active}

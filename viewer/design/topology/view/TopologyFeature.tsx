@@ -840,7 +840,10 @@ function categoryAnchors(nodes: SimNode[]): Map<string, { x: number; y: number }
   );
 }
 
-export function TopologyEditor(props: WorkspaceProps): JSX.Element {
+export function TopologyEditor(
+  props: WorkspaceProps & { embedded?: boolean },
+): JSX.Element {
+  const embedded = props.embedded ?? false;
   const model = useTopologyModel(props);
   const [ui, store] = useTopologyUi(props.state.snapshot.name);
   const selection = topologySelection(props);
@@ -1627,6 +1630,7 @@ export function TopologyEditor(props: WorkspaceProps): JSX.Element {
           Inspect
         </ViewportAction>
       }
+      embedded={embedded}
       nav={
         <ViewportNav
           zoom={zoomK}

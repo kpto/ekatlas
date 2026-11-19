@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { ConceptGlyph } from "@/shared/ui/ConceptMark";
 import { ConceptPill } from "@/detail/view/ConceptPill";
 import { Constitution } from "@/detail/view/Constitution";
+import { WorkflowEditor } from "@/workflow/WorkflowFeature";
 import { activeDocument, documentSelection, type WorkspaceProps } from "@/workbench/types";
 import {
   collectionDagModel,
@@ -114,6 +115,18 @@ export function CollectionEditor(props: WorkspaceProps) {
       subtitle={model.subtitle}
       facts={model.facts}
     >
+      {model.id === "workflow" ? (
+        <DetailBand
+          title="Workflow"
+          question="Which components and steps compose this workflow?"
+          testId="workflow-visualisation"
+          fill
+          flush
+        >
+          <WorkflowEditor {...props} embedded />
+        </DetailBand>
+      ) : null}
+
       {showConstitution ? (
         <DetailBand
           title="Constitution"

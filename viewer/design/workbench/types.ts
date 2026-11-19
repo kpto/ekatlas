@@ -40,15 +40,15 @@ export interface SubjectSelection {
   abstract?: boolean;
 }
 
-export type WorkbenchDocument =
-  | { kind: "graph" }
-  | { kind: "workflow" }
-  | { kind: "subject"; selection: SubjectSelection };
+export type WorkbenchDocument = {
+  kind: "subject";
+  selection: SubjectSelection;
+};
 
 export interface WorkbenchTab {
   id: string;
   document: WorkbenchDocument;
-  /** The canonical Graph and Workflow tabs are always available. */
+  /** A pinned tab ignores close gestures. */
   pinned?: boolean;
   /** A preview tab is reused by the next single-click navigation. */
   preview?: boolean;
@@ -105,7 +105,12 @@ export function activeTab(state: WorkbenchState): WorkbenchTab | undefined {
 }
 
 export function activeDocument(state: WorkbenchState): WorkbenchDocument {
-  return activeTab(state)?.document ?? { kind: "graph" };
+  return (
+    activeTab(state)?.document ?? {
+      kind: "subject",
+      selection: { kind: "graph" },
+    }
+  );
 }
 
 export function documentSelection(
@@ -114,11 +119,16 @@ export function documentSelection(
   return document.kind === "subject" ? document.selection : undefined;
 }
 
-/** The Graph document uses transient inspection; a subject uses itself. */
-export function lensSelection(state: WorkbenchState): SubjectSelection | undefined {
-  const document = activeDocument(state);
-  if (document.kind === "graph") return state.inspection;
-  return document.kind === "subject" ? document.selection : undefined;
+/**
+ * A graph-detail document inspects transient graph entities; every other
+ * subject uses itself.
+ */
+export function lensSelection(
+  state: WorkbenchState,
+): SubjectSelection | undefined {
+  const selection = activeDocument(state).selection;
+  if (selection.kind === "graph") return state.inspection;
+  return selection;
 }
 
 export function subjectTitle(selection: SubjectSelection): string {
@@ -151,8 +161,6 @@ export function subjectTitle(selection: SubjectSelection): string {
 }
 
 export function documentTitle(document: WorkbenchDocument): string {
-  if (document.kind === "graph") return "Graph";
-  if (document.kind === "workflow") return "Workflow";
   return subjectTitle(document.selection);
 }
 
@@ -225,8 +233,6 @@ export function selectionSignature(selection: SubjectSelection): string {
 
 /** Stable content identity used to remount a pane when a preview replaces it. */
 export function documentSignature(document: WorkbenchDocument): string {
-  if (document.kind === "graph") return "graph";
-  if (document.kind === "workflow") return "workflow";
   return selectionSignature(document.selection);
 }
 

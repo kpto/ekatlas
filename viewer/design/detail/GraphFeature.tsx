@@ -25,6 +25,7 @@ import {
   type DetailFact,
 } from "./view/DetailChrome";
 import { InvolvedSteps } from "./view/InvolvedSteps";
+import { TopologyEditor } from "@/topology/TopologyFeature";
 import styles from "./detail.module.css";
 
 export function GraphEditor(props: WorkspaceProps): JSX.Element {
@@ -90,6 +91,16 @@ export function GraphEditor(props: WorkspaceProps): JSX.Element {
       title={name}
       facts={facts}
     >
+      <DetailBand
+        title="Graph"
+        question="Which nodes and relations does this declaration contain?"
+        testId="graph-visualisation"
+        fill
+        flush
+      >
+        <TopologyEditor {...props} embedded />
+      </DetailBand>
+
       {meaningTotal > 0 ? (
         <DetailBand
           title="Meaning"

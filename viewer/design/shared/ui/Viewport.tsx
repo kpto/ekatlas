@@ -38,6 +38,7 @@ export function ViewportFrame({
   bodyClassName,
   onPointerDown,
   onContextMenu,
+  embedded = false,
   children,
 }: {
   concept: ConceptKind;
@@ -56,20 +57,23 @@ export function ViewportFrame({
   bodyClassName?: string;
   onPointerDown?: PointerEventHandler<HTMLDivElement>;
   onContextMenu?: MouseEventHandler<HTMLDivElement>;
+  embedded?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className={styles.viewport} data-testid={testId} aria-label={ariaLabel}>
-      <TabBanner
-        concept={concept}
-        kicker={kicker}
-        title={title}
-        subtitle={subtitle}
-        facts={facts}
-        factsTestId={factsTestId}
-        actions={actions}
-        actionsTestId={actionsTestId}
-      />
+      {embedded ? null : (
+        <TabBanner
+          concept={concept}
+          kicker={kicker}
+          title={title}
+          subtitle={subtitle}
+          facts={facts}
+          factsTestId={factsTestId}
+          actions={actions}
+          actionsTestId={actionsTestId}
+        />
+      )}
 
       <div
         ref={bodyRef}
@@ -78,6 +82,14 @@ export function ViewportFrame({
         onPointerDown={onPointerDown}
         onContextMenu={onContextMenu}
       >
+        {embedded && actions ? (
+          <div
+            className={styles.embeddedActions}
+            data-testid={actionsTestId}
+          >
+            {actions}
+          </div>
+        ) : null}
         {children}
         {nav}
       </div>
