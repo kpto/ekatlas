@@ -34,9 +34,11 @@ perspective: reference
 | `kbs run --project PATH [--output-directory PATH]` | Compile and execute; exit `0` when the report succeeds and `1` otherwise. |
 | `kbs generate ...` | Generate or check edit-time declaration products. |
 | `kbs view ...` | Serve the bundled design viewer for a plan, blueprint or snapshot. |
+| `kbs up --project PATH` | Serve the console and the design viewer on one host and open both pages. It is the shortcut for the two surfaces; `kbs console` serves the same host but opens only the console. |
 
 The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
 console are a separate surface: [Iteration ledger](/appendix/reference/iteration).
+`kbs up` starts that host and opens both the console and the design viewer.
 
 ## `kbs generate`
 

@@ -24,12 +24,13 @@ npm run build:static --workspace console
 Serve it with the Python host:
 
 ```console
-kbs console --project /path/to/project
+kbs up --project /path/to/project
 ```
 
-`kbs console` serves the console at `/console/`, the design viewer as a separate
-page at `/` and the API at `/console/api/`. The console has no viewer tab; it
-opens on Iteration. Node is not required at runtime.
+`kbs up` serves the console at `/console/`, the design viewer as a separate page
+at `/` and the API at `/console/api/`, and opens both pages. `kbs console` serves
+the same host but opens only the console. The console has no viewer tab; it opens
+on Iteration. Node is not required at runtime.
 
 ## Scope
 

@@ -315,12 +315,19 @@ def run_console(arguments: Any) -> int:
     server.snapshot_bytes = snapshot
     server.snapshot_type = snapshot_type
     url, network = _urls(arguments.host, server.server_port, "/console/")
-    print(f"Serving {url}", flush=True)
+    viewer, viewer_network = _urls(arguments.host, server.server_port, "/")
+    print(f"Console: {url}", flush=True)
+    print(f"Design viewer: {viewer}", flush=True)
     if network:
-        print(f"On the network: {network}", flush=True)
+        print(
+            f"On the network: {network} (console), {viewer_network} (viewer)",
+            flush=True,
+        )
     print("Press Ctrl+C to stop.", flush=True)
     if not arguments.no_open:
         webbrowser.open(url)
+        if getattr(arguments, "also_viewer", False):
+            webbrowser.open(viewer)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

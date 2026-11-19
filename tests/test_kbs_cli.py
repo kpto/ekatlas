@@ -202,3 +202,13 @@ def test_a_missing_proposal_reports_an_error(tmp_path: Path, capsys) -> None:
     streams = capsys.readouterr()
     assert streams.out == ""
     assert "proposal P-9 not found" in streams.err
+
+
+def test_up_is_the_shortcut_for_both_surfaces(capsys) -> None:
+    with pytest.raises(SystemExit) as stopped:
+        kbs_main(["up", "--help"])
+    assert stopped.value.code == 0
+    out = capsys.readouterr().out
+    assert "usage: kbs up" in out
+    assert "--snapshot" in out
+    assert "--no-open" in out

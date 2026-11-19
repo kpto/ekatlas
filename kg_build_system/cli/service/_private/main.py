@@ -32,6 +32,27 @@ def _configure_logging() -> None:
     logger.propagate = False
 
 
+def _add_console_arguments(parser: argparse.ArgumentParser) -> None:
+    """The flags shared by ``console`` and the ``up`` shortcut."""
+    parser.add_argument(
+        "--project", dest="project", metavar="PROJECT", default=".",
+        help="project directory",
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="bind address")
+    parser.add_argument(
+        "--port", type=int, default=None,
+        help="console port; defaults to 8000",
+    )
+    parser.add_argument(
+        "--snapshot", type=Path, default=None,
+        help="workflow plan, blueprint or viewer snapshot; defaults to the "
+        "project's build/workflow_plan.json",
+    )
+    parser.add_argument(
+        "--no-open", action="store_true", help="do not open a browser",
+    )
+
+
 def _run_console(arguments: argparse.Namespace) -> int:
     from .console import run_console
 
@@ -56,7 +77,7 @@ def _parser() -> argparse.ArgumentParser:
             "command groups:\n"
             "  model      init, generate, blueprint, workflow, check, run\n"
             "  iteration  finding, proposal, revision, evaluation\n"
-            "  read       view, console, guide\n"
+            "  read       view, console, up, guide\n"
         ),
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -70,24 +91,15 @@ def _parser() -> argparse.ArgumentParser:
         "console",
         help="serve the project console and the design viewer",
     )
-    console.add_argument(
-        "--project", dest="project", metavar="PROJECT", default=".",
-        help="project directory",
-    )
-    console.add_argument("--host", default="127.0.0.1", help="bind address")
-    console.add_argument(
-        "--port", type=int, default=None,
-        help="console port; defaults to 8000",
-    )
-    console.add_argument(
-        "--snapshot", type=Path, default=None,
-        help="workflow plan, blueprint or viewer snapshot; defaults to the "
-        "project's build/workflow_plan.json",
-    )
-    console.add_argument(
-        "--no-open", action="store_true", help="do not open a browser",
-    )
+    _add_console_arguments(console)
     console.set_defaults(command_handler=_run_console)
+
+    up = commands.add_parser(
+        "up",
+        help="serve both surfaces and open the console and design viewer",
+    )
+    _add_console_arguments(up)
+    up.set_defaults(command_handler=_run_console, also_viewer=True)
 
     guide = commands.add_parser(
         "guide",
