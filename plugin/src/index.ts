@@ -228,6 +228,15 @@ and propose, then declare one layer, then the next. At the end of each stage,
 stop and report what you did, what you recorded, what you assumed, and what you
 need confirmed. Never try to finish the whole graph in one turn.
 
+Talk to the user in their domain, not in this framework's vocabulary. Say "the
+file", "the rows", "the question", "the reader", "what it cannot tell you". Do
+not say source relation, binding, derived relation, target, manifest, blueprint
+or START-HERE in conversation; when you must name one, translate it in the same
+sentence ("a step that joins the loans to the members"). A high-level question
+is "who is this for, and what would they do with it?" - ask it only when the
+data cannot answer it; otherwise propose and let them correct you. Put the
+framework's words in the declarations and the plan, not in the chat.
+
 This is a declaration-first framework. The declaration is the product and the
 build is replaceable. Read its philosophy after step 1 with
 \`uv run --project ${frameworkDirectory} kbs guide\`.
@@ -288,6 +297,10 @@ Record the proposal before you build on it. Record the user's correction as a
 decision or a new proposal, not as a silent edit.
 
 Rules:
+- Talk in the user's domain, not the framework's. Say what the graph answers,
+  what it cannot answer, and what you need from them. Do not explain assets,
+  relations, bindings, adapters, planners or steps unless they ask how it works.
+  Do not narrate each declaration as you make it; work, then report the outcome.
 - Report every command with its exit status. Stop at the first failure and quote
   the failing output rather than retrying with a different command.
 - Never edit a built artifact, generated notebook view or lockfile to make a step
@@ -297,10 +310,11 @@ Rules:
 - Add a target only when the purpose names a consumer; no consumer, no target.
 - Leave the console running for the whole session. Do not stop it at the end of a
   turn; it is how the user watches the decisions arrive.
-- End each turn with: what you did, what you recorded in the notebook, what you
-  assumed, the console URL if it is running, and the one question or next
-  command. Then wait for the user. Do not report the work as finished while a
-  decision is still theirs.`
+- End each turn with: what the user can now see or decide, what you recorded in
+  one line, what you assumed, the console URL if it is running, and the one
+  question or next command. Keep it short; it is a report to the user, not a
+  changelog. Then wait. Do not report the work as finished while a decision is
+  still theirs.`
 }
 
 export default Plugin.define({

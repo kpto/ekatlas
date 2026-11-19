@@ -107,6 +107,11 @@ decision or a new proposal, not a silent edit.
 each turn with what you did, what you recorded, what you assumed and one
 question or next command. Do not try to finish the graph in one turn.
 
+**Talk at the reader's level.** Report what the graph can answer and what it
+cannot, in the user's words. Name assets, relations, bindings, adapters and
+steps only when the user asks how it works or when a choice needs their
+decision; otherwise the report is a few sentences about the domain.
+
 ## Before you report done
 
 - `kbs check` reads the argument back; if it sounds like a data dictionary, fix
