@@ -118,6 +118,11 @@ def default_toolchain(
     planners are added only when no planner reports ``component_id == "core"``.
     ``languages`` replaces the default language set; it never merges with it.
 
+    No output target is added. A target is a consumer, not a stage: the file,
+    Neo4j and meta-graph targets are modules a project composes when its purpose
+    names who consumes the graph, so the example below is one choice, not the
+    shape.
+
     Example:
     ```python
     from kg_build_system import default_toolchain
