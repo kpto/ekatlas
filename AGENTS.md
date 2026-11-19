@@ -50,6 +50,9 @@ missing, not the code.
 ### Working
 
 - Understand the current model before changing it.
+- When a task refers to an earlier design, recover that design from the
+  transcript or the commit that produced it before implementing, and name the
+  design you followed. A nearby proof of concept is not the referenced design.
 - Separate the view hierarchy from the ViewModel hierarchy. They share a shape
   — window, task, panel, section, row, field — but they are different objects:
   a view is reusable, a ViewModel owns one purpose, projection, state and
