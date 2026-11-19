@@ -2,9 +2,9 @@
 
 The console reads the iteration ledger through three JSON endpoints:
 ``/console/api/relations`` (the object catalog and the event timeline derived
-from the typed events), ``/console/api/history`` (every event as a node and its
-links as edges for the iteration graph) and ``/console/api/config`` (the project
-and its ledger). The design viewer is served at ``/`` and its snapshot at
+from the typed events), ``/console/api/revisions`` (the revision lineage and,
+with ``?focus=<id>``, one revision's dependency diff) and
+``/console/api/config`` (the project and its ledger). The design viewer is served at ``/`` and its snapshot at
 ``/snapshot``.
 """
 
@@ -16,20 +16,17 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from kg_build_system.iteration import (
     EvaluationCreated,
     EvaluationRun,
-    EvaluationWithdrawal,
     Event,
     FindingCreated,
-    FindingWithdrawal,
     ProposalCreated,
-    ProposalWithdrawal,
     RevisionCreated,
     load_ledger,
-    typed_links,
+    revision_lineage,
 )
 
 #: The console object kind each recorded event produces.
@@ -142,106 +139,11 @@ def relations_payload(root: Path) -> dict[str, Any]:
     return {"project": root.resolve().name, "objects": objects, "timeline": timeline}
 
 
-def _first_line(value: Any, limit: int = 90) -> str:
-    text = " ".join(str(value or "").split())
-    return text if len(text) <= limit else text[: limit - 1] + "…"
+def revision_payload(root: Path, focus: str | None = None) -> dict[str, Any]:
+    """The revision lineage, or one revision's focused diff."""
 
-
-def _tagline(event: Event, item: dict[str, Any] | None, by_id: dict[str, Event]) -> str:
-    """One line for the node card, from the event's own content."""
-    if isinstance(event, RevisionCreated):
-        description = event.description
-        if isinstance(description, dict):
-            numbers = description.get("numbers")
-            if numbers:
-                return _first_line(numbers)
-            message = description.get("message")
-            if message:
-                return _first_line(message)
-        return _first_line(item["summary"] if item else event.title)
-    if isinstance(event, FindingWithdrawal):
-        return f"Withdraws {_code(by_id, event.withdrawn_finding)}"
-    if isinstance(event, ProposalWithdrawal):
-        return f"Withdraws {_code(by_id, event.withdrawn_proposal)}"
-    if isinstance(event, EvaluationWithdrawal):
-        return f"Withdraws {_code(by_id, event.withdrawn_evaluation)}"
-    if item is not None and item["summary"]:
-        return _first_line(item["summary"])
-    if isinstance(event, FindingCreated):
-        return _first_line(event.observation)
-    if isinstance(event, ProposalCreated):
-        return _first_line(event.rationale)
-    return _first_line(event.title or event.code)
-
-
-def history_payload(root: Path) -> dict[str, Any]:
-    """Every event as a graph node and its links as edges.
-
-    A node carries the event's identity and the fields an inspector shows; an
-    edge goes from the event to what it rests on (a typed link or a named
-    reference), so the newest event is a source.
-    """
-
-    events = load_ledger(root)
-    by_id = {event.id: event for event in events}
-    nodes: list[dict[str, Any]] = []
-    edges: list[dict[str, Any]] = []
-    for event in events:
-        item = _object(event, by_id)
-        links: list[dict[str, str]] = []
-        for name, target in typed_links(event):
-            links.append(
-                {
-                    "role": name,
-                    "kind": "typed",
-                    "id": _code(by_id, target),
-                    "event": target,
-                }
-            )
-            edges.append(
-                {
-                    "from": event.id,
-                    "to": target,
-                    "role": name,
-                    "kind": "typed",
-                }
-            )
-        for reference in event.references:
-            links.append(
-                {
-                    "role": reference.linkage_name,
-                    "kind": "reference",
-                    "id": _code(by_id, reference.linked_event),
-                    "event": reference.linked_event,
-                }
-            )
-            edges.append(
-                {
-                    "from": event.id,
-                    "to": reference.linked_event,
-                    "role": reference.linkage_name,
-                    "kind": "reference",
-                }
-            )
-        nodes.append(
-            {
-                "id": event.id,
-                "code": event.code,
-                "type": event.event_type,
-                "family": event.event_type.split(".", 1)[0],
-                "title": str(event.title or event.code),
-                "tagline": _tagline(event, item, by_id),
-                "created": event.created_time.isoformat(),
-                "summary": item["summary"] if item is not None else "",
-                "fields": item["fields"] if item is not None else [],
-                "links": links,
-            }
-        )
-    return {
-        "project": root.resolve().name,
-        "events": nodes,
-        "edges": edges,
-    }
+    data = revision_lineage(load_ledger(root), focus=focus)
+    return {"project": root.resolve().name, **data}
 
 
 def config_payload(root: Path) -> dict[str, Any]:
@@ -318,8 +220,10 @@ class ConsoleHandler(SimpleHTTPRequestHandler):
         if path in {"/console/api/relations", "/api/relations"}:
             self._json(relations_payload(self.server.root))
             return
-        if path in {"/console/api/history", "/api/history"}:
-            self._json(history_payload(self.server.root))
+        if path in {"/console/api/revisions", "/api/revisions"}:
+            query = parse_qs(urlparse(self.path).query)
+            focus = (query.get("focus") or [None])[0]
+            self._json(revision_payload(self.server.root, focus))
             return
         if path in {"/console/api/config", "/api/config"}:
             self._json(config_payload(self.server.root))
@@ -390,7 +294,7 @@ __all__ = [
     "ConsoleHandler",
     "ConsoleServer",
     "config_payload",
-    "history_payload",
     "relations_payload",
+    "revision_payload",
     "run_console",
 ]

@@ -98,9 +98,13 @@ resolved under the project root (`build/workflow_plan.json`, then
 `data/build/workflow_plan.json`, then `viewer.snapshot.json`), or named
 explicitly with `--snapshot PATH`. The console reads; the `kbs` nouns write.
 
-The Iteration page renders the ledger itself as a native graph: one card per
-event, one edge per typed link or named reference, and the newest rank at the
-top. Family filters and the zoom, fit and pan controls sit on the canvas. A
-card's selection or keyboard focus fills the detail panel and dims unrelated
-cards; clicking empty space clears it. A scene too dense to read when fitted
-opens at reading scale on its newest rank, and Fit shows the whole graph.
+The Iteration page is the revision lineage. The main graph has one card per
+build: the beginning at the bottom, the newest build at the top, and one link
+per proposal a later build implements. A card's counts are the proposals,
+findings and withdrawals that build consumed; the latest build breathes, and a
+dangling build (no revision descends from it) is dashed. Clicking a card opens
+one universal detail panel whose fields are structured values, never serialised
+text. A revision also opens its focused diff: every dependency, with the walk
+stopping at a revision (inclusive), the runs that measured it and its external
+references. Named references are dotted, external references finely dashed, and
+outcomes gold.

@@ -1,274 +1,376 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { graphlib, layout } from "@dagrejs/dagre";
+import ELK, { type ElkNode } from "elkjs/lib/elk.bundled.js";
 import { Control, Empty, Hint, Label, Meta, cx } from "@kbs/design";
 
-import { ConceptMark, CONCEPTS, type ConsoleConcept } from "./concepts";
 import styles from "./iteration.module.css";
 
-type HistoryLink = {
-  role: string;
-  kind: "typed" | "reference";
-  id: string;
-  event: string;
-};
+type CountLine = { noun: string; text: string };
 
-type HistoryEvent = {
+type LineageNode = {
   id: string;
   code: string;
   type: string;
-  family: string;
+  kind?: "beginning" | "latest" | "dangling" | "revision";
+  group?: string;
+  when: string;
   title: string;
-  tagline: string;
-  created: string;
-  summary: string;
-  fields: { label: string; value: string }[];
-  links: HistoryLink[];
+  title_lines: string[];
+  counts?: CountLine[];
+  evaluations?: string[];
+  h: number;
+  detail?: string;
 };
 
-type HistoryEdge = { from: string; to: string; role: string; kind: string };
+type LineageEdge = {
+  from: string;
+  to: string;
+  label: string;
+  kind: "typed" | "reference" | "outcome" | "external";
+  detail?: string;
+  count?: number;
+};
 
-type HistoryPayload = {
+type JsonTree =
+  | { kind: "object"; entries: [string, JsonTree][] }
+  | { kind: "array"; items: JsonTree[] }
+  | { kind: "scalar"; text: string; tone?: string };
+
+type Detail = {
+  id: string;
+  code: string;
+  type: string;
+  when: string;
+  title: string;
+  rows: [string, JsonTree][];
+};
+
+type Lineage = {
   project?: string;
-  events?: HistoryEvent[];
-  edges?: HistoryEdge[];
+  summary?: string;
+  nodes?: LineageNode[];
+  edges?: LineageEdge[];
+  details?: Record<string, Detail>;
+  focus?: { nodes: LineageNode[]; edges: LineageEdge[] };
 };
 
-const NODE_W = 208;
-const NODE_H = 104;
-const FIT_PADDING = 56;
-const DEFAULT_FAMILIES = ["beginning", "revision", "proposal", "finding"] as const;
-
-const FAMILIES = [
-  { id: "beginning", label: "Beginning" },
-  { id: "revision", label: "Revisions" },
-  { id: "proposal", label: "Proposals" },
-  { id: "finding", label: "Findings" },
-  { id: "evaluation", label: "Evaluations" },
-] as const;
-
-const CONCEPT_FOR_TYPE: Record<string, ConsoleConcept> = {
-  "finding.created": "finding",
-  "finding.withdrawal": "finding",
-  "proposal.created": "proposal",
-  "proposal.withdrawal": "proposal",
-  "revision.created": "revision",
-  "evaluation.created": "evaluation_design",
-  "evaluation.run": "evaluation_run",
-  "evaluation.withdrawal": "evaluation_design",
-};
-
-function conceptFor(type: string): ConsoleConcept {
-  return CONCEPT_FOR_TYPE[type] ?? "revision";
-}
-
-function isWithdrawal(event: HistoryEvent): boolean {
-  return event.type.endsWith(".withdrawal");
-}
-
-function when(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-}
-
-type Placement = { x: number; y: number };
-type Route = { points: { x: number; y: number }[] };
-
+type Placed = { x: number; y: number; h: number };
 type Scene = {
   width: number;
   height: number;
-  nodes: Map<string, Placement>;
-  routes: Map<HistoryEdge, Route>;
+  nodes: Map<string, Placed>;
+  edges: { points: { x: number; y: number }[]; kind: string; index: number }[];
 };
 
-function buildScene(
-  events: HistoryEvent[],
-  edges: HistoryEdge[],
-): Scene {
-  const graph = new graphlib.Graph({ multigraph: true });
-  graph.setGraph({
-    rankdir: "BT",
-    nodesep: 22,
-    ranksep: 56,
-    marginx: 32,
-    marginy: 32,
-  });
-  graph.setDefaultEdgeLabel(() => ({}));
-  for (const event of events) {
-    graph.setNode(event.id, { width: NODE_W, height: NODE_H });
-  }
-  edges.forEach((edge, index) => {
-    // The edge rests on an older event; place that event below the newer one.
-    graph.setEdge(edge.to, edge.from, {}, `${index}`);
-  });
-  layout(graph);
+const CARD_W = 200;
+const TITLE_TOP = 18;
+const LINE_H = 10;
 
-  const nodes = new Map<string, Placement>();
-  for (const event of events) {
-    const placed = graph.node(event.id) as
-      | { x: number; y: number }
-      | undefined;
-    if (!placed) continue;
-    nodes.set(event.id, {
-      x: placed.x - NODE_W / 2,
-      y: placed.y - NODE_H / 2,
+async function layoutScene(
+  nodes: LineageNode[],
+  edges: LineageEdge[],
+  direction: "UP" | "DOWN",
+): Promise<Scene> {
+  const main = direction === "UP";
+  const padding = main ? 30 : 22;
+  const layout = (await new ELK().layout({
+    id: "root",
+    layoutOptions: {
+      "elk.algorithm": "layered",
+      "elk.direction": direction,
+      "elk.edgeRouting": "ORTHOGONAL",
+      "elk.spacing.nodeNode": main ? "30" : "26",
+      "elk.layered.spacing.nodeNodeBetweenLayers": main ? "84" : "64",
+      "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
+      "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
+      "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+      "elk.layered.crossingMinimization.semiInteractive": "true",
+      "elk.padding": `[top=${padding},left=${padding},bottom=${padding},right=${padding}]`,
+    },
+    children: nodes.map((node) => ({
+      id: node.id,
+      width: CARD_W,
+      height: node.h,
+    })),
+    edges: edges.map((edge, index) => ({
+      id: `e${index}`,
+      sources: [edge.from],
+      targets: [edge.to],
+    })),
+  })) as ElkNode;
+
+  const placed = new Map<string, Placed>();
+  for (const child of layout.children ?? []) {
+    placed.set(child.id, {
+      x: child.x ?? 0,
+      y: child.y ?? 0,
+      h: child.height ?? 0,
     });
   }
+  const routes: Scene["edges"] = [];
+  for (const routed of layout.edges ?? []) {
+    const section = routed.sections?.[0];
+    if (!section) continue;
+    const index = Number(routed.id.replace("e", ""));
+    routes.push({
+      points: [
+        section.startPoint,
+        ...(section.bendPoints ?? []),
+        section.endPoint,
+      ],
+      kind: edges[index]?.kind ?? "typed",
+      index,
+    });
+  }
+  return {
+    width: layout.width ?? 0,
+    height: layout.height ?? 0,
+    nodes: placed,
+    edges: routes,
+  };
+}
 
-  const routes = new Map<HistoryEdge, Route>();
-  edges.forEach((edge, index) => {
-    const routed = graph.edge({
-      v: edge.to,
-      w: edge.from,
-      name: `${index}`,
-    }) as { points?: { x: number; y: number }[] } | undefined;
-    if (!routed?.points?.length) return;
-    // dagre routes from the older event to the newer one; read it forward.
-    routes.set(edge, { points: routed.points.slice().reverse() });
-  });
-
-  const width = Math.max(
-    0,
-    ...events.map((event) => {
-      const place = nodes.get(event.id);
-      return place ? place.x + NODE_W : 0;
-    }),
-  );
-  const height = Math.max(
-    0,
-    ...events.map((event) => {
-      const place = nodes.get(event.id);
-      return place ? place.y + NODE_H : 0;
-    }),
-  );
-  return { width, height, nodes, routes };
+function toneOf(node: LineageNode): string {
+  return node.kind ?? node.group ?? "revision";
 }
 
 function polyline(points: { x: number; y: number }[]): string {
-  if (!points.length) return "";
   return points
     .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
     .join(" ");
 }
 
-function midpoint(points: { x: number; y: number }[]) {
-  if (!points.length) return { x: 0, y: 0 };
-  const withLengths = [];
-  let total = 0;
-  for (let index = 1; index < points.length; index += 1) {
-    const length = Math.hypot(
-      points[index].x - points[index - 1].x,
-      points[index].y - points[index - 1].y,
-    );
-    withLengths.push(length);
-    total += length;
-  }
-  let walked = 0;
-  for (let index = 0; index < withLengths.length; index += 1) {
-    if (walked + withLengths[index] >= total / 2) {
-      const ratio = (total / 2 - walked) / withLengths[index];
-      return {
-        x: points[index].x + (points[index + 1].x - points[index].x) * ratio,
-        y: points[index].y + (points[index + 1].y - points[index].y) * ratio,
-      };
-    }
-    walked += withLengths[index];
-  }
-  return points.at(-1) ?? { x: 0, y: 0 };
+function Card({
+  node,
+  place,
+  onOpen,
+}: {
+  node: LineageNode;
+  place: Placed;
+  onOpen: (id: string) => void;
+}) {
+  const lines = node.title_lines?.length ? node.title_lines : [node.title];
+  const counts = node.counts ?? [];
+  const evaluations = node.evaluations ?? [];
+  return (
+    <button
+      type="button"
+      className={styles.card}
+      data-tone={toneOf(node)}
+      data-revision={node.kind && node.kind !== "beginning" ? "true" : undefined}
+      style={{
+        left: place.x,
+        top: place.y,
+        width: CARD_W,
+        height: node.h,
+      }}
+      onClick={() => onOpen(node.id)}
+      title={node.detail ?? `${node.type} ${node.code}\n${node.when}\n${node.title}`}
+    >
+      <span className={styles.banner}>
+        <span className={styles.etype}>{node.type.toUpperCase()}</span>
+        <span className={styles.bcode}>{node.code}</span>
+        {node.when ? <span className={styles.when}>{node.when}</span> : null}
+      </span>
+      <span className={styles.title} style={{ top: TITLE_TOP }}>
+        {lines.map((line, index) => (
+          <span key={`${line}:${index}`}>{line}</span>
+        ))}
+      </span>
+      {counts.length ? (
+        <span
+          className={styles.counts}
+          style={{ top: TITLE_TOP + lines.length * LINE_H }}
+        >
+          {counts.map((line) => (
+            <span key={line.noun} data-noun={line.noun}>
+              {line.text}
+            </span>
+          ))}
+        </span>
+      ) : null}
+      {evaluations.length ? (
+        <span
+          className={styles.evaluated}
+          style={{
+            top: TITLE_TOP + (lines.length + counts.length) * LINE_H,
+          }}
+        >
+          evaluated {evaluations.join(", ")}
+        </span>
+      ) : null}
+    </button>
+  );
 }
 
-type View = { x: number; y: number; k: number };
-
-function Inspector({
-  event,
-  onSelect,
+function GraphCanvas({
+  nodes,
+  edges,
+  scene,
+  onOpen,
+  className,
 }: {
-  event: HistoryEvent | null;
-  onSelect: (id: string) => void;
+  nodes: LineageNode[];
+  edges: LineageEdge[];
+  scene: Scene;
+  onOpen: (id: string) => void;
+  className?: string;
 }) {
-  if (!event) {
+  const marker = `lineage-head-${useId().replaceAll(":", "")}`;
+  return (
+    <div
+      className={cx(styles.scene, className)}
+      style={{ width: scene.width, height: scene.height }}
+    >
+      <svg
+        className={styles.edges}
+        width={scene.width}
+        height={scene.height}
+        aria-hidden="true"
+      >
+        <defs>
+          <marker
+            id={marker}
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" className={styles.arrow} />
+          </marker>
+        </defs>
+        {scene.edges.map((route) => {
+          const edge = edges[route.index];
+          return (
+            <path
+              key={`${route.index}:${route.points.length}`}
+              d={polyline(route.points)}
+              data-kind={route.kind}
+              markerEnd={`url(#${marker})`}
+            >
+              <title>
+                {edge?.detail ||
+                  (edge?.count ? `${edge.count} events collapsed` : edge?.label)}
+              </title>
+            </path>
+          );
+        })}
+      </svg>
+      {nodes.map((node) => {
+        const place = scene.nodes.get(node.id);
+        if (!place) return null;
+        return (
+          <Card key={node.id} node={node} place={place} onOpen={onOpen} />
+        );
+      })}
+    </div>
+  );
+}
+
+function StructuredValue({ value }: { value: JsonTree }) {
+  if (value.kind === "scalar") {
     return (
-      <div className={styles.inspectorBody}>
-        <Empty className={styles.emptyState}>
-          Select an event to read it.
-        </Empty>
-        <Hint>
-          The newest event sits at the top; every link points at what the event
-          rests on. Hover previews an event without moving the graph.
-        </Hint>
-      </div>
+      <span className={styles.value} data-tone={value.tone ?? "string"}>
+        {value.text}
+      </span>
     );
   }
-  const concept = conceptFor(event.type);
+  if (value.kind === "array") {
+    return (
+      <ol className={styles.array}>
+        {value.items.map((item, index) => (
+          <li key={index}>
+            <StructuredValue value={item} />
+          </li>
+        ))}
+      </ol>
+    );
+  }
   return (
-    <div className={styles.inspectorBody}>
-      <div className={styles.inspectorIdentity}>
-        <ConceptMark concept={concept} className={styles.inspectorMark} />
-        <div>
-          <span className={styles.inspectorCode}>{event.code}</span>
-          <Meta>{when(event.created)}</Meta>
+    <dl className={styles.object}>
+      {value.entries.map(([key, item]) => (
+        <div key={key} className={styles.valueRow}>
+          <dt>{key}</dt>
+          <dd>
+            <StructuredValue value={item} />
+          </dd>
         </div>
+      ))}
+    </dl>
+  );
+}
+
+function Modal({
+  title,
+  subtitle,
+  onClose,
+  children,
+  wide = false,
+}: {
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  wide?: boolean;
+}) {
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const titleId = `lineage-dialog-${useId().replaceAll(":", "")}`;
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+  return (
+    <div
+      className={styles.overlay}
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className={cx(styles.dialog, wide && styles.dialogWide)}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <header className={styles.dialogHead}>
+          <h2 id={titleId}>{title}</h2>
+          {subtitle ? <p>{subtitle}</p> : null}
+          <button
+            type="button"
+            className={styles.close}
+            onClick={onClose}
+            ref={closeRef}
+          >
+            close ×
+          </button>
+        </header>
+        {children}
       </div>
-      <h3 className={styles.inspectorTitle}>{event.title}</h3>
-      {event.summary && event.summary !== event.title ? (
-        <Hint className={styles.inspectorSummary}>{event.summary}</Hint>
-      ) : null}
-      {event.fields.length ? (
-        <dl className={styles.fields}>
-          {event.fields.map((field) => (
-            <div key={`${field.label}:${field.value}`} className={styles.field}>
-              <dt>{field.label}</dt>
-              <dd>{field.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {event.links.length ? (
-        <div className={styles.links}>
-          <Label>Links</Label>
-          {event.links.map((link) => (
-            <button
-              key={`${link.kind}:${link.role}:${link.id}`}
-              type="button"
-              className={styles.linkRow}
-              onClick={() => onSelect(link.event)}
-            >
-              <span className={styles.linkRole}>{link.role}</span>
-              <span
-                className={cx(
-                  styles.linkKind,
-                  link.kind === "reference" && styles.reference,
-                )}
-              >
-                {link.kind === "reference" ? "ref" : "typed"}
-              </span>
-              <code>{link.id}</code>
-            </button>
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }
 
 export function IterationGraph() {
-  const [payload, setPayload] = useState<HistoryPayload>({});
+  const [payload, setPayload] = useState<Lineage>({});
+  const [details, setDetails] = useState<Record<string, Detail>>({});
+  const [scene, setScene] = useState<Scene | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [families, setFamilies] = useState<Set<string>>(
-    () => new Set(DEFAULT_FAMILIES),
-  );
-  const [selected, setSelected] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [view, setView] = useState<View | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [focus, setFocus] = useState<{
+    nodes: LineageNode[];
+    edges: LineageEdge[];
+    scene: Scene;
+  } | null>(null);
+  const [focusLoading, setFocusLoading] = useState(false);
+  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
   const panRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
@@ -276,13 +378,14 @@ export function IterationGraph() {
     let mounted = true;
     async function load() {
       try {
-        const response = await fetch("api/history", { cache: "no-store" });
+        const response = await fetch("api/revisions", { cache: "no-store" });
         if (!response.ok) {
-          throw new Error(`history request failed: ${response.status}`);
+          throw new Error(`revisions request failed: ${response.status}`);
         }
-        const body = (await response.json()) as HistoryPayload;
+        const body = (await response.json()) as Lineage;
         if (!mounted) return;
         setPayload(body);
+        setDetails(body.details ?? {});
         setLoading(false);
       } catch (reason) {
         if (!mounted) return;
@@ -296,8 +399,21 @@ export function IterationGraph() {
     };
   }, []);
 
-  const measureCanvas = useCallback((node: HTMLDivElement | null) => {
-    viewportRef.current = node;
+  useEffect(() => {
+    const nodes = payload.nodes ?? [];
+    const edges = payload.edges ?? [];
+    if (!nodes.length) return;
+    let current = true;
+    void layoutScene(nodes, edges, "UP").then((laid) => {
+      if (current) setScene(laid);
+    });
+    return () => {
+      current = false;
+    };
+  }, [payload]);
+
+  const measure = useCallback((node: HTMLDivElement | null) => {
+    canvasRef.current = node;
     observerRef.current?.disconnect();
     observerRef.current = null;
     if (!node) return;
@@ -311,118 +427,52 @@ export function IterationGraph() {
 
   useEffect(() => () => observerRef.current?.disconnect(), []);
 
-  const allEvents = payload.events ?? [];
-  const allEdges = payload.edges ?? [];
-  const shown = useMemo(
-    () => allEvents.filter((event) => families.has(event.family)),
-    [allEvents, families],
-  );
-  const shownIds = useMemo(
-    () => new Set(shown.map((event) => event.id)),
-    [shown],
-  );
-  const edges = useMemo(
-    () =>
-      allEdges.filter(
-        (edge) => shownIds.has(edge.from) && shownIds.has(edge.to),
-      ),
-    [allEdges, shownIds],
-  );
-  const scene = useMemo(() => buildScene(shown, edges), [shown, edges]);
-  const counts = useMemo(() => {
-    const result = new Map<string, number>();
-    for (const event of allEvents) {
-      result.set(event.family, (result.get(event.family) ?? 0) + 1);
-    }
-    return result;
-  }, [allEvents]);
-
-  const active = selected ?? hovered;
-  const neighbours = useMemo(() => {
-    const ids = new Set<string>();
-    if (!active) return ids;
-    ids.add(active);
-    for (const edge of edges) {
-      if (edge.from === active) ids.add(edge.to);
-      if (edge.to === active) ids.add(edge.from);
-    }
-    return ids;
-  }, [active, edges]);
-
-  const fit = useCallback(() => {
-    if (!size.width || !size.height || !scene.width || !scene.height) return;
-    const k = Math.max(
-      0.01,
-      Math.min(
-        1,
-        (size.width - FIT_PADDING * 2) / scene.width,
-        (size.height - FIT_PADDING * 2) / scene.height,
-      ),
-    );
-    setView({
-      k,
-      x: (size.width - scene.width * k) / 2,
-      y: (size.height - scene.height * k) / 2,
-    });
-  }, [scene, size]);
-
-  /**
-   * A scene this dense cannot be read when fitted, so the graph opens at
-   * reading scale on its newest rank. Fit remains one control away.
-   */
-  const frame = useCallback(() => {
-    if (!size.width || !size.height || !scene.nodes.size) return;
-    const fitScale = Math.min(
+  const openAtLatest = useCallback(() => {
+    if (!scene || !size.width || !size.height) return;
+    const fit = Math.min(
       1,
-      (size.width - FIT_PADDING * 2) / scene.width,
-      (size.height - FIT_PADDING * 2) / scene.height,
+      (size.width - 60) / scene.width,
+      (size.height - 60) / scene.height,
     );
-    if (scene.width * 0.55 <= size.width) {
+    if (fit >= 1) {
       setView({
-        k: fitScale,
-        x: (size.width - scene.width * fitScale) / 2,
-        y: (size.height - scene.height * fitScale) / 2,
+        k: 1,
+        x: (size.width - scene.width) / 2,
+        y: (size.height - scene.height) / 2,
       });
       return;
     }
-    // A dense scene opens on its newest rank, at a scale that reads.
-    const top = Math.min(...[...scene.nodes.values()].map((place) => place.y));
-    const opening = [...scene.nodes.values()].filter(
-      (place) => place.y <= top + 1,
-    );
-    const left = Math.min(...opening.map((place) => place.x));
-    const right = Math.max(...opening.map((place) => place.x + NODE_W));
-    const k = 0.9;
+    const latest = payload.nodes?.find((node) => node.kind === "latest");
+    const place = latest ? scene.nodes.get(latest.id) : undefined;
+    const top = Math.min(...[...scene.nodes.values()].map((item) => item.y));
     setView({
-      k,
-      x: size.width / 2 - ((left + right) / 2) * k,
-      y: FIT_PADDING - top * k,
+      k: 1,
+      x: place ? size.width / 2 - (place.x + CARD_W / 2) : 0,
+      y: 64 - top,
     });
-  }, [scene, size]);
+  }, [payload.nodes, scene, size]);
 
-  // The graph opens on its newest rank and reframes when its document changes.
+  // The graph opens on the newest build, the way the page reads.
   useEffect(() => {
-    frame();
-  }, [frame]);
+    openAtLatest();
+  }, [openAtLatest]);
 
   useEffect(() => {
-    const element = viewportRef.current;
+    const element = canvasRef.current;
     if (!element) return;
     const target = element;
     function onWheel(event: WheelEvent) {
       event.preventDefault();
       setView((current) => {
-        if (!current) return current;
-        const rect = target.getBoundingClientRect();
-        const px = event.clientX - rect.left;
-        const py = event.clientY - rect.top;
-        const next = Math.min(
-          2.5,
-          Math.max(0.35, current.k * Math.exp(-event.deltaY * 0.0015)),
+        const px = event.clientX - target.getBoundingClientRect().left;
+        const py = event.clientY - target.getBoundingClientRect().top;
+        const k = Math.min(
+          2,
+          Math.max(0.2, current.k * Math.exp(-event.deltaY * 0.0015)),
         );
-        const ratio = next / current.k;
+        const ratio = k / current.k;
         return {
-          k: next,
+          k,
           x: px - (px - current.x) * ratio,
           y: py - (py - current.y) * ratio,
         };
@@ -434,16 +484,25 @@ export function IterationGraph() {
 
   function zoom(factor: number) {
     setView((current) => {
-      if (!current) return current;
-      const k = Math.min(2.5, Math.max(0.35, current.k * factor));
+      const k = Math.min(1.8, Math.max(0.2, current.k * factor));
       const cx = size.width / 2;
       const cy = size.height / 2;
       const ratio = k / current.k;
-      return {
-        k,
-        x: cx - (cx - current.x) * ratio,
-        y: cy - (cy - current.y) * ratio,
-      };
+      return { k, x: cx - (cx - current.x) * ratio, y: cy - (cy - current.y) * ratio };
+    });
+  }
+
+  function fit() {
+    if (!scene || !size.width || !size.height) return;
+    const k = Math.min(
+      1,
+      (size.width - 60) / scene.width,
+      (size.height - 60) / scene.height,
+    );
+    setView({
+      k,
+      x: (size.width - scene.width * k) / 2,
+      y: (size.height - scene.height * k) / 2,
     });
   }
 
@@ -465,29 +524,79 @@ export function IterationGraph() {
     if (Math.abs(dx) + Math.abs(dy) > 2) pan.moved = true;
     pan.x = event.clientX;
     pan.y = event.clientY;
-    setView((current) =>
-      current ? { ...current, x: current.x + dx, y: current.y + dy } : current,
-    );
+    setView((current) => ({ ...current, x: current.x + dx, y: current.y + dy }));
   }
 
   function endPan(event: React.PointerEvent<HTMLDivElement>) {
-    const pan = panRef.current;
     panRef.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (pan && !pan.moved) setSelected(null);
   }
 
-  function toggleFamily(id: string) {
-    setFamilies((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      if (!next.size) next.add(id);
-      return next;
-    });
-  }
+  const openFocus = useCallback(async (id: string) => {
+    setDetailId(null);
+    setFocusId(id);
+    setFocus(null);
+    setFocusLoading(true);
+    try {
+      const response = await fetch(
+        `api/revisions?focus=${encodeURIComponent(id)}`,
+        { cache: "no-store" },
+      );
+      if (!response.ok) {
+        throw new Error(`focus request failed: ${response.status}`);
+      }
+      const body = (await response.json()) as Lineage;
+      setDetails((current) => ({ ...current, ...(body.details ?? {}) }));
+      if (body.focus) {
+        const laid = await layoutScene(
+          body.focus.nodes,
+          body.focus.edges,
+          "DOWN",
+        );
+        setFocus({
+          nodes: body.focus.nodes,
+          edges: body.focus.edges,
+          scene: laid,
+        });
+      }
+    } catch {
+      setFocus(null);
+    } finally {
+      setFocusLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const locked = Boolean(detailId || focusId);
+    document.body.classList.toggle(styles.bodyLocked, locked);
+    return () => document.body.classList.remove(styles.bodyLocked);
+  }, [detailId, focusId]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (detailId) {
+        setDetailId(null);
+        return;
+      }
+      if (focusId) setFocusId(null);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [detailId, focusId]);
+
+  const detail = detailId ? details[detailId] : null;
+  const canFocus =
+    detail !== null &&
+    (payload.nodes ?? []).some(
+      (node) => node.id === detail.id && node.kind !== "beginning",
+    );
+
+  const summary = payload.summary ?? "";
+  const nodes = useMemo(() => payload.nodes ?? [], [payload.nodes]);
+  const edges = useMemo(() => payload.edges ?? [], [payload.edges]);
 
   if (loading) {
     return <Empty className={styles.emptyState}>Loading the ledger…</Empty>;
@@ -495,58 +604,42 @@ export function IterationGraph() {
   if (error) {
     return (
       <Empty className={styles.emptyState}>
-        The history API is unavailable: {error}
+        The revisions API is unavailable: {error}
+      </Empty>
+    );
+  }
+  if (!nodes.length) {
+    return (
+      <Empty className={styles.emptyState}>
+        No revisions yet. Record a proposal and a revision to start the lineage.
       </Empty>
     );
   }
 
-  const activeEvent =
-    allEvents.find((event) => event.id === active) ?? null;
-
   return (
     <div className={styles.pane}>
-      <div className={styles.canvas} ref={measureCanvas}>
-        <div className={styles.toolbar} role="toolbar" aria-label="History filters">
-          <div className={styles.familyGroup} role="group" aria-label="Families shown">
-            {FAMILIES.map((family) => (
-              <button
-                key={family.id}
-                type="button"
-                className={styles.family}
-                aria-pressed={families.has(family.id)}
-                onClick={() => toggleFamily(family.id)}
-              >
-                {family.label}
-                <span className={styles.familyCount}>
-                  {counts.get(family.id) ?? 0}
-                </span>
-              </button>
-            ))}
+      <div className={styles.canvas} ref={measure}>
+        <div className={styles.toolbar} role="toolbar" aria-label="Revision graph">
+          <div className={styles.summary}>
+            <Label>Revision lineage</Label>
+            <Meta>{summary}</Meta>
           </div>
           <div className={styles.zoomGroup} role="group" aria-label="Zoom">
-            <Control
-              type="button"
-              onClick={() => zoom(1 / 1.2)}
-              aria-label="Zoom out"
-            >
+            <Control type="button" onClick={() => zoom(1 / 1.2)} aria-label="Zoom out">
               −
             </Control>
-            <Meta>{view ? `${Math.round(view.k * 100)}%` : "—"}</Meta>
-            <Control
-              type="button"
-              onClick={() => zoom(1.2)}
-              aria-label="Zoom in"
-            >
+            <Meta>{Math.round(view.k * 100)}%</Meta>
+            <Control type="button" onClick={() => zoom(1.2)} aria-label="Zoom in">
               +
             </Control>
             <Control type="button" onClick={fit}>
               Fit
             </Control>
+            <Control type="button" onClick={openAtLatest}>
+              Latest
+            </Control>
           </div>
         </div>
-        <p className={styles.caption}>
-          {shown.length} events · {edges.length} links · newest at the top
-        </p>
         <div
           className={styles.viewport}
           onPointerDown={startPan}
@@ -555,138 +648,90 @@ export function IterationGraph() {
           onPointerCancel={endPan}
           role="presentation"
         >
-          {view ? (
+          {scene ? (
             <div
-              className={styles.scene}
+              className={styles.transformed}
               style={{
-                width: scene.width,
-                height: scene.height,
                 transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`,
               }}
             >
-              <svg
-                className={styles.edges}
-                width={scene.width}
-                height={scene.height}
-                aria-hidden="true"
-              >
-                <defs>
-                  <marker
-                    id="history-arrow"
-                    viewBox="0 0 8 8"
-                    refX="7"
-                    refY="4"
-                    markerWidth="7"
-                    markerHeight="7"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 0 L 8 4 L 0 8 z" className={styles.arrow} />
-                  </marker>
-                  <marker
-                    id="history-arrow-active"
-                    viewBox="0 0 8 8"
-                    refX="7"
-                    refY="4"
-                    markerWidth="7"
-                    markerHeight="7"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M 0 0 L 8 4 L 0 8 z" className={styles.arrowActive} />
-                  </marker>
-                </defs>
-                {edges.map((edge, index) => {
-                  const route = scene.routes.get(edge);
-                  if (!route) return null;
-                  const incident =
-                    !active || edge.from === active || edge.to === active;
-                  const middle = midpoint(route.points);
-                  return (
-                    <g
-                      key={`${edge.from}:${edge.to}:${edge.role}:${index}`}
-                      className={cx(
-                        styles.edge,
-                        edge.kind === "reference" && styles.reference,
-                        !incident && styles.dim,
-                        incident && active && styles.highlight,
-                      )}
-                    >
-                      <path
-                        d={polyline(route.points)}
-                        markerEnd={`url(#${
-                          incident && active
-                            ? "history-arrow-active"
-                            : "history-arrow"
-                        })`}
-                      />
-                      {edge.kind === "typed" ? (
-                        <text x={middle.x} y={middle.y - 4}>
-                          {edge.role}
-                        </text>
-                      ) : null}
-                    </g>
-                  );
-                })}
-              </svg>
-              {shown.map((event) => {
-                const place = scene.nodes.get(event.id);
-                if (!place) return null;
-                const concept = conceptFor(event.type);
-                const dim = Boolean(active) && !neighbours.has(event.id);
-                return (
-                  <button
-                    key={event.id}
-                    type="button"
-                    className={cx(
-                      styles.node,
-                      isWithdrawal(event) && styles.withdrawal,
-                      event.id === selected && styles.selected,
-                      dim && styles.dim,
-                    )}
-                    style={{
-                      left: place.x,
-                      top: place.y,
-                      width: NODE_W,
-                      height: NODE_H,
-                      ["--concept-color" as string]: CONCEPTS[concept].color,
-                    }}
-                    onPointerDown={(event_) => event_.stopPropagation()}
-                    onClick={() => setSelected(event.id)}
-                    onMouseEnter={() => setHovered(event.id)}
-                    onMouseLeave={() =>
-                      setHovered((current) =>
-                        current === event.id ? null : current,
-                      )
-                    }
-                    onFocus={() => setHovered(event.id)}
-                    onBlur={() =>
-                      setHovered((current) =>
-                        current === event.id ? null : current,
-                      )
-                    }
-                    aria-pressed={event.id === selected}
-                  >
-                    <span className={styles.nodeHead}>
-                      <ConceptMark concept={concept} className={styles.nodeMark} />
-                      <code className={styles.nodeCode}>{event.code}</code>
-                      <span className={styles.nodeWhen}>
-                        {when(event.created)}
-                      </span>
-                    </span>
-                    <span className={styles.nodeTitle}>{event.title}</span>
-                    {event.tagline && event.tagline !== event.title ? (
-                      <span className={styles.nodeTag}>{event.tagline}</span>
-                    ) : null}
-                  </button>
-                );
-              })}
+              <GraphCanvas
+                nodes={nodes}
+                edges={edges}
+                scene={scene}
+                onOpen={setDetailId}
+              />
             </div>
           ) : null}
         </div>
-
+        <p className={styles.caption}>
+          Counts collapse the events a build consumed. Click a build to read it,
+          then open its dependency diff.
+        </p>
       </div>
-      <aside className={styles.inspector} aria-label="Event detail">
-        <Inspector event={activeEvent} onSelect={setSelected} />
-      </aside>
+
+      {focusId ? (
+        <Modal
+          title={
+            focus
+              ? `${payload.nodes?.find((node) => node.id === focusId)?.code ?? ""} — dependencies`
+              : "Dependencies"
+          }
+          subtitle={
+            payload.nodes?.find((node) => node.id === focusId)?.title ?? ""
+          }
+          onClose={() => setFocusId(null)}
+          wide
+        >
+          <div className={styles.focusBody}>
+            {focusLoading ? (
+              <Hint>Loading the dependency diff…</Hint>
+            ) : null}
+            {!focusLoading && focus ? (
+              <GraphCanvas
+                nodes={focus.nodes}
+                edges={focus.edges}
+                scene={focus.scene}
+                onOpen={setDetailId}
+              />
+            ) : null}
+            {!focusLoading && !focus ? (
+              <Hint>No dependency diff is available for this revision.</Hint>
+            ) : null}
+          </div>
+        </Modal>
+      ) : null}
+
+      {detail ? (
+        <Modal
+          title={`${detail.code} · ${detail.type}`}
+          subtitle={detail.when ? `${detail.when} · ${detail.id}` : detail.id}
+          onClose={() => setDetailId(null)}
+        >
+          <div className={styles.detailBody}>
+            <h3 className={styles.detailTitle}>{detail.title}</h3>
+            <dl className={styles.detailRows}>
+              {detail.rows.map(([label, value]) => (
+                <div key={label} className={styles.detailRow}>
+                  <dt>{label}</dt>
+                  <dd>
+                    <StructuredValue value={value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {canFocus ? (
+              <button
+                type="button"
+                className={styles.focusLink}
+                onClick={() => void openFocus(detail.id)}
+              >
+                open focused view →
+              </button>
+            ) : null}
+          </div>
+        </Modal>
+      ) : null}
     </div>
   );
 }

@@ -38,6 +38,7 @@ from .service.public.ledger import (
     next_event_code,
     verify_ledger,
 )
+from .service.public.lineage import revision_lineage
 
 __all__ = [
     "Beginning",
@@ -57,6 +58,7 @@ __all__ = [
     "load_ledger",
     "new_event_id",
     "next_event_code",
+    "revision_lineage",
     "typed_links",
     "verify_ledger",
 ]
