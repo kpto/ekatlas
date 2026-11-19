@@ -475,7 +475,7 @@ export default Plugin.define({
           if (text.toLowerCase() === "off") {
             autonomous.delete(key)
             await ctx.session.instructions.entry
-              .remove({ sessionID, key: "kbs:autonomy" })
+              .remove({ sessionID, key: "kbs-autonomy" })
               .catch(() => undefined)
             await ctx.session.prompt({
               sessionID,
@@ -488,7 +488,7 @@ export default Plugin.define({
           autonomous.add(key)
           await ctx.session.instructions.entry.put({
             sessionID,
-            key: "kbs:autonomy",
+            key: "kbs-autonomy",
             value: AUTONOMY,
           })
 
@@ -539,7 +539,7 @@ export default Plugin.define({
           if (!failure) {
             lastFailure.delete(sessionID)
             await ctx.session.instructions.entry
-              .remove({ sessionID, key: "kbs:check" })
+              .remove({ sessionID, key: "kbs-check" })
               .catch(() => undefined)
             continue
           }
@@ -547,7 +547,7 @@ export default Plugin.define({
           lastFailure.set(sessionID, failure)
           await ctx.session.instructions.entry.put({
             sessionID,
-            key: "kbs:check",
+            key: "kbs-check",
             value: failure,
           })
         }
