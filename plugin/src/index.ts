@@ -62,7 +62,7 @@ type KbsProject = { root: string; package: string }
 
 function findProject(directory: string): KbsProject | undefined {
   for (const root of [join(directory, "graph"), directory]) {
-    if (!existsSync(join(root, "iteration", "events"))) continue
+    if (!existsSync(join(root, "journal", "events"))) continue
     let entries: string[]
     try {
       entries = readdirSync(root)

@@ -22,7 +22,7 @@ from .._private.verify import verify_events
 
 
 def load_ledger(root: Path) -> list[Event]:
-    """Read every event under ``<root>/iteration/events``."""
+    """Read every event under ``<root>/journal/events``."""
 
     return load_events(root)
 

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from kg_build_system.iteration import ledger_directory
 
 
 def _source_template(name: str) -> Path | None:
@@ -100,7 +101,7 @@ def run_init(arguments: argparse.Namespace) -> int:
         ),
     )
     _rewrite_pyproject(target)
-    records = target / "iteration" / "events"
+    records = ledger_directory(target)
     records.mkdir(parents=True, exist_ok=True)
     print(f"Initialised a kg-build-system project in {target}")
     print(f"Records: {records}")

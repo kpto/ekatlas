@@ -13,6 +13,7 @@ from kg_build_system.iteration import (
     ProposalCreated,
     RevisionCreated,
     append_event,
+    ledger_directory,
     load_ledger,
     new_event_id,
     next_event_code,
@@ -44,6 +45,13 @@ def test_an_event_round_trips_through_the_ledger(tmp_path: Path) -> None:
     )
     append_event(tmp_path, beginning)
     assert load_ledger(tmp_path) == [beginning]
+
+
+def test_a_new_project_writes_its_ledger_under_the_journal(tmp_path: Path) -> None:
+    append_event(tmp_path, _finding("F-1", T))
+    journal = tmp_path / "journal" / "events"
+    assert ledger_directory(tmp_path) == journal
+    assert len(list(journal.glob("*.json"))) == 1
 
 
 def test_an_unknown_field_is_refused() -> None:

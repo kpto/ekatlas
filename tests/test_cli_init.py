@@ -23,7 +23,7 @@ class InitCommandTests(unittest.TestCase):
             self.assertTrue((target / "START-HERE.md").is_file())
             self.assertTrue((target / "project" / "manifest.py").is_file())
             self.assertTrue((target / "tests" / "test_philosophy.py").is_file())
-            self.assertTrue((target / "iteration" / "events").is_dir())
+            self.assertTrue((target / "journal" / "events").is_dir())
             self.assertFalse((target / "uv.lock").exists())
             self.assertFalse((target / "project" / "asset" / "fixture.py").exists())
             self.assertFalse((target / "project" / "data" / "items.json").exists())

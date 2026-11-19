@@ -81,7 +81,7 @@ not to supply an answer.
 
 ## The iteration ledger
 
-`iteration/events/` is the project's append-only ledger of typed events. Record
+`journal/events/` is the project's append-only ledger of typed events. Record
 findings, proposals, revisions and evaluation runs with the iteration nouns:
 
 ```console

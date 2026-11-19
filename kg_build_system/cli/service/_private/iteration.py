@@ -1,7 +1,7 @@
 """The iteration command surface: findings, proposals, revisions, evaluations.
 
 Groups are nouns; their subcommands are verbs. Every command appends or reads
-typed events in the project's ledger under ``iteration/events``.
+typed events in the project's ledger under ``journal/events``.
 
 Example:
     ```python

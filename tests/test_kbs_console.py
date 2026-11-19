@@ -177,7 +177,7 @@ def test_a_focused_diff_stops_at_revisions_and_keeps_references(
 def test_the_config_names_the_ledger(tmp_path: Path) -> None:
     payload = config_payload(tmp_path)
     assert payload["project"] == tmp_path.name
-    assert payload["dataDir"].endswith("iteration/events")
+    assert payload["dataDir"].endswith("journal/events")
 
 
 def test_the_snapshot_is_resolved_under_the_project_root(tmp_path: Path) -> None:

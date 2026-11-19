@@ -14,7 +14,7 @@ sources:
 
 > [!lede]
 > The project keeps an append-only ledger of typed events under
-> `iteration/events/`. `kbs` appends and reads it through four nouns: `finding`,
+> `journal/events/`. `kbs` appends and reads it through four nouns: `finding`,
 > `proposal`, `revision` and `evaluation`. The ledger is not the graph language
 > and it is not the design viewer.
 
@@ -58,7 +58,7 @@ revision it is based on, or the beginning.
 One JSON document per event, named by its eight-character id:
 
 ```text
-iteration/events/<id>.json
+journal/events/<id>.json
 ```
 
 `kbs init` creates the directory. Codes are family-scoped (`F-1`, `P-1`, `B-1`,

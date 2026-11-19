@@ -1,6 +1,6 @@
 """The iteration ledger: typed events, their links and their verification.
 
-A project keeps one JSON document per event under ``iteration/events``. The
+A project keeps one JSON document per event under ``journal/events``. The
 model validates one record; the verifier checks the links across records.
 
 Example:

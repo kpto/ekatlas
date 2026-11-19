@@ -95,7 +95,7 @@ operation, input adapter and relation operation.
 ## Iteration ledger
 
 The project's records are an append-only ledger of typed events under
-`iteration/events/`. `kbs init` creates it; the iteration nouns append and read
+`journal/events/`. `kbs init` creates it; the iteration nouns append and read
 it:
 
 ```console

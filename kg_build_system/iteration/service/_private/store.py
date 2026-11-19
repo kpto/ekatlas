@@ -1,4 +1,4 @@
-"""Read and write one event per file under a project's iteration directory."""
+"""Read and write one event per file under a project's journal directory."""
 
 from __future__ import annotations
 
@@ -8,11 +8,13 @@ from pathlib import Path
 from ...model.public.events import EVENT_BY_TYPE, Event
 
 #: Where a project keeps its ledger, relative to the project root.
-EVENTS = Path("iteration") / "events"
+JOURNAL = Path("journal") / "events"
 
 
 def events_directory(root: Path) -> Path:
-    return root / EVENTS
+    """The directory a project's events live in."""
+
+    return root / JOURNAL
 
 
 def load_events(root: Path) -> list[Event]:
@@ -46,4 +48,4 @@ def save_event(root: Path, event: Event) -> Path:
     return path
 
 
-__all__ = ["EVENTS", "events_directory", "load_events", "save_event"]
+__all__ = ["JOURNAL", "events_directory", "load_events", "save_event"]

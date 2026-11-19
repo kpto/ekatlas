@@ -27,6 +27,7 @@ from kg_build_system.iteration import (
     FindingCreated,
     ProposalCreated,
     RevisionCreated,
+    ledger_directory,
     load_ledger,
     revision_lineage,
 )
@@ -190,7 +191,7 @@ def revision_payload(root: Path, focus: str | None = None) -> dict[str, Any]:
 def config_payload(root: Path) -> dict[str, Any]:
     return {
         "project": root.resolve().name,
-        "dataDir": str(root.resolve() / "iteration" / "events"),
+        "dataDir": str(ledger_directory(root.resolve())),
     }
 
 
