@@ -8,10 +8,8 @@ export type ConsoleConcept =
   | "revision"
   | "evaluation_design"
   | "evaluation_run"
-  | "result"
   | "finding"
-  | "proposal"
-  | "change_design";
+  | "proposal";
 
 export interface ConceptDefinition {
   label: string;
@@ -57,17 +55,6 @@ export const CONCEPTS: Record<ConsoleConcept, ConceptDefinition> = {
       </>
     ),
   },
-  change_design: {
-    label: "Design",
-    color: theme.conceptGraph,
-    mark: (
-      <>
-        <path d="m5 19 3.5-1 10-10-2.5-2.5-10 10z" />
-        <path d="m14.5 5.5 2.5 2.5" />
-        <path d="M5 19h6" />
-      </>
-    ),
-  },
   evaluation_design: {
     label: "Eval design",
     color: theme.conceptWorkflow,
@@ -89,34 +76,19 @@ export const CONCEPTS: Record<ConsoleConcept, ConceptDefinition> = {
       </>
     ),
   },
-  result: {
-    label: "Result",
-    color: theme.conceptAsset,
-    mark: <path d="M4 20V11M10 20V5M16 20v-6M22 20H2" />,
-  },
 };
 
 const ALIASES: Record<string, ConsoleConcept> = {
   revision: "revision",
   evaluation_design: "evaluation_design",
   evaluation_run: "evaluation_run",
-  result: "result",
   finding: "finding",
   proposal: "proposal",
-  change_design: "change_design",
-  design: "change_design",
 };
 
 /** Resolve a catalog kind to a console concept. */
 export function conceptFor(kind: string): ConsoleConcept | null {
   return ALIASES[kind] ?? null;
-}
-
-/** Resolve an iteration event type to a console concept. */
-export function conceptForEvent(type: string): ConsoleConcept | null {
-  if (type.startsWith("design_")) return "change_design";
-  if (type === "kg_edited") return "revision";
-  return conceptFor(type);
 }
 
 /** The concept mark, sized by the caller's class or the default. */

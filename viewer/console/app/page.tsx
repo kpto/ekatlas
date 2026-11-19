@@ -16,7 +16,6 @@ import {
 
 import { ConceptMark, ConceptPill, CONCEPTS, conceptFor } from "./concepts";
 import styles from "./page.module.css";
-import { RevisionLineageModal } from "./RevisionLineageModal";
 
 type FieldValue = { label: string; value: string; kind?: string; tone?: string };
 type Link = { id: string; kind: string; title?: string; role?: string };
@@ -29,7 +28,6 @@ type Entity = {
   state?: string;
   fields?: FieldValue[];
   links?: Link[];
-  view_file?: string;
   message?: string;
 };
 type EventRef = { kind: string; id: string };
@@ -41,7 +39,6 @@ type TimelineEvent = {
   refs?: EventRef[];
   prev?: string[];
   revision_id?: string | null;
-  view_file?: string | null;
 };
 type GraphPayload = { project?: string; objects?: Entity[]; timeline?: TimelineEvent[] };
 type ConfigPayload = { viewerUrl?: string; project?: string; dataDir?: string };
@@ -52,10 +49,8 @@ const TABS = [
   { id: "revisions", label: "Revisions", kind: "revision" },
   { id: "eval_designs", label: "Eval designs", kind: "evaluation_design" },
   { id: "eval_runs", label: "Eval runs", kind: "evaluation_run" },
-  { id: "results", label: "Results", kind: "result" },
   { id: "findings", label: "Findings", kind: "finding" },
   { id: "proposals", label: "Proposals", kind: "proposal" },
-  { id: "designs", label: "Designs", kind: "change_design" },
 ] as const;
 
 type TabID = (typeof TABS)[number]["id"];
@@ -64,10 +59,8 @@ const KIND_TAB: Record<string, TabID> = {
   revision: "revisions",
   evaluation_design: "eval_designs",
   evaluation_run: "eval_runs",
-  result: "results",
   finding: "findings",
   proposal: "proposals",
-  change_design: "designs",
 };
 
 function time(value?: string): string {
@@ -100,22 +93,6 @@ function resolveViewer(raw?: string): string {
   }
 }
 
-/** A revision is one snapshot URL; the viewer reloads on the selected tab. */
-function viewerSrc(viewer: string, revision: string | null): string {
-  if (!revision || typeof window === "undefined") return viewer;
-  try {
-    const url = new URL(viewer, window.location.href);
-    const snapshot = new URL(
-      `/console/api/revision-view?revision=${encodeURIComponent(revision)}`,
-      window.location.href,
-    );
-    url.searchParams.set("snapshot", snapshot.toString());
-    return url.toString();
-  } catch {
-    return viewer;
-  }
-}
-
 function newestFirst(entities: Entity[]): Entity[] {
   return entities
     .slice()
@@ -125,54 +102,17 @@ function newestFirst(entities: Entity[]): Entity[] {
     });
 }
 
-function ViewerPane({
-  viewer,
-  selected,
-  revisions,
-  onSelect,
-}: {
-  viewer: string;
-  selected: string | null;
-  revisions: Entity[];
-  onSelect: (revision: string | null) => void;
-}) {
+function ViewerPane({ viewer }: { viewer: string }) {
   return (
     <Panel className={styles.viewerPanel}>
       <PanelHeader className={styles.viewerHead}>
         <Label>Design viewer</Label>
-        <Meta>{selected ? selected : "current"}</Meta>
+        <Meta>current</Meta>
       </PanelHeader>
-      <div className={styles.revisionTimeline} role="tablist" aria-label="Revision timeline">
-        <RowButton
-          type="button"
-          role="tab"
-          className={styles.revisionChip}
-          data-active={selected === null}
-          aria-selected={selected === null}
-          onClick={() => onSelect(null)}
-        >
-          <span>Current</span>
-        </RowButton>
-        {revisions.map((revision) => (
-          <RowButton
-            key={revision.id}
-            type="button"
-            role="tab"
-            className={styles.revisionChip}
-            data-active={selected === revision.id}
-            aria-selected={selected === revision.id}
-            onClick={() => onSelect(revision.id)}
-          >
-            <ConceptMark concept="revision" className={styles.chipMark} />
-            <span>{short(revision.id)}</span>
-            <Meta>{revision.title}</Meta>
-          </RowButton>
-        ))}
-      </div>
       <div className={styles.viewerBody}>
         <iframe
           className={styles.iframe}
-          src={viewerSrc(viewer, selected)}
+          src={viewer}
           title="Knowledge graph design viewer"
           referrerPolicy="no-referrer"
         />
@@ -184,14 +124,10 @@ function ViewerPane({
 function EntityCard({
   entity,
   onOpen,
-  onViewRevision,
-  onOpenLineage,
   focus,
 }: {
   entity: Entity;
   onOpen: (kind: string, id: string) => void;
-  onViewRevision: (revision: string) => void;
-  onOpenLineage: (revision: string) => void;
   focus: boolean;
 }) {
   const concept = conceptFor(entity.kind);
@@ -227,18 +163,6 @@ function EntityCard({
                 value={field.kind === "code" ? <Meta>{field.value}</Meta> : field.value}
               />
             ))}
-          </div>
-        ) : null}
-        {entity.kind === "revision" ? (
-          <div className={styles.links}>
-            {entity.view_file ? (
-              <Control type="button" onClick={() => onViewRevision(entity.id)}>
-                View snapshot
-              </Control>
-            ) : null}
-            <Control type="button" onClick={() => onOpenLineage(entity.id)}>
-              Open lineage
-            </Control>
           </div>
         ) : null}
         {entity.links?.length ? (
@@ -279,22 +203,18 @@ function CatalogPane({
   objects,
   focusId,
   onOpen,
-  onViewRevision,
-  onOpenLineage,
 }: {
   kind: string;
   label: string;
   objects: Entity[];
   focusId: string | null;
   onOpen: (kind: string, id: string) => void;
-  onViewRevision: (revision: string) => void;
-  onOpenLineage: (revision: string) => void;
 }) {
   const rows = newestFirst(objects.filter((entity) => entity.kind === kind));
   if (!rows.length) {
     return (
       <Empty className={styles.emptyState}>
-        No {label.toLowerCase()} in this notebook.
+        No {label.toLowerCase()} in this ledger.
       </Empty>
     );
   }
@@ -305,8 +225,6 @@ function CatalogPane({
           key={entity.id}
           entity={entity}
           onOpen={onOpen}
-          onViewRevision={onViewRevision}
-          onOpenLineage={onOpenLineage}
           focus={focusId === entity.id}
         />
       ))}
@@ -318,8 +236,6 @@ export default function ConsolePage() {
   const [graph, setGraph] = useState<GraphPayload>({});
   const [config, setConfig] = useState<ConfigPayload>({});
   const [active, setActive] = useState<TabID>("viewer");
-  const [revisionId, setRevisionId] = useState<string | null>(null);
-  const [lineageRevision, setLineageRevision] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -372,11 +288,6 @@ export default function ConsolePage() {
     .filter((object) => object.kind === "revision")
     .sort((left, right) => String(left.created ?? "").localeCompare(String(right.created ?? "")));
   const latest = revisions.at(-1);
-  const viewableRevisions = revisions
-    .filter((revision) => revision.view_file)
-    .slice()
-    .reverse();
-  const fields = Object.fromEntries((latest?.fields ?? []).map((field) => [field.label, field.value]));
   const project = graph.project || config.project || "project";
   const activeTab = TABS.find((tab) => tab.id === active) ?? TABS[0];
   const activeKind = "kind" in activeTab ? activeTab.kind : undefined;
@@ -386,15 +297,6 @@ export default function ConsolePage() {
     if (!tab) return;
     setActive(tab);
     setFocusId(id);
-  }, []);
-
-  const openRevision = useCallback((revision: string) => {
-    setRevisionId(revision);
-    setActive("viewer");
-  }, []);
-
-  const openLineage = useCallback((revision: string) => {
-    setLineageRevision(revision);
   }, []);
 
   return (
@@ -434,8 +336,8 @@ export default function ConsolePage() {
           })}
         </nav>
         <div className={styles.facts}>
-          <Label>{project} / notebook</Label>
-          <span className={styles.revision}>{latest?.title || "Notebook console"}</span>
+          <Label>{project} / iteration</Label>
+          <span className={styles.revision}>{latest?.title || "Iteration ledger"}</span>
           <div className={styles.factMeta}>
             <span className={styles.factRevision}>
               <ConceptMark
@@ -444,19 +346,19 @@ export default function ConsolePage() {
               />
               <Meta>rev {short(latest?.id) || "none"}</Meta>
             </span>
-            <Meta>{fields["Nodes"] || "0"} nodes</Meta>
-            <Meta>{fields["Edges"] || "0"} edges</Meta>
+            <Meta>{events.length} events</Meta>
+            <Meta>{revisions.length} revisions</Meta>
           </div>
         </div>
       </aside>
 
       <main className={styles.main}>
         <section className={styles.content} aria-label={activeTab.label}>
-          {loading ? <Empty className={styles.emptyState}>Loading the notebook catalog…</Empty> : null}
+          {loading ? <Empty className={styles.emptyState}>Loading the ledger…</Empty> : null}
           {error ? (
             <Panel className={styles.viewerPanel}>
               <PanelHeader className={styles.viewerHead}>
-                <Label>Notebook API</Label>
+                <Label>Console API</Label>
                 <Meta>unavailable</Meta>
               </PanelHeader>
               <div className={styles.notice}>
@@ -471,12 +373,7 @@ export default function ConsolePage() {
             </Panel>
           ) : null}
           {!loading && !error && active === "viewer" ? (
-            <ViewerPane
-              viewer={viewer}
-              selected={revisionId}
-              revisions={viewableRevisions}
-              onSelect={setRevisionId}
-            />
+            <ViewerPane viewer={viewer} />
           ) : null}
           {!loading && !error && activeKind ? (
             <CatalogPane
@@ -485,24 +382,10 @@ export default function ConsolePage() {
               objects={objects}
               focusId={focusId}
               onOpen={openLink}
-              onViewRevision={openRevision}
-              onOpenLineage={openLineage}
             />
           ) : null}
         </section>
       </main>
-      {lineageRevision ? (
-        <RevisionLineageModal
-          revisionId={lineageRevision}
-          objects={objects}
-          events={events}
-          onOpen={(kind, id) => {
-            setLineageRevision(null);
-            openLink(kind, id);
-          }}
-          onClose={() => setLineageRevision(null)}
-        />
-      ) : null}
     </div>
   );
 }

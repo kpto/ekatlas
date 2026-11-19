@@ -129,13 +129,13 @@ def relations_payload(root: Path) -> dict[str, Any]:
         }
         for event in events
     ]
-    return {"project": root.name, "objects": objects, "timeline": timeline}
+    return {"project": root.resolve().name, "objects": objects, "timeline": timeline}
 
 
 def config_payload(root: Path) -> dict[str, Any]:
     return {
-        "project": root.name,
-        "dataDir": str(root / "iteration" / "events"),
+        "project": root.resolve().name,
+        "dataDir": str(root.resolve() / "iteration" / "events"),
         "viewerUrl": "/",
     }
 
@@ -226,11 +226,21 @@ class ConsoleHandler(SimpleHTTPRequestHandler):
         return
 
 
-def _snapshot(root: Path) -> tuple[bytes, str]:
+def _snapshot(root: Path, selected: Path | None = None) -> tuple[bytes, str]:
+    """The project's snapshot, resolved under its root rather than the process CWD."""
+    from .view import SNAPSHOT_CANDIDATES
     from .view import _snapshot as read_snapshot
 
+    path = selected
+    if path is None:
+        path = next(
+            (root / candidate for candidate in SNAPSHOT_CANDIDATES if (root / candidate).is_file()),
+            None,
+        )
+    if path is None:
+        return b'{"format":"kg-viewer-snapshot","version":1}', "application/json"
     try:
-        return read_snapshot(None, None)
+        return read_snapshot(path, None)
     except ValueError:
         return b'{"format":"kg-viewer-snapshot","version":1}', "application/json"
 
@@ -238,7 +248,7 @@ def _snapshot(root: Path) -> tuple[bytes, str]:
 def run_console(arguments: Any) -> int:
     root = Path(arguments.project)
     console_assets, viewer_assets = _assets()
-    snapshot, snapshot_type = _snapshot(root)
+    snapshot, snapshot_type = _snapshot(root, arguments.snapshot)
     port = 8000 if arguments.port is None else arguments.port
     server = ConsoleServer((arguments.host, port), ConsoleHandler)
     server.console_assets = console_assets

@@ -7,6 +7,7 @@ import inspect
 import logging
 import sys
 from collections.abc import Coroutine
+from pathlib import Path
 from typing import Any, Sequence, cast
 
 from kg_build_system.generation.code_generation.service.internal import (
@@ -77,6 +78,11 @@ def _parser() -> argparse.ArgumentParser:
     console.add_argument(
         "--port", type=int, default=None,
         help="console port; defaults to 8000",
+    )
+    console.add_argument(
+        "--snapshot", type=Path, default=None,
+        help="workflow plan, blueprint or viewer snapshot; defaults to the "
+        "project's build/workflow_plan.json",
     )
     console.add_argument(
         "--no-open", action="store_true", help="do not open a browser",

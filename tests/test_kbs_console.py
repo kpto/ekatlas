@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from kg_build_system.cli.service._private.console import (
+    _snapshot,
     config_payload,
     relations_payload,
 )
@@ -86,3 +88,20 @@ def test_the_config_names_the_ledger(tmp_path: Path) -> None:
     assert payload["project"] == tmp_path.name
     assert payload["dataDir"].endswith("iteration/events")
     assert payload["viewerUrl"] == "/"
+
+
+def test_the_snapshot_is_resolved_under_the_project_root(tmp_path: Path) -> None:
+    build = tmp_path / "data" / "build"
+    build.mkdir(parents=True)
+    document = {"format": "kg-viewer-snapshot", "version": 1, "workflow": {}}
+    (build / "workflow_plan.json").write_text(
+        json.dumps(document), encoding="utf-8"
+    )
+    body, content_type = _snapshot(tmp_path)
+    assert content_type == "application/json"
+    assert json.loads(body) == document
+
+
+def test_a_missing_snapshot_serves_the_empty_document(tmp_path: Path) -> None:
+    body, _ = _snapshot(tmp_path)
+    assert json.loads(body) == {"format": "kg-viewer-snapshot", "version": 1}

@@ -121,43 +121,6 @@
   gap: var(--space-stack);
 }
 
-.revisionTimeline {
-  display: flex;
-  flex: 0 0 auto;
-  gap: var(--space-inline);
-  padding: var(--space-stack) var(--space-section);
-  overflow-x: auto;
-  border-bottom: var(--border-hairline) solid var(--color-line-soft);
-  background: var(--color-panel-raised);
-}
-
-.revisionChip {
-  width: auto;
-  min-height: 28px;
-  gap: var(--space-inline);
-  padding: 0 var(--space-stack);
-  border: var(--border-hairline) solid var(--color-line-soft);
-  border-radius: var(--radius-sm);
-  background: var(--color-inset);
-  font-size: var(--text-caption);
-}
-
-.revisionChip > span + span {
-  max-width: 190px;
-  overflow: hidden;
-  color: var(--color-faint);
-  font-family: var(--font-sans);
-  font-size: var(--text-caption);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chipMark {
-  width: 10px;
-  height: 10px;
-  flex: none;
-}
-
 .viewerBody {
   display: flex;
   flex: 1;

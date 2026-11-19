@@ -1,7 +1,9 @@
 # Console
 
-The console Next app. It renders the project catalog and the design viewer,
-and talks to the Python console API, which reads the iteration ledger.
+The console Next app. It renders the project catalog and the current design
+viewer, and talks to the Python console API, which reads the iteration ledger.
+The catalog's cards link through the ledger's typed links; there are no captured
+revision views.
 
 ## Build and serve
 

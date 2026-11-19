@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 SNAPSHOT_CANDIDATES = (
     Path("build/workflow_plan.json"),
+    Path("data/build/workflow_plan.json"),
     Path("viewer.snapshot.json"),
     Path(".kbs/viewer.snapshot.json"),
 )
