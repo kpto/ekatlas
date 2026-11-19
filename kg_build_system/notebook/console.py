@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import uuid
 from collections import defaultdict
+from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,6 +23,9 @@ CONSOLE_DIST = PACKAGE_ROOT / "console_dist"
 VIEWER_SOURCE = REPO_ROOT / "viewer" / "design" / "out"
 CONSOLE_SOURCE = REPO_ROOT / "viewer" / "console" / "out"
 VIEWER_URL = "/"
+REQUESTS_DIR = Path(".kbs") / "requests"
+REQUEST_PATHS = {"/api/request", "/console/api/request"}
+MAX_REQUEST_BYTES = 64 * 1024
 
 
 def _asset_root(packaged: Path, source: Path) -> Path | None:
@@ -255,6 +260,62 @@ def data_response(
     return _api_response(project, parsed, VIEWER_URL)
 
 
+def request_response(
+    project: Project,
+    raw_path: str,
+    body: bytes,
+) -> tuple[int, str, bytes]:
+    """Queue one viewer request for the OpenCode plugin watching this project.
+
+    The console carries no OpenCode dependency: it writes one JSON file into
+    ``.kbs/requests`` and the plugin prompts the session. The text is the only
+    required field; a session id is optional and the plugin falls back to the
+    newest session in this project.
+    """
+
+    path = urlparse(raw_path).path
+    if path not in REQUEST_PATHS:
+        return HTTPStatus.NOT_FOUND, "text/plain; charset=utf-8", b"no such request path"
+    if len(body) > MAX_REQUEST_BYTES:
+        return (
+            HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+            "text/plain; charset=utf-8",
+            b"request body is too large",
+        )
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return HTTPStatus.BAD_REQUEST, "text/plain; charset=utf-8", b"invalid JSON"
+    if not isinstance(payload, dict):
+        return HTTPStatus.BAD_REQUEST, "text/plain; charset=utf-8", b"expected an object"
+    text = payload.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return HTTPStatus.BAD_REQUEST, "text/plain; charset=utf-8", b"text is required"
+    session = payload.get("sessionID")
+    request_id = uuid.uuid4().hex
+    record: dict[str, Any] = {
+        "id": request_id,
+        "text": text.strip(),
+        "sessionID": session if isinstance(session, str) and session else None,
+        "source": payload.get("source") if isinstance(payload.get("source"), str) else "viewer",
+        "created": datetime.now(timezone.utc).isoformat(),
+    }
+    for key in ("kind", "subject", "title"):
+        value = payload.get(key)
+        if isinstance(value, str) and value:
+            record[key] = value
+    target = project.root / REQUESTS_DIR
+    target.mkdir(parents=True, exist_ok=True)
+    (target / f"{request_id}.json").write_text(
+        json.dumps(record, indent=1) + "\n", encoding="utf-8",
+    )
+    return (
+        HTTPStatus.OK,
+        "application/json; charset=utf-8",
+        _json_bytes({"ok": True, "id": request_id, "queued": str(REQUESTS_DIR / f"{request_id}.json")}),
+    )
+
+
 def make_handler(project: Project) -> type[BaseHTTPRequestHandler]:
     """Serve the integrated console, viewer and API on one origin."""
 
@@ -287,6 +348,23 @@ def make_handler(project: Project) -> type[BaseHTTPRequestHandler]:
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
             self._send_bytes(asset.read_bytes(), mimetypes.guess_type(asset.name)[0] or "application/octet-stream")
+
+        def do_POST(self) -> None:  # noqa: N802 - stdlib hook
+            origin = self.headers.get("Origin")
+            host = self.headers.get("Host") or ""
+            if origin and origin not in {f"http://{host}", f"https://{host}"}:
+                self.send_error(HTTPStatus.FORBIDDEN, "cross-origin request refused")
+                return
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                self.send_error(HTTPStatus.BAD_REQUEST, "invalid Content-Length")
+                return
+            if length > MAX_REQUEST_BYTES:
+                self.send_error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+                return
+            body = self.rfile.read(length) if length else b""
+            self._send_response(request_response(project, self.path, body))
 
         def _send_response(self, response: tuple[int, str, bytes]) -> None:
             status, content_type, body = response
@@ -363,5 +441,6 @@ __all__ = [
     "VIEWER_DIST",
     "data_response",
     "make_handler",
+    "request_response",
     "serve",
 ]

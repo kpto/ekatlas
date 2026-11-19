@@ -1,4 +1,5 @@
-import { readdir } from "node:fs/promises"
+import { readdir, readFile, rename } from "node:fs/promises"
+import { join } from "node:path"
 
 import { Plugin } from "@opencode/plugin"
 
@@ -20,6 +21,75 @@ type Options = {
 const DEFAULT_URL = "https://github.com/kpto/kg-build-system"
 const DEFAULT_FRAMEWORK_DIRECTORY = "kg-build-system"
 const DEFAULT_PROJECT_DIRECTORY = "graph"
+const REQUEST_POLL_MS = 1000
+
+type QueuedRequest = {
+  id?: string
+  text?: unknown
+  sessionID?: unknown
+  kind?: string
+  subject?: string
+}
+
+type SessionLike = { id?: string; parentID?: string }
+
+async function newestSession(ctx: any, directory: string): Promise<string | undefined> {
+  const page = await ctx.session.list({ directory, limit: 20 })
+  const sessions: SessionLike[] = page?.data ?? []
+  const root = sessions.find((session) => !session.parentID)
+  return (root ?? sessions[0])?.id
+}
+
+function failed(claimed: string): string {
+  return claimed.replace(/\.processing$/, ".failed.json")
+}
+
+function done(claimed: string): string {
+  return claimed.replace(/\.processing$/, ".done.json")
+}
+
+async function handleRequest(ctx: any, directory: string, file: string): Promise<void> {
+  const record = JSON.parse(await readFile(file, "utf8")) as QueuedRequest
+  const text = typeof record.text === "string" ? record.text.trim() : ""
+  if (!text) throw new Error("request has no text")
+  let sessionID = typeof record.sessionID === "string" ? record.sessionID : undefined
+  if (!sessionID) sessionID = await newestSession(ctx, directory)
+  if (!sessionID) throw new Error("no session in this project to prompt")
+  await ctx.session.prompt({ sessionID, text, delivery: "queue" })
+}
+
+async function scan(ctx: any, directory: string, requests: string): Promise<void> {
+  let names: string[]
+  try {
+    names = await readdir(requests)
+  } catch {
+    return
+  }
+  for (const name of names) {
+    if (
+      !name.endsWith(".json") ||
+      name.endsWith(".done.json") ||
+      name.endsWith(".failed.json")
+    ) {
+      continue
+    }
+    const file = join(requests, name)
+    const claimed = file.replace(/\.json$/, ".processing")
+    try {
+      await rename(file, claimed)
+    } catch {
+      // Another plugin instance claimed it first.
+      continue
+    }
+    try {
+      await handleRequest(ctx, directory, claimed)
+      await rename(claimed, done(claimed))
+    } catch (error) {
+      await rename(claimed, failed(claimed)).catch(() => undefined)
+      console.error(`[kbs] request failed: ${String(error)}`)
+    }
+  }
+}
 
 function instructions(
   frameworkUrl: string,
@@ -128,5 +198,11 @@ export default Plugin.define({
         },
       })
     })
+
+    const requests = join(directory, ".kbs", "requests")
+    const timer = setInterval(() => {
+      void scan(ctx, directory, requests)
+    }, REQUEST_POLL_MS)
+    return () => clearInterval(timer)
   },
 })

@@ -69,3 +69,15 @@ A skill is advertised and the model chooses it; a command is a deliberate entry
 point the user invokes. `/kbs_init` is the first step of the user story, so it is
 a command. The design skill — how to change declarations rather than artifacts —
 belongs on top of it and is not part of this minimal version.
+
+## Viewer ↔ session queue
+
+The console has no OpenCode dependency. It accepts `POST /api/request` with
+`{ text, sessionID?, kind?, subject? }` and writes one file into
+`.kbs/requests/<id>.json` under the project root. The plugin polls that
+directory, claims a file by renaming it to `.processing`, prompts the session
+(`sessionID` if given, otherwise the newest root session in the project), and
+renames it to `.done.json` (or `.failed.json` with the error logged).
+
+This is the bridge the viewer uses later: it posts a request, and the session
+answers with the graph and the declarations in context.
