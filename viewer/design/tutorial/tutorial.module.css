@@ -22,7 +22,7 @@
 
   .content {
     display: flex;
-    max-width: 900px;
+    max-width: 1000px;
     flex-direction: column;
     gap: var(--space-section);
   }
@@ -83,6 +83,20 @@
     gap: var(--space-stack);
   }
 
+  /* The screenshot and its side comments share one grid: the image carries
+     numbered pins and the rail states what each number means. */
+  .annotated {
+    display: grid;
+    align-items: start;
+    gap: var(--space-section);
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+
+  .shotWrap {
+    position: relative;
+    min-width: 0;
+  }
+
   .shot {
     display: block;
     width: 100%;
@@ -90,6 +104,69 @@
     border: var(--border-hairline) solid var(--color-line-soft);
     border-radius: var(--radius-md);
     background-color: var(--color-abyss);
+  }
+
+  .pin {
+    position: absolute;
+    z-index: var(--z-raised);
+    display: flex;
+    width: 22px;
+    height: 22px;
+    transform: translate(-50%, -50%);
+    align-items: center;
+    justify-content: center;
+    border: var(--border-hairline) solid var(--color-selection-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-selection);
+    color: var(--color-accent-ink);
+    box-shadow: 0 0 0 var(--border-hairline) var(--color-abyss);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-none);
+  }
+
+  .notes {
+    display: flex;
+    margin: 0;
+    flex-direction: column;
+    gap: var(--space-stack);
+    padding: 0;
+    list-style: none;
+  }
+
+  .note {
+    display: flex;
+    gap: var(--space-stack);
+  }
+
+  .noteNumber {
+    display: flex;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-hairline) solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-panel-soft);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-none);
+  }
+
+  .noteText {
+    min-width: 0;
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    line-height: var(--leading-normal);
+  }
+
+  .noteTitle {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
   }
 
   .caption {
@@ -111,7 +188,7 @@
   .actionInner {
     display: flex;
     width: 100%;
-    max-width: 900px;
+    max-width: 1000px;
     flex-direction: column;
     gap: var(--space-stack);
   }
@@ -163,10 +240,23 @@
     text-align: center;
   }
 
+  @media (max-width: 1280px) {
+    /* The comments move below the screenshot before the image gets too small. */
+    .annotated {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media (max-width: 760px) {
     .body,
     .action {
       padding: var(--space-region);
+    }
+
+    .pin {
+      width: 18px;
+      height: 18px;
+      font-size: var(--text-micro);
     }
   }
 

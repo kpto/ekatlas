@@ -4,8 +4,8 @@
  * The first workbench document: a short tutorial.
  *
  * The steps read the design from the whole argument to one record and the
- * build that produces it. Each step uses a real viewer screenshot as its
- * evidence, so the tutorial teaches the interface it describes.
+ * build that produces it. Each screenshot carries numbered comments that name
+ * the interface it shows, so the reader learns the parts before using them.
  */
 
 import { ArrowRight } from "lucide-react";
@@ -13,6 +13,179 @@ import { ArrowRight } from "lucide-react";
 import { cx } from "@kbs/design";
 import type { WorkspaceProps } from "@/workbench/types";
 import styles from "./tutorial.module.css";
+
+interface ShotNote {
+  /** Position as a percentage of the screenshot. */
+  x: number;
+  y: number;
+  title: string;
+  text: string;
+}
+
+interface Shot {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  testId: string;
+  notes: ShotNote[];
+}
+
+const WORKBENCH: Shot = {
+  src: "/tutorial/workbench.png",
+  alt: "The workbench. The Explorer lists assets, relations, records and the workflow; several documents are open in the tab strip; the graph shows its topology; the Inspector's Meaning tab states the graph's purpose and claims.",
+  width: 1440,
+  height: 900,
+  testId: "tutorial-shot-workbench",
+  notes: [
+    {
+      x: 10,
+      y: 18,
+      title: "Explorer.",
+      text: "Every layer of the design: assets, relations, records, bindings and the workflow.",
+    },
+    {
+      x: 40,
+      y: 4.5,
+      title: "Open documents.",
+      text: "Each tab is one document. Single-click previews in one reusable tab; double-click keeps it open.",
+    },
+    {
+      x: 33,
+      y: 14,
+      title: "Deck index.",
+      text: "Visualiser, Meaning, Coverage and Involved steps: the pages of the graph document.",
+    },
+    {
+      x: 53,
+      y: 48,
+      title: "Graph.",
+      text: "The declared topology. Click a node to inspect it without opening a document.",
+    },
+    {
+      x: 88,
+      y: 24,
+      title: "Inspector.",
+      text: "The selected entity's facts. Here the graph's purpose and claims, read without opening a document.",
+    },
+  ],
+};
+
+const NODE: Shot = {
+  src: "/tutorial/node-constitution.png",
+  alt: "A node document. The Constitution card shows graph ancestry in the GRAPH frame, the binding in the FULFILMENT frame, and the relation and asset in the RELATION frame.",
+  width: 1137,
+  height: 866,
+  testId: "tutorial-shot-node",
+  notes: [
+    {
+      x: 18,
+      y: 6,
+      title: "Record identity.",
+      text: "The node this document is about, with its labels, identity and licence.",
+    },
+    {
+      x: 41,
+      y: 15,
+      title: "Deck index.",
+      text: "Constitution, Meaning, Contribution, Properties, Connections, Bindings and Involved steps.",
+    },
+    {
+      x: 37,
+      y: 38,
+      title: "GRAPH.",
+      text: "What the graph asserts: this record and the parent records it belongs to.",
+    },
+    {
+      x: 72,
+      y: 54,
+      title: "FULFILMENT.",
+      text: "The binding that answers the record's use; its purpose states how it does so.",
+    },
+    {
+      x: 72,
+      y: 64,
+      title: "RELATION.",
+      text: "The relation and asset that supply the record: definition, grain and identity.",
+    },
+  ],
+};
+
+const WORKFLOW: Shot = {
+  src: "/tutorial/workflow.png",
+  alt: "A Workflow collection. Its Visualiser shows component boxes connected by artifact edges, from duckdb and core through deduplication and merging to meta_graph, neo4j and catalogue.",
+  width: 1137,
+  height: 866,
+  testId: "tutorial-shot-workflow",
+  notes: [
+    {
+      x: 22,
+      y: 6,
+      title: "Production account.",
+      text: "The Workflow collection, with its item, meaning and produced/consumed counts.",
+    },
+    {
+      x: 31,
+      y: 15,
+      title: "Deck index.",
+      text: "Visualiser, Constitution, Contribution, Items, Coverage and Involved steps.",
+    },
+    {
+      x: 18,
+      y: 19.5,
+      title: "Filters.",
+      text: "Narrow the steps by query, component or instruction.",
+    },
+    {
+      x: 62,
+      y: 60,
+      title: "Visualiser.",
+      text: "Components and the artifacts they hand on; each edge is an artifact connection.",
+    },
+  ],
+};
+
+function AnnotatedShot({ shot }: { shot: Shot }) {
+  return (
+    <div className={styles.annotated}>
+      <div className={styles.shotWrap}>
+        <img
+          className={styles.shot}
+          src={shot.src}
+          alt={shot.alt}
+          width={shot.width}
+          height={shot.height}
+          decoding="async"
+          data-testid={shot.testId}
+        />
+        {shot.notes.map((note, index) => (
+          <span
+            aria-hidden
+            className={styles.pin}
+            key={note.title}
+            style={{ left: `${note.x}%`, top: `${note.y}%` }}
+            data-testid={`${shot.testId}-pin-${index + 1}`}
+          >
+            {index + 1}
+          </span>
+        ))}
+      </div>
+      <ol className={styles.notes} aria-label="Comments on this screenshot">
+        {shot.notes.map((note, index) => (
+          <li className={styles.note} key={note.title}>
+            <span className={styles.noteNumber} aria-hidden>
+              {index + 1}
+            </span>
+            <span className={styles.noteText}>
+              <strong className={styles.noteTitle}>{note.title}</strong>{" "}
+              {note.text}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 export function TutorialEditor(props: WorkspaceProps) {
   return (
@@ -40,15 +213,7 @@ export function TutorialEditor(props: WorkspaceProps) {
                   </p>
                 </div>
                 <figure className={styles.figure}>
-                  <img
-                    className={styles.shot}
-                    src="/tutorial/workbench.png"
-                    alt="The workbench. The Explorer lists assets, relations, records and the workflow; several documents are open in the tab strip; the graph shows its topology; the Inspector's Meaning tab states the graph's purpose and claims."
-                    width={1440}
-                    height={900}
-                    decoding="async"
-                    data-testid="tutorial-shot-workbench"
-                  />
+                  <AnnotatedShot shot={WORKBENCH} />
                   <figcaption className={styles.caption}>
                     The whole design: layers, open documents, the graph and the
                     Inspector's meaning.
@@ -80,15 +245,7 @@ export function TutorialEditor(props: WorkspaceProps) {
                   </p>
                 </div>
                 <figure className={styles.figure}>
-                  <img
-                    className={styles.shot}
-                    src="/tutorial/node-constitution.png"
-                    alt="A node document. The Constitution card shows graph ancestry in the GRAPH frame, the binding in the FULFILMENT frame, and the relation and asset in the RELATION frame."
-                    width={1137}
-                    height={866}
-                    decoding="async"
-                    data-testid="tutorial-shot-node"
-                  />
+                  <AnnotatedShot shot={NODE} />
                   <figcaption className={styles.caption}>
                     A node: GRAPH, FULFILMENT and RELATION in one Constitution,
                     then contribution, meaning, members, connections, bindings
@@ -112,15 +269,7 @@ export function TutorialEditor(props: WorkspaceProps) {
                   </p>
                 </div>
                 <figure className={styles.figure}>
-                  <img
-                    className={styles.shot}
-                    src="/tutorial/workflow.png"
-                    alt="A Workflow collection. Its Visualiser shows component boxes connected by artifact edges, from duckdb and core through deduplication and merging to meta_graph, neo4j and catalogue."
-                    width={1137}
-                    height={866}
-                    decoding="async"
-                    data-testid="tutorial-shot-workflow"
-                  />
+                  <AnnotatedShot shot={WORKFLOW} />
                   <figcaption className={styles.caption}>
                     The Workflow: components, artifact connections and their
                     steps.
