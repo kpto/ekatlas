@@ -144,9 +144,11 @@ function useDetailSections(bodyRef: RefObject<HTMLDivElement | null>) {
 function DetailIndex({
   sections,
   deckRef,
+  top = false,
 }: {
   sections: DetailIndexSection[];
   deckRef: RefObject<HTMLDivElement | null>;
+  top?: boolean;
 }) {
   const scrollFrame = useRef<number | null>(null);
   const scrollRestore = useRef<(() => void) | null>(null);
@@ -173,15 +175,15 @@ function DetailIndex({
   if (sections.length < 2) return null;
   return (
     <nav
-      className={styles.index}
+      className={cx(styles.index, top && styles.indexTop)}
       aria-label="Sections in this document"
       data-testid="detail-index"
     >
-      <ol className={styles.indexList}>
+      <ol className={cx(styles.indexList, top && styles.indexListTop)}>
         {sections.map((section) => (
           <li key={section.id}>
             <a
-              className={styles.indexLink}
+              className={cx(styles.indexLink, top && styles.indexLinkTop)}
               href={`#${section.id}`}
               onClick={(event) => {
                 event.preventDefault();
@@ -218,6 +220,7 @@ export interface DetailDocumentProps {
   subtitle?: ReactNode;
   facts?: TabBannerFact[];
   testId?: string;
+  visualiserFirst?: boolean;
   children: ReactNode;
 }
 
@@ -233,6 +236,7 @@ export function DetailDocument({
   subtitle,
   facts,
   testId,
+  visualiserFirst = false,
   children,
 }: DetailDocumentProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -252,8 +256,8 @@ export function DetailDocument({
           subtitle={subtitle}
           facts={facts}
         />
-        <div className={styles.body}>
-          <DetailIndex sections={sections} deckRef={bodyRef} />
+        <div className={cx(styles.body, visualiserFirst && styles.bodyVisualiser)}>
+          <DetailIndex sections={sections} deckRef={bodyRef} top={visualiserFirst} />
           <div className={styles.deck} ref={bodyRef}>
             {children}
           </div>
@@ -274,6 +278,10 @@ export interface DetailBandProps {
   flush?: boolean;
   /** A body that owns its height, such as a fitted graph viewport. */
   fill?: boolean;
+  /** Omit the card header; the page index names the card. */
+  header?: boolean;
+  /** Fill the tab body without the card's page margin. */
+  fullBleed?: boolean;
   testId?: string;
   children: ReactNode;
 }
@@ -293,6 +301,8 @@ export function DetailBand({
   className,
   flush = false,
   fill = false,
+  header = true,
+  fullBleed = false,
   testId,
   children,
 }: DetailBandProps) {
@@ -304,7 +314,7 @@ export function DetailBand({
     <Panel
       as="section"
       id={id}
-      className={cx(styles.band, className)}
+      className={cx(styles.band, fullBleed && styles.bandFullBleed, className)}
       aria-label={question ? `${title}: ${question}` : title}
       data-flat
       data-detail-band
@@ -312,18 +322,21 @@ export function DetailBand({
       data-detail-section={mark}
       data-testid={testId}
     >
-      <header className={styles.bandHead}>
-        <DetailMark
-          kind={mark}
-          color={concepts[pageConcept].color}
-          className={styles.bandGlyph}
-        />
-        <h2 className={styles.bandTitle}>{title}</h2>
-      </header>
+      {header ? (
+        <header className={styles.bandHead}>
+          <DetailMark
+            kind={mark}
+            color={concepts[pageConcept].color}
+            className={styles.bandGlyph}
+          />
+          <h2 className={styles.bandTitle}>{title}</h2>
+        </header>
+      ) : null}
       <div
         className={cx(
           flush ? styles.bandBodyFlush : styles.bandBody,
           fill && styles.bandBodyFill,
+          fullBleed && styles.bandBodyFull,
         )}
       >
         {children}

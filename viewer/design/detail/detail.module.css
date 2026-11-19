@@ -22,6 +22,19 @@
   padding: 0;
 }
 
+/* The visualiser card owns the tab body: the index moves above it and the card
+   carries no page margin. */
+.body.bodyVisualiser {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.bodyVisualiser .deck {
+  height: auto;
+  flex: 1 1 auto;
+}
+
 /* One horizontal deck: each card fills the height, and the next card peeks
    past the right edge as the cue for more content. */
 .deck {
@@ -93,6 +106,47 @@
   font-size: var(--text-label);
   text-align: center;
   text-decoration: none;
+}
+
+/* The visualiser-first index is one horizontal rail above the canvas. */
+.indexTop {
+  min-height: auto;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-inline) var(--space-section);
+  border-bottom: var(--border-hairline) solid var(--color-line);
+}
+
+.indexListTop {
+  flex-direction: row;
+  margin: 0;
+  gap: var(--space-inline);
+}
+
+.indexListTop::after {
+  display: none;
+}
+
+.indexLinkTop {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-stack);
+  padding: var(--space-inline) var(--space-stack);
+  white-space: nowrap;
+}
+
+.indexLinkTop .indexMark {
+  width: 18px;
+  height: 18px;
+}
+
+/* The visualiser index stays above the canvas at every width; only its links
+   scroll horizontally. */
+.bodyVisualiser .indexTop {
+  display: flex;
 }
 
 .indexLink:hover {
@@ -1770,6 +1824,11 @@ button.expressionToggle:hover {
   scroll-snap-align: start;
 }
 
+.bandFullBleed {
+  flex: 0 0 100%;
+  padding: 0;
+}
+
 .bandHead {
   display: flex;
   min-width: 0;
@@ -1799,6 +1858,11 @@ button.expressionToggle:hover {
   flex: 1;
   overflow-y: auto;
   padding: var(--space-region) 0 0 var(--space-page);
+}
+
+.bandBodyFull {
+  padding: 0;
+  overflow: hidden;
 }
 
 /* A graph card owns its height: the viewport takes the space below the card

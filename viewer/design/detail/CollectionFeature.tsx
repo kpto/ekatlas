@@ -114,12 +114,15 @@ export function CollectionEditor(props: WorkspaceProps) {
       title={model.title}
       subtitle={model.subtitle}
       facts={model.facts}
+      visualiserFirst={model.id === "workflow"}
     >
       {model.id === "workflow" ? (
         <DetailBand
           title="Visualiser"
           question="Which components and steps compose this workflow?"
           testId="workflow-visualiser"
+          header={false}
+          fullBleed
           fill
           flush
         >
