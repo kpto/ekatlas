@@ -285,7 +285,9 @@ missing, not the code.
   open the document it names; a facet without its own document level belongs
   inside its owner's document. Selection changes state, not geometry: selecting
   an item never pans, zooms or reflows the view; only an
-  explicit fit, zoom or navigation control moves it. Selection and expansion are
+  explicit fit, zoom or navigation control moves it. A surface that pans by
+  dragging disables text selection on that surface; the detail text beside it
+  stays selectable. Selection and expansion are
   distinct: selecting an item never enters a group; entering requires an
   explicit control. Entering a group is a navigation action, and the group graph
   is fitted on entry. A detail document uses

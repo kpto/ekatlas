@@ -10,6 +10,7 @@
   min-height: 0;
   overflow: hidden;
   background: var(--color-abyss);
+  user-select: none;
 }
 
 .viewport {
@@ -460,6 +461,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: var(--space-group);
+  user-select: none;
 }
 
 .bodyLocked {
