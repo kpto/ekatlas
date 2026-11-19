@@ -27,7 +27,7 @@ The layout it produces:
 ```
 <project>/
   kg-build-system/   the framework checkout
-  graph/             the KG project: project/, notebook/, tests/
+  graph/             the project: project/, notebook/, tests/
 ```
 
 The plugin does not build the graph itself. It fixes the first interaction so
