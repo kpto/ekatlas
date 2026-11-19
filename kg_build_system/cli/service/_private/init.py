@@ -49,8 +49,8 @@ def _rewrite_pyproject(target: Path) -> None:
             "# Written by kbs init: this project reads the framework from this checkout.",
         )
         text = text.replace(
-            'kg-build-system = { path = "../.." }',
-            f'kg-build-system = {{ path = {str(repository)!r} }}',
+            'kg-build-system = { path = "../..", editable = true }',
+            f'kg-build-system = {{ path = {str(repository)!r}, editable = true }}',
         )
     else:
         # A wheel installation does not carry the repository layout. The
