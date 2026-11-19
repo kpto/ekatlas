@@ -4,7 +4,7 @@ import json
 import threading
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from kg_build_system.notebook import console
 from kg_build_system.notebook.config import load_project
@@ -63,6 +63,43 @@ def test_integrated_handler_serves_console_viewer_and_api(
         with urlopen(f"{base}/console/api/config") as response:
             config = json.load(response)
         assert config["viewerUrl"] == "/"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_request_endpoint_queues_a_prompt_for_the_plugin(tmp_path: Path) -> None:
+    project = load_project(tmp_path / "project").ensure(write_config=True)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), console.make_handler(project))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        body = json.dumps(
+            {
+                "text": "Explain PHAROS:P00533",
+                "sessionID": "ses_test",
+                "kind": "node",
+                "subject": "PHAROS:P00533",
+            }
+        ).encode("utf-8")
+        request = Request(
+            f"http://127.0.0.1:{server.server_port}/api/request",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request) as response:
+            payload = json.load(response)
+        assert payload["ok"] is True
+        files = list((project.root / ".kbs" / "requests").glob("*.json"))
+        assert len(files) == 1
+        record = json.loads(files[0].read_text(encoding="utf-8"))
+        assert record["id"] == payload["id"]
+        assert record["text"] == "Explain PHAROS:P00533"
+        assert record["sessionID"] == "ses_test"
+        assert record["kind"] == "node"
+        assert record["subject"] == "PHAROS:P00533"
     finally:
         server.shutdown()
         server.server_close()
