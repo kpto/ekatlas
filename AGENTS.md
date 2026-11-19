@@ -66,6 +66,10 @@ missing, not the code.
 - Act as a product owner: challenge, remove, merge or reshape a feature when the
   model is incoherent.
 - If the model is wrong, change the model rather than building around it.
+- When a model replaces another, migrate the state and delete the superseded
+  vocabulary: its directories, its project configuration and any duplicate
+  implementation of the new model. An old-schema archive is not a compatibility
+  path.
 
 ### Delegation
 
