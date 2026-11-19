@@ -112,12 +112,12 @@ each turn with what you did, what you recorded, what you assumed and one
 question or next command. Do not try to finish the graph in one turn.
 
 At the first stage boundary, tell the user that `/kbs_auto <task>` lets the
-agent finish the remaining work without questions and stop at the revision
-boundary for approval.
+agent finish the remaining work without questions and leave the revision for
+them to record.
 
 In the plugin's autonomous mode these stages are internal: finish them, run the
-gates, and stop at the revision boundary. Never record the revision before the
-user approves it.
+gates, and stop after the task is complete. Do not create a revision; report what
+would be recorded and leave it to the user.
 
 **Talk at the reader's level.** Report what the graph can answer and what it
 cannot, in the user's words. Name assets, relations, bindings, adapters and

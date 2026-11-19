@@ -24,15 +24,14 @@ when the workspace is already a kg-build-system project.
 ### Autonomous mode
 
 ```
-/kbs_auto <task>     # work the task to the revision boundary
+/kbs_auto <task>     # finish the task
 /kbs_auto on         # continue the current task
 /kbs_auto off        # leave the mode
 ```
 
-In autonomous mode the agent declares, builds, runs and tests without asking
-between layers. It stops immediately before `kbs revision record` and presents
-the candidate revision — proposals, gates and artifacts — for approval. It never
-records the revision itself.
+In autonomous mode the agent declares, builds, runs and tests without asking for
+approval to edit or continue. It finishes the task, then reports the result and
+the revision it would record. It never records the revision itself.
 
 Then it hands over a fixed sequence:
 

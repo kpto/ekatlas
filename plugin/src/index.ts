@@ -39,9 +39,10 @@ Run \`kbs check\` and the project tests before reporting done.`
 const AUTONOMY = `AUTONOMOUS MODE. Work the user's request to completion without asking for approval between layers.
 - Read the data and make the semantic decisions yourself; state an assumption instead of asking, unless a missing fact blocks you.
 - Declare sources, records, edges, derived relations and the target; run \`kbs check\`, \`kbs workflow\`, \`kbs run --project project\` and \`pytest\`; reconcile the outputs.
+- Do not ask for approval to edit, declare, or continue. Finish the task.
 - Fix a failure by changing the declaration, never the test or a built artifact; rerun until the gates pass.
 - Record findings and proposals as you go.
-- Stop immediately before \`kbs revision record\`. Do not create the revision. Present the candidate revision - proposals, gates and artifacts - and wait for the user's approval.`
+- Do not create a revision. When the task is finished and the gates pass, stop and report the result and the revision you would record; the user records it.`
 
 type QueuedRequest = {
   id?: string
@@ -353,7 +354,7 @@ Rules:
   a decision is still theirs.
 - At the first stage boundary, tell the user they can say
   \`/kbs_auto <task>\` to let you finish the remaining work autonomously; it
-  stops at the revision boundary for their approval.`
+  leaves the revision for them to record.`
 }
 
 export default Plugin.define({
@@ -460,7 +461,7 @@ export default Plugin.define({
       editor.add({
         name: "kbs_auto",
         description:
-          "Run the current task to the revision boundary without asking between layers",
+          "Finish the current task without asking for approval; do not create a revision",
         execute: async ({ sessionID, prompt, delivery }) => {
           const project = findProject(directory)
           if (!project) {
@@ -496,8 +497,8 @@ export default Plugin.define({
           await ctx.session.prompt({
             sessionID,
             text: task
-              ? `Autonomous mode is on. Work this request to the revision boundary:\n\n${task}\n\nDo not stop between layers; stop immediately before \`kbs revision record\` and present the candidate revision.`
-              : "Autonomous mode is on. Continue the current task to the revision boundary; stop immediately before \`kbs revision record\` and present the candidate revision.",
+              ? `Autonomous mode is on. Work this request to completion:\n\n${task}\n\nDo not stop between layers or ask for approval to edit. Finish the task; do not create a revision.`
+              : "Autonomous mode is on. Continue the current task; finish it without asking for approval to edit, and do not create a revision.",
             skills: [{ id: SKILL_ID }],
             delivery,
           })
