@@ -18,12 +18,18 @@ proposal across turns. Then it hands over a fixed sequence:
 1. clone the framework into `kg-build-system/`;
 2. `kbs init graph` — copy the project template and create the notebook;
 3. `uv sync` in `graph/`;
-4. `kbs check --project project` and `kbs workflow --project project`;
-5. `pytest -q`, which on a fresh project fails on the two design-record tests by
+4. start `kbs console` in the background and give the user its URL — the
+   notebook is `/console/` (Findings and Proposals) and the design viewer is `/`;
+5. `kbs check --project project` and `kbs workflow --project project`;
+6. `pytest -q`, which on a fresh project fails on the two design-record tests by
    design: the template demands an answered `START-HERE.md` and a graph purpose.
-6. write the proposal into `START-HERE.md` section 1 and the graph declaration's
+7. write the proposal into `START-HERE.md` section 1 and the graph declaration's
    purpose and limitations, mark it as proposed until the user confirms it, and
    record it with `kbs notebook propose`.
+
+The console stays running for the session so the user can watch the notebook
+fill with proposals and findings; after a build, `kbs notebook snapshot` and a
+refresh update the viewer.
 
 The run is a conversation, not one prompt. Each stage ends with what was done,
 what was recorded, what was assumed and one question or next command; the agent

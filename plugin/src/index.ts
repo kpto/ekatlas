@@ -249,6 +249,14 @@ Steps, in order:
    \`${projectDirectory}/.opencode/opencode.json\`. This is how generated
    artifacts become read-only for the rest of the session.
 4. \`cd ${projectDirectory} && uv sync\`
+4b. Start the project console in the background and give the user the URL:
+   \`cd ${projectDirectory} && mkdir -p .kbs && setsid uv run kbs console --project . --host 127.0.0.1 --port 8787 --no-open > .kbs/console.log 2>&1 < /dev/null &\`
+   The notebook is at \`http://127.0.0.1:8787/console/\` (Findings and Proposals);
+   the design viewer is at \`http://127.0.0.1:8787/\`. Keep it running for the
+   session; the user watches it while you work. If 8787 is taken, pick the next
+   free port and report it. Use \`--host 0.0.0.0\` only when the user needs to
+   reach it from another machine. After a build, run
+   \`uv run kbs notebook snapshot\` and tell the user to refresh.
 5. \`uv run kbs check --project project\`
 6. \`uv run kbs workflow --project project\`
 7. \`uv run pytest -q\`
@@ -287,9 +295,12 @@ Rules:
 - Do not invent files the template does not contain. The template is the
   starting point; the user's graph is written later.
 - Add a target only when the purpose names a consumer; no consumer, no target.
+- Leave the console running for the whole session. Do not stop it at the end of a
+  turn; it is how the user watches the decisions arrive.
 - End each turn with: what you did, what you recorded in the notebook, what you
-  assumed, and the one question or next command. Then wait for the user. Do not
-  report the work as finished while a decision is still theirs.`
+  assumed, the console URL if it is running, and the one question or next
+  command. Then wait for the user. Do not report the work as finished while a
+  decision is still theirs.`
 }
 
 export default Plugin.define({
