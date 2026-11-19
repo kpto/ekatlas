@@ -11,6 +11,8 @@ with ``?focus=<id>``, one revision's dependency diff) and
 from __future__ import annotations
 
 import json
+import socket
+import sys
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
@@ -264,21 +266,60 @@ def _snapshot(root: Path, selected: Path | None = None) -> tuple[bytes, str]:
         return b'{"format":"kg-viewer-snapshot","version":1}', "application/json"
 
 
+def _network_address() -> str | None:
+    """An address a reader on the same network can use, when one exists."""
+    try:
+        addresses = socket.gethostbyname_ex(socket.gethostname())[2]
+    except OSError:
+        addresses = []
+    for address in addresses:
+        if not address.startswith(("127.", "169.254.")):
+            return address
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            # A UDP connect sends nothing; it only selects the outbound interface.
+            probe.connect(("8.8.8.8", 80))
+            address = probe.getsockname()[0]
+    except OSError:
+        return None
+    return None if address.startswith("127.") else address
+
+
+def _urls(host: str, port: int, path: str) -> tuple[str, str | None]:
+    """The local address, and the network address when bound to every interface."""
+    if host in {"0.0.0.0", "::", "[::]"}:
+        local = f"http://127.0.0.1:{port}{path}"
+        address = _network_address()
+        return local, f"http://{address}:{port}{path}" if address else None
+    display = f"[{host}]" if ":" in host and not host.startswith("[") else host
+    return f"http://{display}:{port}{path}", None
+
+
 def run_console(arguments: Any) -> int:
     root = Path(arguments.project)
-    console_assets, viewer_assets = _assets()
+    try:
+        console_assets, viewer_assets = _assets()
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
     snapshot, snapshot_type = _snapshot(root, arguments.snapshot)
     port = 8000 if arguments.port is None else arguments.port
-    server = ConsoleServer((arguments.host, port), ConsoleHandler)
+    try:
+        server = ConsoleServer((arguments.host, port), ConsoleHandler)
+    except OSError as error:
+        print(f"error: cannot bind {arguments.host}:{port}: {error}", file=sys.stderr)
+        print("pick another port with --port", file=sys.stderr)
+        return 1
     server.console_assets = console_assets
     server.viewer_assets = viewer_assets
     server.root = root
     server.snapshot_bytes = snapshot
     server.snapshot_type = snapshot_type
-    display = "127.0.0.1" if arguments.host in {"0.0.0.0", "::", "[::]"} else arguments.host
-    url = f"http://{display}:{server.server_port}/console/"
-    print(f"Serving {url}")
-    print("Press Ctrl+C to stop.")
+    url, network = _urls(arguments.host, server.server_port, "/console/")
+    print(f"Serving {url}", flush=True)
+    if network:
+        print(f"On the network: {network}", flush=True)
+    print("Press Ctrl+C to stop.", flush=True)
     if not arguments.no_open:
         webbrowser.open(url)
     try:

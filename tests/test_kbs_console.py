@@ -6,6 +6,7 @@ from pathlib import Path
 
 from kg_build_system.cli.service._private.console import (
     _snapshot,
+    _urls,
     config_payload,
     relations_payload,
     revision_payload,
@@ -194,3 +195,16 @@ def test_the_snapshot_is_resolved_under_the_project_root(tmp_path: Path) -> None
 def test_a_missing_snapshot_serves_the_empty_document(tmp_path: Path) -> None:
     body, _ = _snapshot(tmp_path)
     assert json.loads(body) == {"format": "kg-viewer-snapshot", "version": 1}
+
+
+def test_a_wildcard_bind_reports_the_local_and_network_addresses() -> None:
+    local, network = _urls("0.0.0.0", 8000, "/console/")
+    assert local == "http://127.0.0.1:8000/console/"
+    assert network is None or network.startswith("http://")
+
+
+def test_a_named_bind_reports_the_one_address() -> None:
+    assert _urls("127.0.0.1", 8000, "/console/") == (
+        "http://127.0.0.1:8000/console/",
+        None,
+    )

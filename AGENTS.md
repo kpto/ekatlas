@@ -763,6 +763,9 @@ missing, not the code.
 
 - A command surface names itself once: usage, help, banners and errors use the
   product's vocabulary; a package or directory name is not a user-facing term.
+  A server command prints the reachable address, including the network address
+  when it binds every interface, and reports a bind conflict as a message
+  rather than a traceback.
 - `IR` is not a synonym for internal data. Do not use it as a module or class
   suffix.
 - A serialisable model is a DTO, and its module names the artifact it belongs
