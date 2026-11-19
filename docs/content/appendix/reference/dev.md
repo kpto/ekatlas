@@ -30,7 +30,9 @@ KBS_DEV_VIEWER="node scripts/dev-server.mjs viewer/design"
 KBS_DEV_CONSOLE="node scripts/dev-server.mjs viewer/console"
 ```
 
-They are used when `<framework-repo>/.env` is absent or omits a key. The
+They are used when `<framework-repo>/.env` is absent or omits a key. Dev mode
+is for editing the viewer; a source checkout also commits the static exports,
+so plain `kbs view` and `kbs console` need no Node. The
 untracked `.env` overrides either command; it is not required for the shipped
 viewer and console. Install the frontend dependencies once with
 `cd viewer && npm ci`, then run `kbs view --dev` or `kbs console --dev`.

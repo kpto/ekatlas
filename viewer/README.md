@@ -29,6 +29,12 @@ command. The framework `.env` is optional: it overrides the shipped viewer and
 console commands when present. `kbs console --dev` starts both the viewer and
 the console.
 
+## Committed static build
+
+The static exports under `design/out` and `console/out` are committed, so a
+clone can run `kbs view` or `kbs console` without Node. Rebuild both and commit
+the result after changing the viewer.
+
 ## Build and serve
 
 Build both static exports:

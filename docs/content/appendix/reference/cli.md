@@ -64,16 +64,20 @@ kbs generate --project . --watch --debounce 500
 ## `kbs view`
 
 `kbs view` serves the design viewer for one project artifact. A wheel ships the
-static viewer build under `kg_build_system/viewer_dist`. From a source checkout
-there are two paths, and neither needs a wheel:
+static viewer build under `kg_build_system/viewer_dist`. A source checkout
+commits the same build under `viewer/design/out`, so a clone serves it without
+Node:
 
-- `kbs view --dev` runs the shipped Next dev command after `cd viewer && npm ci`;
-  no static build and no `.env` are required.
-- build `viewer/design/out` with `npm run build:static --workspace design`, then
-  run `kbs view` as a static server.
+```console
+kbs view --snapshot path/to/snapshot.json
+```
 
-The static command serves the viewer at `/` and the snapshot at `/snapshot`, and
-opens the viewer. Node is not required at runtime once the static build exists.
+To edit the viewer, use `kbs view --dev` after `cd viewer && npm ci`; no static
+build and no `.env` are required. After changing the viewer, rebuild the
+committed export with `npm run build:static --workspace design`.
+
+The command serves the viewer at `/` and the snapshot at `/snapshot`, and opens
+the viewer. Node is not required at runtime.
 
 | Flag | Effect |
 | --- | --- |
