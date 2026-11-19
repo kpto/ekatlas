@@ -54,7 +54,7 @@ type KbsProject = { root: string; package: string }
 
 function findProject(directory: string): KbsProject | undefined {
   for (const root of [join(directory, "graph"), directory]) {
-    if (!existsSync(join(root, "notebook", "config.json"))) continue
+    if (!existsSync(join(root, "iteration", "events"))) continue
     let entries: string[]
     try {
       entries = readdirSync(root)
@@ -253,19 +253,19 @@ Steps, in order:
    copy of the framework on the host.
 2. \`uv run --project ${frameworkDirectory} kbs init ${projectDirectory}\`
 3. Write \`opencode.json\` in this directory (the workspace root) with edit-deny
-   rules for \`${projectDirectory}/build/*\`, \`${projectDirectory}/notebook/records/views/*\`
-   and \`${projectDirectory}/exports/*\`, copying the shape from
+   rules for \`${projectDirectory}/build/*\` and
+   \`${projectDirectory}/exports/*\`, copying the shape from
    \`${projectDirectory}/.opencode/opencode.json\`. This is how generated
    artifacts become read-only for the rest of the session.
 4. \`cd ${projectDirectory} && uv sync\`
 4b. Start the project console in the background and give the user the URL:
    \`cd ${projectDirectory} && mkdir -p .kbs && setsid uv run kbs console --project . --host 127.0.0.1 --port 8787 --no-open > .kbs/console.log 2>&1 < /dev/null &\`
-   The notebook is at \`http://127.0.0.1:8787/console/\` (Findings and Proposals);
-   the design viewer is at \`http://127.0.0.1:8787/\`. Keep it running for the
-   session; the user watches it while you work. If 8787 is taken, pick the next
-   free port and report it. Use \`--host 0.0.0.0\` only when the user needs to
-   reach it from another machine. After a build, run
-   \`uv run kbs notebook snapshot\` and tell the user to refresh.
+   The iteration ledger is at \`http://127.0.0.1:8787/console/\` (Findings,
+   Proposals, Revisions and Evaluations); the design viewer is at
+   \`http://127.0.0.1:8787/\`. Keep it running for the session; the user watches
+   it while you work. If 8787 is taken, pick the next free port and report it.
+   Use \`--host 0.0.0.0\` only when the user needs to reach it from another
+   machine. After a build, tell the user to refresh.
 5. \`uv run kbs check --project project\`
 6. \`uv run kbs workflow --project project\`
 7. \`uv run pytest -q\`
@@ -280,21 +280,21 @@ Then write your proposal into the project, marked as proposed:
 - replace the placeholder purpose in \`${projectDirectory}/project/graph/graph.py\`
   with the same purpose, keeping the declaration's existing shape;
 - add a limitation for the thing it must not claim;
-- record the proposal in the notebook (below);
+- record the proposal in the ledger (below);
 - rerun \`uv run pytest -q\`. Stop when it is green, or when only the user can
-  decide what to write. Never edit the tests, the template or the notebook to
+  decide what to write. Never edit the tests, the template or the records to
   make a check pass.
 
 Record decisions as you take them; chat is not the record. From
 \`${projectDirectory}/\`:
-- \`uv run kbs notebook propose --subject "<decision>" --instruction "<what changes>" --evidence "<what you saw>"\`
-- \`uv run kbs notebook decide --id <id> --accept --note "<why>"\` (or \`--reject\`)
-- \`uv run kbs notebook findings add --observation "<what you found>" --decision "<what you did>"\`
-- \`uv run kbs notebook revisions record --message "<what changed>"\` after an
-  accepted design change
-- \`uv run kbs notebook status\` to read what is recorded
-Record the proposal before you build on it. Record the user's correction as a
-decision or a new proposal, not as a silent edit.
+- \`uv run kbs finding add --observation "<what you found>" --evidence "<what you saw>" --metric "<the gate it must move>"\`
+- \`uv run kbs proposal create --subject "<the declaration>" --rationale "<what changes and why>"\`
+- \`uv run kbs revision record --based-proposal P-1 --message "<what changed>"\` when the change is made
+- \`uv run kbs evaluation run --revision B-1 --result '{"status": "passed"}'\` after the gates run
+- \`uv run kbs revision list\` or \`uv run kbs finding list\` to read what is recorded
+A proposal is adopted by the revision that names it, or withdrawn; there is no
+separate accept step. Record the proposal before you build on it. Record the
+user's correction as a new event, never as a silent edit.
 
 Rules:
 - Talk in the user's domain, not the framework's. Say what the graph answers,
@@ -303,7 +303,7 @@ Rules:
   Do not narrate each declaration as you make it; work, then report the outcome.
 - Report every command with its exit status. Stop at the first failure and quote
   the failing output rather than retrying with a different command.
-- Never edit a built artifact, generated notebook view or lockfile to make a step
+- Never edit a built artifact, generated view or lockfile to make a step
   pass. If a check fails, read the declaration it names and change that.
 - Do not invent files the template does not contain. The template is the
   starting point; the user's graph is written later.

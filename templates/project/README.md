@@ -58,7 +58,7 @@ project/                 the package; the declaration tree
   modules/               project-local planners, executors, adapters and emitters
   manifest.py            the blueprint and workflow declarations
 tests/                   the philosophy gate and the build smoke test
-notebook/                   the project notebook and console config
+iteration/                  the event ledger written by the kbs nouns
 ```
 
 Each directory has a `README.md` directive. The key words MUST, MUST NOT, SHOULD,
@@ -79,15 +79,17 @@ Read it, run it, then write this project's own argument. Do not copy its domain
 into this project and rename the records: the example exists to show the shape,
 not to supply an answer.
 
-## The notebook
+## The iteration ledger
 
-`notebook/` is the project notebook created by `kbs init`. Record findings and
-proposals there, capture revisions, and serve the project console:
+`iteration/events/` is the project's append-only ledger of typed events. Record
+findings, proposals, revisions and evaluation runs with the iteration nouns:
 
 ```console
-kbs notebook status --project .
-kbs console --project .
+kbs finding add --project . --observation "…"
+kbs proposal create --project . --subject edge:associated_with --rationale "…"
+kbs revision record --project . --based-proposal P-1 --message "…"
+kbs evaluation run --project . --revision B-1
 ```
 
-The console is a separate page that embeds the design viewer by URL; it is not
-another viewer.
+A revision names the proposals it implements; a proposal names the revision it is
+based on; every link points at an earlier event.

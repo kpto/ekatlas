@@ -11,130 +11,194 @@ from kg_build_system.cli import main as kbs_main
 def _project(tmp_path: Path) -> Path:
     root = tmp_path / "project"
     root.mkdir()
-    assert kbs_main(["notebook", "repair", "--project", str(root)]) == 0
     return root
 
 
-def test_top_level_help_describes_one_product(capsys) -> None:
+def test_top_level_help_names_the_groups(capsys) -> None:
     with pytest.raises(SystemExit) as stopped:
         kbs_main(["--help"])
     assert stopped.value.code == 0
     out = " ".join(capsys.readouterr().out.split())
-    assert "record findings, proposals, designs, evaluations and revisions" in out
-    assert "serve the project console and design viewer" in out
+    assert "iteration finding, proposal, revision, evaluation" in out
 
 
-def test_notebook_help_lists_its_commands(capsys) -> None:
+def test_each_noun_lists_its_verbs(capsys) -> None:
+    expected = {
+        "finding": {"add", "list", "withdraw"},
+        "proposal": {"create", "list", "withdraw"},
+        "revision": {"record", "list", "compare"},
+        "evaluation": {"run", "list"},
+    }
+    for noun, verbs in expected.items():
+        with pytest.raises(SystemExit) as stopped:
+            kbs_main([noun, "--help"])
+        assert stopped.value.code == 0
+        out = capsys.readouterr().out
+        assert f"usage: kbs {noun}" in out
+        for verb in verbs:
+            assert verb in out
+
+
+def test_the_old_notebook_surface_is_gone(capsys) -> None:
     with pytest.raises(SystemExit) as stopped:
         kbs_main(["notebook", "--help"])
-    assert stopped.value.code == 0
-    out = capsys.readouterr().out
-    assert "usage: kbs notebook" in out
-    assert "==SUPPRESS==" not in out
-    for command in ("repair", "status", "relations", "findings", "propose", "revisions"):
-        assert command in out
+    assert stopped.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
 
 
-def test_notebook_leaf_help_is_namespaced(capsys) -> None:
-    with pytest.raises(SystemExit) as stopped:
-        kbs_main(["notebook", "status", "--help"])
-    assert stopped.value.code == 0
-    out = capsys.readouterr().out
-    assert "usage: kbs notebook status" in out
-    assert "--project PROJECT" in out
-    assert "--root" not in out
-
-
-def test_notebook_status_uses_one_directory_flag(tmp_path: Path, capsys) -> None:
+def test_a_finding_is_added_listed_and_withdrawn(tmp_path: Path, capsys) -> None:
     root = _project(tmp_path)
+    assert (
+        kbs_main(
+            [
+                "finding", "add",
+                "--project", str(root),
+                "--observation", "One site is hot.",
+                "--evidence", "row 42",
+            ]
+        )
+        == 0
+    )
     capsys.readouterr()
-    assert kbs_main(["notebook", "status", "--project", str(root), "--json"]) == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["ok"] is True
-    assert payload["notebook"] == str(root / "notebook")
+    assert kbs_main(["finding", "list", "--project", str(root), "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert rows[0]["observation"] == "One site is hot."
+    assert rows[0]["withdrawn"] is False
+    assert (
+        kbs_main(
+            [
+                "finding", "withdraw",
+                "--project", str(root),
+                "--id", rows[0]["code"],
+                "--reason", "superseded",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert kbs_main(["finding", "list", "--project", str(root), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["rows"][0]["withdrawn"] is True
 
-    assert kbs_main(["notebook", "status", "--root", str(root), "--json"]) == 0
-    assert json.loads(capsys.readouterr().out)["project"] == root.name
 
-
-def test_human_output_has_no_machine_status_line(tmp_path: Path, capsys) -> None:
+def test_a_proposal_is_created_listed_and_withdrawn(tmp_path: Path, capsys) -> None:
     root = _project(tmp_path)
+    assert (
+        kbs_main(
+            [
+                "proposal", "create",
+                "--project", str(root),
+                "--subject", "edge:associated_with",
+                "--rationale", "Add a semantics frame.",
+            ]
+        )
+        == 0
+    )
     capsys.readouterr()
-    assert kbs_main(["notebook", "status", "--project", str(root)]) == 0
-    out = capsys.readouterr().out
-    assert not any(line.startswith("ok:") for line in out.splitlines())
-    assert f"notebook: {root / 'notebook'}" in out
-    assert "kinds:" in out
+    assert kbs_main(["proposal", "list", "--project", str(root), "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert rows and rows[0]["code"].startswith("P")
+    assert rows[0]["based_revision"] == "BEGIN-1"
+    assert (
+        kbs_main(
+            [
+                "proposal", "withdraw",
+                "--project", str(root),
+                "--id", rows[0]["code"],
+                "--reason", "not now",
+            ]
+        )
+        == 0
+    )
 
 
-def test_a_failed_command_writes_an_error_to_stderr(tmp_path: Path, capsys) -> None:
+def test_a_revision_records_the_proposals_it_implements(
+    tmp_path: Path, capsys
+) -> None:
     root = _project(tmp_path)
+    assert (
+        kbs_main(
+            [
+                "proposal", "create",
+                "--project", str(root),
+                "--subject", "edge:associated_with",
+                "--rationale", "Add a semantics frame.",
+            ]
+        )
+        == 0
+    )
     capsys.readouterr()
-    assert kbs_main(["notebook", "decide", "--project", str(root), "--id", "NOPE", "--accept"]) == 1
+    assert (
+        kbs_main(
+            [
+                "revision", "record",
+                "--project", str(root),
+                "--based-proposal", "P-1",
+                "--message", "First revision",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert kbs_main(["revision", "list", "--project", str(root), "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert rows[0]["code"] == "B-1"
+    assert rows[0]["based_on"] == "P-1"
+
+
+def test_an_evaluation_run_names_the_revision_it_measured(
+    tmp_path: Path, capsys
+) -> None:
+    root = _project(tmp_path)
+    assert (
+        kbs_main(
+            [
+                "proposal", "create",
+                "--project", str(root),
+                "--subject", "edge:associated_with",
+                "--rationale", "Add a semantics frame.",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert (
+        kbs_main(
+            [
+                "revision", "record",
+                "--project", str(root),
+                "--based-proposal", "P-1",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert (
+        kbs_main(
+            [
+                "evaluation", "run",
+                "--project", str(root),
+                "--revision", "B-1",
+                "--result", '{"status": "passed"}',
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert kbs_main(["evaluation", "list", "--project", str(root), "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)["rows"]
+    assert rows[0]["revision"] == "B-1"
+    assert rows[0]["protocol"] == "E-1"
+
+
+def test_a_missing_proposal_reports_an_error(tmp_path: Path, capsys) -> None:
+    root = _project(tmp_path)
+    assert (
+        kbs_main(
+            ["proposal", "withdraw", "--project", str(root), "--id", "P-9",
+             "--reason", "none"]
+        )
+        == 1
+    )
     streams = capsys.readouterr()
     assert streams.out == ""
-    assert "error: finding or proposal NOPE not found" in streams.err
-
-
-def test_console_is_top_level_only(tmp_path: Path, capsys) -> None:
-    with pytest.raises(SystemExit) as stopped:
-        kbs_main(["notebook", "console", "--project", str(tmp_path)])
-    assert stopped.value.code == 2
-    assert "invalid choice: 'console'" in capsys.readouterr().err
-
-
-def test_init_is_top_level_only(tmp_path: Path, capsys) -> None:
-    with pytest.raises(SystemExit) as stopped:
-        kbs_main(["notebook", "init", "--project", str(tmp_path)])
-    assert stopped.value.code == 2
-    assert "invalid choice: 'init'" in capsys.readouterr().err
-
-
-def test_relations_accepts_the_leaf_form_and_the_list_alias(tmp_path: Path, capsys) -> None:
-    root = _project(tmp_path)
-    capsys.readouterr()
-    assert kbs_main(["notebook", "relations", "--project", str(root)]) == 0
-    first = capsys.readouterr().out
-    assert "project:" in first
-    assert "timeline:" in first
-    assert kbs_main(["notebook", "relations", "list", "--project", str(root)]) == 0
-    assert capsys.readouterr().out == first
-
-
-def test_console_help_is_top_level_and_has_no_json_flag(capsys) -> None:
-    with pytest.raises(SystemExit) as stopped:
-        kbs_main(["console", "--help"])
-    assert stopped.value.code == 0
-    out = capsys.readouterr().out
-    assert "usage: kbs console" in out
-    assert "--project PROJECT" in out
-    assert "--dev" in out
-    assert "--no-open" in out
-    assert "--viewer-url" not in out
-    assert "--json" not in out
-
-
-def test_snapshot_human_output_is_not_a_raw_result(tmp_path: Path, capsys) -> None:
-    root = _project(tmp_path)
-    capsys.readouterr()
-    (root / "data" / "snapshots").mkdir(parents=True)
-    (root / "data" / "snapshots" / "current.snapshot.json").write_text(
-        json.dumps(
-            {
-                "format": "kg-viewer-snapshot",
-                "version": 1,
-                "name": "demo",
-                "title": "Demo",
-                "workflow": {"steps": [], "connections": [], "components": []},
-            }
-        ),
-        encoding="utf-8",
-    )
-    assert kbs_main([
-        "notebook", "snapshot", "--project", str(root),
-        "--from", "data/snapshots/current.snapshot.json", "--revision", "r1",
-    ]) == 0
-    out = capsys.readouterr().out
-    assert "snapshot:" in out
-    assert "history:" in out
-    assert "snapshot_file:" not in out
+    assert "proposal P-9 not found" in streams.err

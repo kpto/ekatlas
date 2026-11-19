@@ -97,11 +97,13 @@ that contributes a step. The plan must show it; a one-use helper is inlined.
 **Add a target.** Name the consumer, add the target to `manifest.py`, and say in
 the plan review who reads it. No consumer, no target.
 
-**Keep the notebook.** Record each decision as you take it; the chat is not the
-record. `uv run kbs notebook propose --subject "<decision>" --instruction
-"<what changes>" --evidence "<what you saw>"`, then `uv run kbs notebook decide
---id <id> --accept --note "<why>"` once the user agrees. A correction becomes a
-decision or a new proposal, not a silent edit.
+**Keep the ledger.** Record each decision as you take it; the chat is not the
+record. `uv run kbs finding add --observation "<what you found>" --evidence
+"<what you saw>"`, then `uv run kbs proposal create --subject "<the
+declaration>" --rationale "<what changes and why>"`. A revision records the
+proposal it implements: `uv run kbs revision record --based-proposal P-1
+--message "<what changed>"`. A correction becomes a new event or a withdrawal,
+not a silent edit.
 
 **Work in stages.** Read and propose, then declare one layer, then the next. End
 each turn with what you did, what you recorded, what you assumed and one
@@ -120,5 +122,6 @@ decision; otherwise the report is a few sentences about the domain.
   the test.
 - `kbs workflow` shows the plan; every step must be one you can name.
 - For every target, name its consumer.
-- The decisions are in `kbs notebook`, not only in the conversation.
+- The decisions are in the iteration ledger (`uv run kbs revision list`), not
+  only in the conversation.
 - If you edited a built artifact, revert it and change the declaration instead.

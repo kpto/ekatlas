@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 SNAPSHOT_CANDIDATES = (
     Path("build/workflow_plan.json"),
+    Path("data/build/workflow_plan.json"),
     Path("viewer.snapshot.json"),
     Path(".kbs/viewer.snapshot.json"),
 )
@@ -82,13 +83,9 @@ def add_view_command(commands: argparse._SubParsersAction[Any]) -> None:
     parser.add_argument("--host", default="127.0.0.1", help="bind address")
     parser.add_argument(
         "--port", type=int, default=None,
-        help="port to serve on; defaults to 8001, or 8000 in dev mode",
+        help="port to serve on; defaults to 8001",
     )
     parser.add_argument("--no-open", action="store_true", help="do not open a browser")
-    parser.add_argument(
-        "--dev", action="store_true",
-        help="run the framework .env dev commands and reverse-proxy them",
-    )
     parser.set_defaults(command_handler=run_view)
 
 
@@ -100,10 +97,9 @@ def _assets() -> Path:
     if (source / "index.html").exists():
         return source
     raise ValueError(
-        "the viewer assets are not available. From a source checkout run "
-        "`cd viewer && npm ci`, then `kbs view --dev`; or build "
-        "viewer/design/out with `npm run build:static --workspace design`; "
-        "or install a wheel with viewer_dist"
+        "the viewer assets are not available. Build viewer/design/out with "
+        "`npm run build:static --workspace design`, or install a wheel with "
+        "viewer_dist"
     )
 
 
@@ -159,19 +155,6 @@ def _snapshot(path: Path | None, title: str | None) -> tuple[bytes, str]:
 
 def run_view(arguments: argparse.Namespace) -> int:
     snapshot, snapshot_type = _snapshot(arguments.snapshot, arguments.title)
-    if arguments.dev:
-        from .dev.service import serve_view_dev
-
-        try:
-            return serve_view_dev(
-                snapshot,
-                snapshot_type,
-                host=arguments.host,
-                port=arguments.port,
-                no_open=arguments.no_open,
-            )
-        except (OSError, RuntimeError) as error:
-            raise ValueError(str(error)) from error
     assets = _assets()
     port = 8001 if arguments.port is None else arguments.port
     server = ViewerServer((arguments.host, port), ViewerHandler)

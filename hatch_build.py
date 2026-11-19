@@ -1,9 +1,8 @@
 """Package the static viewer surfaces into the wheel.
 
-The design viewer and the notebook console are separate frontend deliverables.
+The design viewer and the console are frontend deliverables.
 Their static exports are committed under ``viewer/design/out`` and
-``viewer/console/out``; a wheel packages those exports by default and needs no
-Node. Rebuilding the exports is opt-in because it requires npm and a compile.
+``viewer/console/out``; a wheel packages both by default and needs no Node. Rebuilding the exports is opt-in because it requires npm and a compile.
 
 Environment:
     KBS_BUILD_VIEWER=1         rebuild ``viewer/design/out`` before packaging
@@ -58,8 +57,8 @@ class ViewerBuildHook(BuildHookInterface):
             if not npm:
                 raise RuntimeError(
                     "npm is required to rebuild the bundled frontends; install Node "
-                    "or set KBS_NPM, or omit KBS_BUILD_VIEWER/KBS_BUILD_CONSOLE to "
-                    "package the committed exports"
+                    "or set KBS_NPM, or omit KBS_BUILD_VIEWER/KBS_BUILD_CONSOLE "
+                    "to package the committed exports"
                 )
             if os.environ.get("KBS_SKIP_VIEWER_INSTALL") != "1":
                 subprocess.run([npm, "ci"], cwd=workspace, check=True)
@@ -86,12 +85,11 @@ class ViewerBuildHook(BuildHookInterface):
                     check=True,
                     env=environment,
                 )
-
         for name, out in (("design viewer", design_out), ("console", console_out)):
             if not (out / "index.html").exists():
                 raise RuntimeError(
-                    f"{name} export is missing at {out}; run its static build "
-                    "or set KBS_BUILD_VIEWER=1/KBS_BUILD_CONSOLE=1"
+                    f"{name} export is missing at {out}; run its static build or set "
+                    "KBS_BUILD_VIEWER=1/KBS_BUILD_CONSOLE=1"
                 )
 
         self._temp = tempfile.TemporaryDirectory(prefix="kbs-frontends-")

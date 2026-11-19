@@ -50,6 +50,9 @@ missing, not the code.
 ### Working
 
 - Understand the current model before changing it.
+- When a task refers to an earlier design, recover that design from the
+  transcript or the commit that produced it before implementing, and name the
+  design you followed. A nearby proof of concept is not the referenced design.
 - Separate the view hierarchy from the ViewModel hierarchy. They share a shape
   — window, task, panel, section, row, field — but they are different objects:
   a view is reusable, a ViewModel owns one purpose, projection, state and
@@ -66,6 +69,10 @@ missing, not the code.
 - Act as a product owner: challenge, remove, merge or reshape a feature when the
   model is incoherent.
 - If the model is wrong, change the model rather than building around it.
+- When a model replaces another, migrate the state and delete the superseded
+  vocabulary: its directories, its project configuration and any duplicate
+  implementation of the new model. An old-schema archive is not a compatibility
+  path.
 
 ### Delegation
 
@@ -180,7 +187,9 @@ missing, not the code.
   them. The view keeps only the document anchors, labels and frames.
 - A graph surface opens fitted: it fits its scene on first display and whenever
   its document changes; a previous document's pan and zoom do not carry over.
-  Within one document the view is the tab's state.
+  Within one document the view is the tab's state. A scene too dense to read
+  when fitted opens at reading scale on its newest rank, and fit is a named
+  control.
 - An abstract category with children is a container node: the smallest circle
   enclosing its direct members, where a child abstract category is its own
   container inside it. Draw it behind the links, label it at the top-left, make
@@ -287,7 +296,9 @@ missing, not the code.
   open the document it names; a facet without its own document level belongs
   inside its owner's document. Selection changes state, not geometry: selecting
   an item never pans, zooms or reflows the view; only an
-  explicit fit, zoom or navigation control moves it. Selection and expansion are
+  explicit fit, zoom or navigation control moves it. A surface that pans by
+  dragging disables text selection on that surface; the detail text beside it
+  stays selectable. Selection and expansion are
   distinct: selecting an item never enters a group; entering requires an
   explicit control. Entering a group is a navigation action, and the group graph
   is fitted on entry. A detail document uses
@@ -446,6 +457,9 @@ missing, not the code.
 ### Verification
 
 - Run the tests and the type checker for the area changed.
+- Verify a pointer-driven control with a trusted pointer. A programmatic
+  `element.click()` bypasses pointer capture and can hide a control that a
+  reader cannot click.
 - Update the contract test and the authoring typecheck fixture with the
   interface.
 - Do not rebuild the graph or regenerate artifacts unless asked.

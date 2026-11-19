@@ -12,24 +12,25 @@ Run it in a **workspace**. Data may already be there; the command refuses only
 when the workspace is already a kg-build-system project. It first has the agent
 read what is present or named, then propose what the graph is *for* — the
 question it answers, who reads it, the records and relations, and what it must
-not claim — and record that proposal in the notebook. The user corrects the
-proposal across turns. Then it hands over a fixed sequence:
+not claim — and record that proposal in the iteration ledger. The user corrects
+the proposal across turns. Then it hands over a fixed sequence:
 
 1. clone the framework into `kg-build-system/`;
-2. `kbs init graph` — copy the project template and create the notebook;
+2. `kbs init graph` — copy the project template and create the records;
 3. `uv sync` in `graph/`;
 4. start `kbs console` in the background and give the user its URL — the
-   notebook is `/console/` (Findings and Proposals) and the design viewer is `/`;
+   iteration ledger is `/console/` (Findings, Proposals, Revisions, Evaluations)
+   and the design viewer is `/`;
 5. `kbs check --project project` and `kbs workflow --project project`;
 6. `pytest -q`, which on a fresh project fails on the two design-record tests by
    design: the template demands an answered `START-HERE.md` and a graph purpose.
 7. write the proposal into `START-HERE.md` section 1 and the graph declaration's
    purpose and limitations, mark it as proposed until the user confirms it, and
-   record it with `kbs notebook propose`.
+   record it with `kbs proposal create`.
 
-The console stays running for the session so the user can watch the notebook
-fill with proposals and findings; after a build, `kbs notebook snapshot` and a
-refresh update the viewer.
+The console stays running for the session so the user can watch the ledger fill
+with findings, proposals and revisions; after a build, a refresh updates the
+viewer from the compiled plan.
 
 The run is a conversation, not one prompt. Each stage ends with what was done,
 what was recorded, what was assumed and one question or next command; the agent
@@ -40,7 +41,7 @@ The layout it produces:
 ```
 <project>/
   kg-build-system/   the framework checkout
-  graph/             the project: project/, notebook/, tests/
+  graph/             the project: project/, iteration/, tests/
 ```
 
 The plugin does not build the graph itself. It fixes the first interaction so

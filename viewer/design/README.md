@@ -72,9 +72,8 @@ npm ci
 npm run build:static --workspace design
 ```
 
-`kbs view` serves it for one project artifact, and `kbs console` serves it at
-`/` beside the console and API. The viewer reads `/snapshot` from the Python
-host; `?snapshot=<url>` remains available for a standalone export served
+`kbs view` serves it for one project artifact. The viewer reads `/snapshot`
+from the Python host; `?snapshot=<url>` remains available for a standalone export served
 elsewhere. Node is not required at runtime.
 
 ## Bundle in the Python wheel

@@ -9,7 +9,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-from kg_build_system.notebook.config import load_project
 
 
 def _source_template(name: str) -> Path | None:
@@ -101,9 +100,10 @@ def run_init(arguments: argparse.Namespace) -> int:
         ),
     )
     _rewrite_pyproject(target)
-    load_project(target).ensure(write_config=True)
+    records = target / "iteration" / "events"
+    records.mkdir(parents=True, exist_ok=True)
     print(f"Initialised a kg-build-system project in {target}")
-    print(f"Notebook: {target / 'notebook'}")
+    print(f"Records: {records}")
     print(
         "Template: "
         + ("conformance example" if arguments.fixture else "empty project")
@@ -119,7 +119,7 @@ def run_init(arguments: argparse.Namespace) -> int:
 def add_init_command(commands: Any) -> None:
     """Register ``init`` on the CLI registry."""
     parser = commands.add_parser(
-        "init", help="copy the project template and create the notebook",
+        "init", help="copy the project template and create its records",
     )
     parser.add_argument(
         "path", nargs="?", type=Path, default=Path.cwd(),

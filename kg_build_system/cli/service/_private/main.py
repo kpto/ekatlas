@@ -7,14 +7,14 @@ import inspect
 import logging
 import sys
 from collections.abc import Coroutine
+from pathlib import Path
 from typing import Any, Sequence, cast
 
 from kg_build_system.generation.code_generation.service.internal import (
     add_generate_command,
 )
-from kg_build_system.notebook.cli import add_notebook_commands
-
 from .init import add_init_command
+from .iteration import add_iteration_commands
 from .manifest_command import add_manifest_commands
 from .view import add_view_command
 
@@ -33,29 +33,9 @@ def _configure_logging() -> None:
 
 
 def _run_console(arguments: argparse.Namespace) -> int:
-    from kg_build_system.notebook.config import load_project
-    from kg_build_system.notebook.console import serve
+    from .console import run_console
 
-    project = load_project(arguments.project)
-    if arguments.dev:
-        from kg_build_system.cli.service._private.dev.service import serve_console_dev
-
-        try:
-            return serve_console_dev(
-                project,
-                host=arguments.host,
-                port=arguments.port,
-                no_open=arguments.no_open,
-            )
-        except (OSError, RuntimeError) as error:
-            raise ValueError(str(error)) from error
-    serve(
-        project,
-        host=arguments.host,
-        port=arguments.port if arguments.port is not None else 0,
-        no_open=arguments.no_open,
-    )
-    return 0
+    return run_console(arguments)
 
 
 def _run_guide(arguments: argparse.Namespace) -> int:
@@ -74,10 +54,9 @@ def _parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "command groups:\n"
-            "  model     generate, init, blueprint, workflow, check, run\n"
-            "  read      view (design viewer), console (project console), guide\n"
-            "  notebook  kbs notebook status|relations|snapshot|findings|propose|"
-            "decide|revisions|compare|eval\n"
+            "  model      init, generate, blueprint, workflow, check, run\n"
+            "  iteration  finding, proposal, revision, evaluation\n"
+            "  read       view, console, guide\n"
         ),
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -85,41 +64,25 @@ def _parser() -> argparse.ArgumentParser:
     add_init_command(commands)
     add_manifest_commands(commands)
     add_view_command(commands)
-
-    notebook = commands.add_parser(
-        "notebook",
-        help="record findings, proposals, designs, evaluations and revisions",
-        description=(
-            "Record findings, proposals, change designs, revisions and captured "
-            "views for the project, and read the notebook catalog."
-        ),
-        epilog=(
-            "The notebook lives in ./notebook. A project command is a JSON contract "
-            "declared under 'commands' in notebook/config.json."
-        ),
-    )
-    notebook_sub = notebook.add_subparsers(dest="command", required=True)
-    add_notebook_commands(notebook_sub)
+    add_iteration_commands(commands)
 
     console = commands.add_parser(
         "console",
-        help="serve the project console and design viewer",
+        help="serve the project console and the design viewer",
     )
     console.add_argument(
         "--project", dest="project", metavar="PROJECT", default=".",
         help="project directory",
     )
-    console.add_argument(
-        "--root", dest="project", metavar="PROJECT", help=argparse.SUPPRESS,
-    )
     console.add_argument("--host", default="127.0.0.1", help="bind address")
     console.add_argument(
         "--port", type=int, default=None,
-        help="console port; defaults to 0, or 8000 in dev mode",
+        help="console port; defaults to 8000",
     )
     console.add_argument(
-        "--dev", action="store_true",
-        help="run the framework .env dev commands and reverse-proxy them",
+        "--snapshot", type=Path, default=None,
+        help="workflow plan, blueprint or viewer snapshot; defaults to the "
+        "project's build/workflow_plan.json",
     )
     console.add_argument(
         "--no-open", action="store_true", help="do not open a browser",

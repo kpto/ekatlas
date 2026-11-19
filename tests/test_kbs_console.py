@@ -1,106 +1,196 @@
 from __future__ import annotations
 
 import json
-import threading
-from http.server import ThreadingHTTPServer
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from urllib.request import Request, urlopen
 
-from kg_build_system.notebook import console
-from kg_build_system.notebook.config import load_project
+from kg_build_system.cli.service._private.console import (
+    _snapshot,
+    config_payload,
+    relations_payload,
+    revision_payload,
+)
+from kg_build_system.iteration import (
+    Beginning,
+    EvaluationCreated,
+    EvaluationRun,
+    EventReference,
+    ExternalReference,
+    FindingCreated,
+    ProposalCreated,
+    RevisionCreated,
+    append_event,
+    new_event_id,
+)
+
+T = datetime(2026, 11, 19, 12, tzinfo=UTC)
 
 
-def test_current_view_wraps_a_bare_workflow_plan(tmp_path: Path) -> None:
-    project = load_project(tmp_path / "project").ensure(write_config=True)
-    plan = {
-        "components": [],
-        "steps": [],
-        "connections": [],
-        "provenance": {},
-    }
-    (project.snapshots_dir / "current.snapshot.json").write_text(
-        json.dumps(plan), encoding="utf-8"
+def _seed(root: Path) -> dict[str, str]:
+    beginning = Beginning(
+        id=new_event_id(), code="BEGIN-1", subject="BEGIN-1",
+        created_time=T, title="Beginning",
     )
-    server = ThreadingHTTPServer(("127.0.0.1", 0), console.make_handler(project))
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        with urlopen(
-            f"http://127.0.0.1:{server.server_port}/api/current-view"
-        ) as response:
-            snapshot = json.load(response)
-        assert snapshot["format"] == "kg-viewer-snapshot"
-        assert snapshot["workflow"] == plan
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=5)
+    append_event(root, beginning)
+    finding = FindingCreated(
+        id=new_event_id(), code="F-1", subject="F-1",
+        created_time=T + timedelta(seconds=1), title="A site is hot",
+        observation="One site is hot.", evidence="row 42",
+        external_references=[
+            ExternalReference(type="file", name="audit.log", detail={"line": 4})
+        ],
+    )
+    append_event(root, finding)
+    proposal = ProposalCreated(
+        id=new_event_id(), code="P-1", subject="edge:x",
+        created_time=T + timedelta(seconds=2), title="Add a frame",
+        rationale="It gives the edge a purpose.", based_revision=beginning.id,
+        references=[EventReference(linkage_name="rests_on", linked_event=finding.id)],
+    )
+    append_event(root, proposal)
+    revision = RevisionCreated(
+        id=new_event_id(), code="B-1", subject="B-1",
+        created_time=T + timedelta(seconds=3), title="First revision",
+        based_proposals=[proposal.id],
+        description={
+            "message": "first",
+            "numbers": "9,519 nodes / 37,325 edges; 46,844 rows",
+            "detail": "Added a frame to the edge.",
+        },
+    )
+    append_event(root, revision)
+    protocol = EvaluationCreated(
+        id=new_event_id(), code="E-1", subject="E-1",
+        created_time=T + timedelta(seconds=4), title="Protocol",
+        method="project evaluation gates",
+    )
+    append_event(root, protocol)
+    append_event(
+        root,
+        EvaluationRun(
+            id=new_event_id(), code="EV-1", subject="B-1",
+            created_time=T + timedelta(seconds=5), title="Run B-1",
+            evaluation=protocol.id, evaluated_revision=revision.id,
+            result={"gates": {"audit": "passed", "counts": [1, 2]}},
+        ),
+    )
+    return {
+        "beginning": beginning.id,
+        "finding": finding.id,
+        "proposal": proposal.id,
+        "revision": revision.id,
+    }
 
 
-def test_integrated_handler_serves_console_viewer_and_api(
-    tmp_path: Path, monkeypatch
+def test_the_catalog_is_derived_from_events(tmp_path: Path) -> None:
+    _seed(tmp_path)
+    payload = relations_payload(tmp_path)
+    kinds = {item["kind"] for item in payload["objects"]}
+    assert kinds == {
+        "finding", "proposal", "revision", "evaluation_design", "evaluation_run",
+    }
+    revision = next(item for item in payload["objects"] if item["kind"] == "revision")
+    assert revision["id"] == "B-1"
+    assert revision["links"] == [
+        {"id": "P-1", "kind": "proposal", "role": "implements"}
+    ]
+    run = next(item for item in payload["objects"] if item["kind"] == "evaluation_run")
+    assert {link["role"] for link in run["links"]} == {"measures", "runs"}
+    assert payload["timeline"][-1]["type"] == "evaluation.run"
+
+
+def test_the_revision_lineage_collapses_the_events_a_build_consumed(
+    tmp_path: Path,
 ) -> None:
-    viewer = tmp_path / "viewer"
-    console_export = tmp_path / "console"
-    viewer.mkdir()
-    console_export.mkdir()
-    (viewer / "index.html").write_text("viewer export", encoding="utf-8")
-    (console_export / "index.html").write_text("console export", encoding="utf-8")
-    monkeypatch.setattr(console, "VIEWER_DIST", tmp_path / "missing-viewer")
-    monkeypatch.setattr(console, "VIEWER_SOURCE", viewer)
-    monkeypatch.setattr(console, "CONSOLE_DIST", tmp_path / "missing-console")
-    monkeypatch.setattr(console, "CONSOLE_SOURCE", console_export)
-    project = load_project(tmp_path / "project").ensure(write_config=True)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), console.make_handler(project))
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        base = f"http://127.0.0.1:{server.server_port}"
-        with urlopen(f"{base}/") as response:
-            assert response.read().decode() == "viewer export"
-        with urlopen(f"{base}/console/") as response:
-            assert response.read().decode() == "console export"
-        with urlopen(f"{base}/console/api/config") as response:
-            config = json.load(response)
-        assert config["viewerUrl"] == "/"
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=5)
+    _seed(tmp_path)
+    payload = revision_payload(tmp_path)
+    assert [node["code"] for node in payload["nodes"]] == ["BEGIN-1", "B-1"]
+    latest = next(node for node in payload["nodes"] if node["kind"] == "latest")
+    assert latest["code"] == "B-1"
+    assert latest["counts"] == [
+        {"noun": "finding", "text": "1 finding"},
+        {"noun": "proposal", "text": "1 proposal"},
+    ]
+    assert latest["evaluations"] == ["EV-1"]
+    edge = payload["edges"][0]
+    assert (edge["from"], edge["to"]) == (
+        payload["nodes"][0]["id"],
+        latest["id"],
+    )
+    assert edge["label"] == "1 finding, 1 proposal"
+    assert "31 revisions" not in payload["summary"]
+    assert "1 revisions" in payload["summary"]
 
 
-def test_request_endpoint_queues_a_prompt_for_the_plugin(tmp_path: Path) -> None:
-    project = load_project(tmp_path / "project").ensure(write_config=True)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), console.make_handler(project))
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        body = json.dumps(
-            {
-                "text": "Explain PHAROS:P00533",
-                "sessionID": "ses_test",
-                "kind": "node",
-                "subject": "PHAROS:P00533",
-            }
-        ).encode("utf-8")
-        request = Request(
-            f"http://127.0.0.1:{server.server_port}/api/request",
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urlopen(request) as response:
-            payload = json.load(response)
-        assert payload["ok"] is True
-        files = list((project.root / ".kbs" / "requests").glob("*.json"))
-        assert len(files) == 1
-        record = json.loads(files[0].read_text(encoding="utf-8"))
-        assert record["id"] == payload["id"]
-        assert record["text"] == "Explain PHAROS:P00533"
-        assert record["sessionID"] == "ses_test"
-        assert record["kind"] == "node"
-        assert record["subject"] == "PHAROS:P00533"
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=5)
+def test_the_detail_value_is_a_structure_not_a_string(tmp_path: Path) -> None:
+    _seed(tmp_path)
+    payload = revision_payload(tmp_path)
+    run = next(
+        detail
+        for detail in payload["details"].values()
+        if detail["code"] == "EV-1"
+    )
+    result = next(value for label, value in run["rows"] if label == "result")
+    assert result["kind"] == "object"
+    gates = dict(result["entries"])["gates"]
+    assert gates["kind"] == "object"
+    counts = dict(gates["entries"])["counts"]
+    assert counts["kind"] == "array"
+    assert [item["text"] for item in counts["items"]] == ["1", "2"]
+
+    revision = next(
+        detail
+        for detail in payload["details"].values()
+        if detail["code"] == "B-1"
+    )
+    numbers = next(value for label, value in revision["rows"] if label == "numbers")
+    assert numbers == {
+        "kind": "scalar",
+        "text": "9,519 nodes / 37,325 edges; 46,844 rows",
+    }
+
+
+def test_a_focused_diff_stops_at_revisions_and_keeps_references(
+    tmp_path: Path,
+) -> None:
+    ids = _seed(tmp_path)
+    payload = revision_payload(tmp_path, focus=ids["revision"])
+    focus = payload["focus"]
+    codes = {node["code"] for node in focus["nodes"]}
+    assert {"B-1", "P-1", "F-1", "EV-1", "E-1", "file"} <= codes
+    kinds = {(edge["label"], edge["kind"]) for edge in focus["edges"]}
+    assert ("implements", "typed") in kinds
+    assert ("based_revision", "typed") in kinds
+    assert ("rests_on", "reference") in kinds
+    assert ("measures", "outcome") in kinds
+    assert ("runs", "typed") in kinds
+    assert ("file", "external") in kinds
+    external = next(
+        detail
+        for detail in payload["details"].values()
+        if detail["type"] == "external_reference"
+    )
+    assert external["rows"][0][1] == {"kind": "scalar", "text": "F-1"}
+
+
+def test_the_config_names_the_ledger(tmp_path: Path) -> None:
+    payload = config_payload(tmp_path)
+    assert payload["project"] == tmp_path.name
+    assert payload["dataDir"].endswith("iteration/events")
+
+
+def test_the_snapshot_is_resolved_under_the_project_root(tmp_path: Path) -> None:
+    build = tmp_path / "data" / "build"
+    build.mkdir(parents=True)
+    document = {"format": "kg-viewer-snapshot", "version": 1, "workflow": {}}
+    (build / "workflow_plan.json").write_text(
+        json.dumps(document), encoding="utf-8"
+    )
+    body, content_type = _snapshot(tmp_path)
+    assert content_type == "application/json"
+    assert json.loads(body) == document
+
+
+def test_a_missing_snapshot_serves_the_empty_document(tmp_path: Path) -> None:
+    body, _ = _snapshot(tmp_path)
+    assert json.loads(body) == {"format": "kg-viewer-snapshot", "version": 1}
