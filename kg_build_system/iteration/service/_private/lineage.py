@@ -105,7 +105,58 @@ def json_tree(value: Any) -> dict[str, Any]:
     return {"kind": "scalar", "text": str(value)}
 
 
-def _structured(event: Event, codes: dict[str, str]) -> dict[str, Any]:
+def _protocol_record(runs: list[EvaluationRun]) -> list[list[str]]:
+    """What the runs of one protocol actually measured."""
+    rows: list[list[str]] = []
+    if not runs:
+        return rows
+    rows.append(["runs", str(len(runs))])
+    methods: Counter[str] = Counter()
+    populations: Counter[str] = Counter()
+    best: dict[str, tuple[float, str]] = {}
+    for run in runs:
+        result = run.result if isinstance(run.result, dict) else {}
+        method = result.get("method")
+        if isinstance(method, str) and method:
+            methods[method] += 1
+        population = result.get("protocol")
+        if isinstance(population, str) and population:
+            populations[population] += 1
+        metrics = result.get("metrics")
+        if isinstance(metrics, dict):
+            for key, label in (
+                ("macro_auprc", "best macro"),
+                ("micro_auprc", "best micro"),
+            ):
+                value = metrics.get(key)
+                if not isinstance(value, (int, float)):
+                    continue
+                name = str(method or run.title)
+                if key not in best or value > best[key][0]:
+                    best[key] = (float(value), name)
+    if methods:
+        items = ", ".join(
+            f"{name} ({count})" for name, count in methods.most_common(6)
+        )
+        if len(methods) > 6:
+            items += f", +{len(methods) - 6} more"
+        rows.append(["methods", items])
+    if populations:
+        label, count = populations.most_common(1)[0]
+        text = label
+        if len(populations) > 1:
+            text += f" · {len(populations) - 1} variants"
+        rows.append(["population", text])
+    for key, label in (("macro_auprc", "best macro"), ("micro_auprc", "best micro")):
+        found = best.get(key)
+        if found is not None:
+            rows.append([label, f"{found[0]:.4f} — {found[1]}"])
+    return rows
+
+
+def _structured(
+    event: Event, codes: dict[str, str], runs: list[EvaluationRun] | None = None
+) -> dict[str, Any]:
     """The event's own fields as labelled rows."""
 
     rows: list[list[Any]] = []
@@ -147,6 +198,8 @@ def _structured(event: Event, codes: dict[str, str]) -> dict[str, Any]:
     elif isinstance(event, EvaluationCreated):
         add("method", event.method)
         add("metric", event.metric)
+        for label, value in _protocol_record(runs or []):
+            add(label, value)
     elif isinstance(event, EvaluationRun):
         add("runs", codes.get(event.evaluation, event.evaluation))
         add("measures", codes.get(event.evaluated_revision, event.evaluated_revision))
@@ -406,7 +459,26 @@ def lineage(events: list[Event], *, focus: str | None = None) -> dict[str, Any]:
                     }
                 )
 
-    details = {event.id: _structured(event, codes) for event in events}
+    runs_by_evaluation: dict[str, list[EvaluationRun]] = defaultdict(list)
+    seen: dict[str, set[str]] = defaultdict(set)
+    for event in events:
+        if not isinstance(event, EvaluationRun):
+            continue
+        targets = [event.evaluation]
+        targets += [
+            reference.linked_event
+            for reference in event.references
+            if reference.linkage_name == "design"
+        ]
+        for target in targets:
+            if event.id in seen[target]:
+                continue
+            seen[target].add(event.id)
+            runs_by_evaluation[target].append(event)
+    details = {
+        event.id: _structured(event, codes, runs_by_evaluation.get(event.id, []))
+        for event in events
+    }
     result: dict[str, Any] = {
         "nodes": nodes,
         "edges": edges,
