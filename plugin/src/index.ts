@@ -201,11 +201,35 @@ function instructions(
   projectDirectory: string,
   request: string,
 ): string {
-  const extra = request.trim()
-    ? `\nThe user also said: ${request.trim()}\n`
-    : ""
-  return `Initialise a kg-build-system project in this workspace.
-${extra}
+  const stated = request.trim()
+  const conversation = `This is a conversation, not one request with one answer. Work in stages:
+read and propose, then declare one layer, then the next. At the end of each
+stage, stop and report what you did, what you recorded, what you assumed, and
+what you need confirmed. Never try to finish the whole graph in one turn.`
+  const audience = `Talk to the user in their domain, not in this framework's vocabulary. Say "the
+file", "the rows", "the question", "the reader", "what it cannot tell you". Do
+not say source relation, binding, derived relation, target, manifest, blueprint
+or START-HERE in conversation; when you must name one, translate it in the same
+sentence ("a step that joins the loans to the members"). A high-level question
+is "who is this for, and what would they do with it?" - ask it only when the
+data cannot answer it; otherwise propose and let them correct you. Put the
+framework's words in the declarations and the plan, not in the chat.`
+  const opening = stated
+    ? `Initialise a kg-build-system project in this workspace.
+
+The user states what they want:
+
+  ${stated}
+
+Treat that as the purpose they have already chosen. Do not ask them to restate
+or confirm it. Read the data, record the purpose and its limitations, and start
+the first layer of the graph in this turn. Ask at most one question, and only if
+a missing fact blocks you - the data, the scope, or who reads it. Otherwise state
+the assumption and proceed. If no data is present and the request names no
+source, propose two or three public sources, say what each covers and its
+licence, and fetch only after the user agrees.`
+    : `Initialise a kg-build-system project in this workspace.
+
 A graph is an argument, so start with the argument. Read before you ask.
 
 1. Look at what is here, and at anything the user named: files, formats, what
@@ -221,21 +245,12 @@ A graph is an argument, so start with the argument. Read before you ask.
    find out, and where is the data? If the request names a question but no
    source, propose two or three public sources, say what each covers and its
    licence, and fetch only after the user agrees; keep the raw response under
-   \`data/source/\`.
+   \`data/source/\`.`
+  return `${opening}
 
-This is a conversation, not one request with one answer. Work in stages: read
-and propose, then declare one layer, then the next. At the end of each stage,
-stop and report what you did, what you recorded, what you assumed, and what you
-need confirmed. Never try to finish the whole graph in one turn.
+${conversation}
 
-Talk to the user in their domain, not in this framework's vocabulary. Say "the
-file", "the rows", "the question", "the reader", "what it cannot tell you". Do
-not say source relation, binding, derived relation, target, manifest, blueprint
-or START-HERE in conversation; when you must name one, translate it in the same
-sentence ("a step that joins the loans to the members"). A high-level question
-is "who is this for, and what would they do with it?" - ask it only when the
-data cannot answer it; otherwise propose and let them correct you. Put the
-framework's words in the declarations and the plan, not in the chat.
+${audience}
 
 This is a declaration-first framework. The declaration is the product and the
 build is replaceable. Read its philosophy after step 1 with
@@ -280,13 +295,15 @@ Step 7 is expected to fail on a fresh project: the template's tests demand an
 answered START-HERE.md and a graph declaration with a purpose. That failure is
 the next task, not a defect.
 
-Then write your proposal into the project, marked as proposed:
+Then write the purpose into the project:
 - fill section 1 of \`START-HERE.md\`: the question, the reader, what it must not
-  claim, and who consumes it. If the user has not confirmed it, say so;
+  claim, and who consumes it. If the user stated the purpose, record it as
+  accepted; otherwise mark it proposed and say so;
 - replace the placeholder purpose in \`${projectDirectory}/project/graph/graph.py\`
   with the same purpose, keeping the declaration's existing shape;
 - add a limitation for the thing it must not claim;
-- record the proposal in the ledger (below);
+- record the purpose in the ledger (below); if the user stated it, record it as
+  accepted rather than proposed;
 - rerun \`uv run pytest -q\`. Stop when it is green, or when only the user can
   decide what to write. Never edit the tests, the template or the records to
   make a check pass.
@@ -388,7 +405,7 @@ export default Plugin.define({
       editor.add({
         name: "kbs_init",
         description:
-          "Read the workspace, propose what the graph is for, then initialise a kg-build-system project",
+          "Initialise a kg-build-system project; with a request, start from the purpose the user states",
         execute: async ({ sessionID, prompt, delivery }) => {
           const projectPath = join(directory, projectDirectory)
           let declaredProject = false

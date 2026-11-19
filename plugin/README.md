@@ -2,18 +2,26 @@
 
 The OpenCode entry point for a `kg-build-system` project.
 
-It adds one command:
+It adds one command, with two entries:
 
 ```
-/kbs_init
+/kbs_init                    # read the workspace, propose, wait for correction
+/kbs_init <what you want>    # treat the request as the purpose and start
 ```
 
 Run it in a **workspace**. Data may already be there; the command refuses only
-when the workspace is already a kg-build-system project. It first has the agent
-read what is present or named, then propose what the graph is *for* — the
-question it answers, who reads it, the records and relations, and what it must
-not claim — and record that proposal in the iteration ledger. The user corrects
-the proposal across turns. Then it hands over a fixed sequence:
+when the workspace is already a kg-build-system project.
+
+- **Without text**, the agent reads what is present or named, proposes what the
+  graph is *for* — the question it answers, who reads it, the records and
+  relations, and what it must not claim — records the proposal, and waits for
+  your correction.
+- **With text**, the agent treats what you wrote as the purpose you have already
+  chosen. It records it as accepted, starts the first layer in that same turn,
+  and asks only when a missing fact blocks it: the data, the scope, or who reads
+  it.
+
+Then it hands over a fixed sequence:
 
 1. clone the framework into `kg-build-system/`;
 2. `kbs init graph` — copy the project template and create the records;
