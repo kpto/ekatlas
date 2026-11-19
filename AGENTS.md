@@ -225,11 +225,12 @@ missing, not the code.
   the picture immediately and group the rest behind one named reveal, following
   Hick's Law and progressive disclosure; a control strip uses a familiar
   toolbar and popover shape near the canvas. The side bar is navigation only.
-- The Graph and Workflow visualisations are the first card of their detail
-  document; there are no permanent visualisation tabs. A visualisation embedded
-  in a detail card hides its own banner, keeps its controls over the canvas and
-  lets the card header name the page. The graph declaration is an Explorer item
-  and detail document with the shared deck.
+- The Graph and Workflow visualisations share the first card of their detail
+  document, named Visualiser; there are no permanent visualisation tabs. A
+  visualisation embedded in a detail card hides its own banner, keeps its
+  controls over the canvas and lets the Visualiser card header name the page.
+  The graph declaration is an Explorer item and detail document with the shared
+  deck.
 - Every concept detail ends with **Involved steps**: the shared workflow DAG
   narrowed to the steps that participate. A small subset is the step DAG; a
   large subset collapses to workflow components with their step counts. The card
