@@ -32,8 +32,10 @@ the console.
 ## Committed static build
 
 The static exports under `design/out` and `console/out` are committed, so a
-clone can run `kbs view` or `kbs console` without Node. Rebuild both and commit
-the result after changing the viewer.
+clone can run `kbs view` or `kbs console` without Node. A wheel packages those
+exports by default and also needs no Node. Rebuild both and commit the result
+after changing the viewer; set `KBS_BUILD_VIEWER=1` and
+`KBS_BUILD_CONSOLE=1` to rebuild during a wheel build.
 
 ## Build and serve
 

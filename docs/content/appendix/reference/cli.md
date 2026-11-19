@@ -98,9 +98,13 @@ their `.env` overrides, print their port on the first line, and `kbs` proxies th
 dev UI while serving the snapshot itself. One dev server per app is shared by
 every `kbs` session in the checkout and stops when the last session exits.
 
-The wheel build compiles the viewer with `npm ci` and `npm run build:static`.
-`KBS_SKIP_VIEWER_BUILD=1` uses an existing `viewer/design/out`, `KBS_SKIP_VIEWER_INSTALL=1`
-reuses `viewer/node_modules`, and `KBS_NPM` selects an npm executable.
+A wheel packages the committed `viewer/design/out` and `viewer/console/out`
+and needs no Node. Set `KBS_BUILD_VIEWER=1` and/or `KBS_BUILD_CONSOLE=1` to
+rebuild them before packaging; that path runs `npm ci` and
+`npm run build:static`. `KBS_SKIP_VIEWER_INSTALL=1` reuses
+`viewer/node_modules`, and `KBS_NPM` selects an npm executable.
+`KBS_SKIP_VIEWER_BUILD=1` and `KBS_SKIP_CONSOLE_BUILD=1` force the committed
+exports even when a build was requested.
 
 `compile` and `execute` are Python calls, not console commands. Use `compile` to turn a blueprint into a plan and `execute` to run it; the calls are listed on [API surface](/appendix/reference/api) and walked through on [Generation](/book/part-2/09-generation).
 

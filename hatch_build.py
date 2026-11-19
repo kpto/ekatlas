@@ -1,14 +1,16 @@
-"""Build the static viewer surfaces into the wheel.
+"""Package the static viewer surfaces into the wheel.
 
 The design viewer and the notebook console are separate frontend deliverables.
-A wheel build compiles both once with Node, then places their static exports
-under ``kg_build_system/viewer_dist`` and ``kg_build_system/console_dist`` so
-``kbs view`` and ``kbs console`` run without Node at runtime.
+Their static exports are committed under ``viewer/design/out`` and
+``viewer/console/out``; a wheel packages those exports by default and needs no
+Node. Rebuilding the exports is opt-in because it requires npm and a compile.
 
 Environment:
-    KBS_SKIP_VIEWER_BUILD=1    use the existing ``viewer/design/out``
-    KBS_SKIP_CONSOLE_BUILD=1   use the existing ``viewer/console/out``
-    KBS_SKIP_VIEWER_INSTALL=1  use existing ``viewer/node_modules``
+    KBS_BUILD_VIEWER=1         rebuild ``viewer/design/out`` before packaging
+    KBS_BUILD_CONSOLE=1        rebuild ``viewer/console/out`` before packaging
+    KBS_SKIP_VIEWER_BUILD=1    force the existing ``viewer/design/out``
+    KBS_SKIP_CONSOLE_BUILD=1   force the existing ``viewer/console/out``
+    KBS_SKIP_VIEWER_INSTALL=1  reuse existing ``viewer/node_modules``
     KBS_NPM=/path/to/npm       alternate npm executable
 """
 from __future__ import annotations
@@ -37,19 +39,27 @@ class ViewerBuildHook(BuildHookInterface):
         console = workspace / "console"
         design_out = design / "out"
         console_out = console / "out"
-        for required in (workspace, design, console):
-            if not (required / "package.json").exists():
-                raise RuntimeError(f"{required.relative_to(root)}/package.json is missing")
 
-        build_viewer = os.environ.get("KBS_SKIP_VIEWER_BUILD") != "1"
-        build_console = os.environ.get("KBS_SKIP_CONSOLE_BUILD") != "1"
+        build_viewer = (
+            os.environ.get("KBS_BUILD_VIEWER") == "1"
+            and os.environ.get("KBS_SKIP_VIEWER_BUILD") != "1"
+        )
+        build_console = (
+            os.environ.get("KBS_BUILD_CONSOLE") == "1"
+            and os.environ.get("KBS_SKIP_CONSOLE_BUILD") != "1"
+        )
         if build_viewer or build_console:
+            for required in (workspace, design, console):
+                if not (required / "package.json").exists():
+                    raise RuntimeError(
+                        f"{required.relative_to(root)}/package.json is missing"
+                    )
             npm = os.environ.get("KBS_NPM") or shutil.which("npm")
             if not npm:
                 raise RuntimeError(
-                    "npm is required to build the bundled frontends; install Node "
-                    "or set KBS_NPM, or set KBS_SKIP_VIEWER_BUILD=1 and "
-                    "KBS_SKIP_CONSOLE_BUILD=1 with existing out directories"
+                    "npm is required to rebuild the bundled frontends; install Node "
+                    "or set KBS_NPM, or omit KBS_BUILD_VIEWER/KBS_BUILD_CONSOLE to "
+                    "package the committed exports"
                 )
             if os.environ.get("KBS_SKIP_VIEWER_INSTALL") != "1":
                 subprocess.run([npm, "ci"], cwd=workspace, check=True)
@@ -80,7 +90,8 @@ class ViewerBuildHook(BuildHookInterface):
         for name, out in (("design viewer", design_out), ("console", console_out)):
             if not (out / "index.html").exists():
                 raise RuntimeError(
-                    f"{name} export is missing at {out}; run its static build"
+                    f"{name} export is missing at {out}; run its static build "
+                    "or set KBS_BUILD_VIEWER=1/KBS_BUILD_CONSOLE=1"
                 )
 
         self._temp = tempfile.TemporaryDirectory(prefix="kbs-frontends-")
