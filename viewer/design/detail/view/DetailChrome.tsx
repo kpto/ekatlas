@@ -144,11 +144,9 @@ function useDetailSections(bodyRef: RefObject<HTMLDivElement | null>) {
 function DetailIndex({
   sections,
   deckRef,
-  top = false,
 }: {
   sections: DetailIndexSection[];
   deckRef: RefObject<HTMLDivElement | null>;
-  top?: boolean;
 }) {
   const scrollFrame = useRef<number | null>(null);
   const scrollRestore = useRef<(() => void) | null>(null);
@@ -175,15 +173,15 @@ function DetailIndex({
   if (sections.length < 2) return null;
   return (
     <nav
-      className={cx(styles.index, top && styles.indexTop)}
+      className={cx(styles.index, styles.indexTop)}
       aria-label="Sections in this document"
       data-testid="detail-index"
     >
-      <ol className={cx(styles.indexList, top && styles.indexListTop)}>
+      <ol className={cx(styles.indexList, styles.indexListTop)}>
         {sections.map((section) => (
           <li key={section.id}>
             <a
-              className={cx(styles.indexLink, top && styles.indexLinkTop)}
+              className={cx(styles.indexLink, styles.indexLinkTop)}
               href={`#${section.id}`}
               onClick={(event) => {
                 event.preventDefault();
@@ -220,7 +218,6 @@ export interface DetailDocumentProps {
   subtitle?: ReactNode;
   facts?: TabBannerFact[];
   testId?: string;
-  visualiserFirst?: boolean;
   children: ReactNode;
 }
 
@@ -236,7 +233,6 @@ export function DetailDocument({
   subtitle,
   facts,
   testId,
-  visualiserFirst = false,
   children,
 }: DetailDocumentProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -256,8 +252,8 @@ export function DetailDocument({
           subtitle={subtitle}
           facts={facts}
         />
-        <div className={cx(styles.body, visualiserFirst && styles.bodyVisualiser)}>
-          <DetailIndex sections={sections} deckRef={bodyRef} top={visualiserFirst} />
+        <div className={styles.body}>
+          <DetailIndex sections={sections} deckRef={bodyRef} />
           <div className={styles.deck} ref={bodyRef}>
             {children}
           </div>

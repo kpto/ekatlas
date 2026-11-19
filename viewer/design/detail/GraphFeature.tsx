@@ -90,7 +90,6 @@ export function GraphEditor(props: WorkspaceProps): JSX.Element {
       kicker="Graph"
       title={name}
       facts={facts}
-      visualiserFirst
     >
       <DetailBand
         title="Visualiser"

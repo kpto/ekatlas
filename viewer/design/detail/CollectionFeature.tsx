@@ -114,7 +114,6 @@ export function CollectionEditor(props: WorkspaceProps) {
       title={model.title}
       subtitle={model.subtitle}
       facts={model.facts}
-      visualiserFirst={model.id === "workflow"}
     >
       {model.id === "workflow" ? (
         <DetailBand

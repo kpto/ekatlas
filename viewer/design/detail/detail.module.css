@@ -10,29 +10,14 @@
   font-size: var(--text-label);
 }
 
-/* The index is its own static pane; only the card column scrolls. The page
-   margin belongs to each card, not to this body, so the index starts at the
-   tab edge and the deck takes the right edge. */
+/* Every detail document stacks its index above the deck. */
 .body {
-  display: grid;
+  display: flex;
   min-width: 0;
   min-height: 0;
   flex: 1;
-  grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
-  padding: 0;
-}
-
-/* The visualiser card owns the tab body: the index moves above it and the card
-   carries no page margin. */
-.body.bodyVisualiser {
-  display: flex;
   flex-direction: column;
   padding: 0;
-}
-
-.bodyVisualiser .deck {
-  height: auto;
-  flex: 1 1 auto;
 }
 
 /* One horizontal deck: each card fills the height, and the next card peeks
@@ -41,7 +26,8 @@
   display: flex;
   min-width: 0;
   min-height: 0;
-  height: 100%;
+  height: auto;
+  flex: 1 1 auto;
   flex-direction: row;
   gap: var(--space-group);
   overflow-x: auto;
@@ -143,11 +129,6 @@
   height: 18px;
 }
 
-/* The visualiser index stays above the canvas at every width; only its links
-   scroll horizontally. */
-.bodyVisualiser .indexTop {
-  display: flex;
-}
 
 .indexLink:hover {
   background-color: var(--color-panel-soft);
@@ -167,19 +148,6 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1180px) {
-  /* Without the index there is no tab-level margin left of a rail, so the
-     original body inset is restored and the card carries no extra padding. */
-  .body {
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-region);
-    padding-right: 0;
-  }
-
-  .index {
-    display: none;
-  }
-}
 
 /* The proof subviews group several cards; the wrapper is layout-transparent
    so the deck sees each card, not the grouping. */
