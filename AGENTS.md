@@ -232,13 +232,14 @@ missing, not the code.
   embedded in a detail card hides its own banner and keeps its controls over
   the canvas. The graph declaration is an Explorer item and detail document with
   the shared deck.
-- The workbench opens on a tutorial document that reads the design from the
-  whole argument to one record and its build: the Explorer and Graph document,
-  the two axes, a record's constitution, then the Workflow. Each step uses a
-  real viewer screenshot, and a change to a shown surface refreshes its
-  screenshot. One primary action pinned below the reading column opens the
-  Graph, and the tutorial stays open beside the graph it opens. Closing the last
-  document returns to the tutorial, so the tab strip is never empty.
+- The workbench opens on a bannerless tutorial document that reads the design
+  from the whole argument to one record and its build: the Explorer and Graph
+  document, a record's constitution with the two axes in one card, then the
+  Workflow. Each step uses a real viewer screenshot, and a change to a shown
+  surface refreshes its screenshot. One primary action pinned below the reading
+  column opens the Graph, and the tutorial stays open beside the graph it opens.
+  Closing the last document returns to the tutorial, so the tab strip is never
+  empty.
 - Every concept detail ends with **Involved steps**: the shared workflow DAG
   narrowed to the steps that participate. A small subset is the step DAG; a
   large subset collapses to workflow components with their step counts. The card
