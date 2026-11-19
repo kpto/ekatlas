@@ -107,7 +107,8 @@ uv run kbs evaluation run --revision B-1
 
 Every command takes `--project` (default `.`) and `--json`. A revision names the
 proposals it implements, a proposal names the revision it is based on, and every
-link points at an earlier event. `kbs view` serves the design viewer for a plan,
+link points at an earlier event. `kbs console` serves the console at `/console/`
+and the design viewer at `/`; `kbs view` serves the viewer alone for a plan,
 blueprint or snapshot.
 
 See [Iteration ledger](docs/content/appendix/reference/iteration.md).

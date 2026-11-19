@@ -31,6 +31,7 @@ def load_events(root: Path) -> list[Event]:
             events.append(cls.model_validate(data))
         except Exception as error:
             raise ValueError(f"{path.name}: {error}") from error
+    events.sort(key=lambda event: (event.created_time, event.code))
     return events
 
 

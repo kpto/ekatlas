@@ -87,3 +87,13 @@ wrote it.
 `--based-revision` uses the latest revision, or the beginning when none exists.
 A command verifies the whole ledger after appending and refuses the event if a
 rule would break, so a failed command leaves the ledger unchanged.
+
+## Console
+
+`kbs console --project PATH` serves the console at `/console/`, the design viewer
+at `/`, the snapshot at `/snapshot` and the API on one port. The console builds
+its catalog from the ledger: revisions, findings, proposals, evaluation protocols
+and evaluation runs, with the event timeline ordered by time.
+
+The iteration page is intentionally empty in this release; the catalog tabs and
+the viewer are the current surface.

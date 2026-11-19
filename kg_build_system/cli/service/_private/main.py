@@ -31,6 +31,12 @@ def _configure_logging() -> None:
     logger.propagate = False
 
 
+def _run_console(arguments: argparse.Namespace) -> int:
+    from .console import run_console
+
+    return run_console(arguments)
+
+
 def _run_guide(arguments: argparse.Namespace) -> int:
     from importlib.resources import files
 
@@ -49,7 +55,7 @@ def _parser() -> argparse.ArgumentParser:
             "command groups:\n"
             "  model      init, generate, blueprint, workflow, check, run\n"
             "  iteration  finding, proposal, revision, evaluation\n"
-            "  read       view, guide\n"
+            "  read       view, console, guide\n"
         ),
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -58,6 +64,24 @@ def _parser() -> argparse.ArgumentParser:
     add_manifest_commands(commands)
     add_view_command(commands)
     add_iteration_commands(commands)
+
+    console = commands.add_parser(
+        "console",
+        help="serve the project console and the design viewer",
+    )
+    console.add_argument(
+        "--project", dest="project", metavar="PROJECT", default=".",
+        help="project directory",
+    )
+    console.add_argument("--host", default="127.0.0.1", help="bind address")
+    console.add_argument(
+        "--port", type=int, default=None,
+        help="console port; defaults to 8000",
+    )
+    console.add_argument(
+        "--no-open", action="store_true", help="do not open a browser",
+    )
+    console.set_defaults(command_handler=_run_console)
 
     guide = commands.add_parser(
         "guide",
