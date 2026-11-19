@@ -65,6 +65,16 @@ design does not include it, whatever the code does.
 **Rules out:** claiming a capability that a reviewer cannot find in the plan.
 "We prune uninformative edges" is only true if pruning is a step.
 
+## A target is a consumer, not a stage
+
+The framework ships file, Neo4j and meta-graph targets and no canonical pipeline
+shape. A target is a consumer of the graph: add it when the graph's purpose names
+who consumes it, and leave it out when it names nobody. A plan that ends in a
+file and a graph database because an example did is a copy, not a design.
+
+**Rules out:** copying `FilePlanner` or `Neo4jPlanner` into a manifest "to be
+complete". A target nobody asked for is a design defect, not a safe default.
+
 ## Applying them
 
 A design decision is complete when: the declaration states it; a named component

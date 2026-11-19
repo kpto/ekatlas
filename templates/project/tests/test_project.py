@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-
 from kg_build_system import compile, create_blueprint, execute
 
 from project.manifest import blueprint as blueprint_declaration
@@ -33,14 +31,9 @@ def test_the_project_compiles() -> None:
     assert compile_project() is not None
 
 
-def test_the_empty_graph_builds(tmp_path) -> None:
+def test_the_empty_graph_builds_without_assuming_an_output(tmp_path) -> None:
     report = execute(compile_project(), output_directory=tmp_path)
     assert report.succeeded
-    records = [
-        json.loads(line)
-        for line in (tmp_path / "graph.jsonl").read_text().splitlines()
-        if line.strip()
-    ]
-    assert not [
-        row for row in records if row.get("kind") in {"node", "edge"}
-    ]
+    # The template declares no target: a target is a consumer, and this project
+    # names none. A file here would mean the framework had a canonical shape.
+    assert not (tmp_path / "graph.jsonl").exists()

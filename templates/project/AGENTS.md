@@ -27,6 +27,10 @@ what the graph asserts                   what the domain contains
 - A **published relation must not know the record**. If it names the record's key,
   properties or endpoints, it is a stage in disguise.
 - The **declaration is the product**; the build is replaceable.
+- **A target is a consumer, not a stage.** The framework ships file, Neo4j and
+  meta-graph targets and no canonical pipeline shape. Add one only when the
+  graph's purpose names who consumes it; an output nobody asked for is a design
+  defect.
 - **Prefer inline.** Write an expression at the field or declaration that uses
   it. A one-use module-level helper, selection alias or meaning constant is
   forbidden. The one exception is the row source a computed declaration pins:

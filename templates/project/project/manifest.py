@@ -3,8 +3,10 @@
 The values are declarations. `kbs blueprint`, `kbs workflow` and `kbs run` read
 them and perform the requested step; importing this module builds nothing.
 
-The empty manifest composes the default languages and the graph workflow. Add a
-project planner, executor, emitter or operation only when the project needs one.
+The empty manifest composes the default languages and the graph workflow, and it
+declares no output target. A target is a consumer, not a stage: add one only
+when the graph's purpose names who consumes the graph. The framework has no
+canonical pipeline shape; a plan copied from an example is not a design.
 """
 
 from pathlib import Path
@@ -15,12 +17,7 @@ from kg_build_system import (
     default_languages,
     default_toolchain,
 )
-from kg_build_system.distribution import (
-    DeduplicationPlanner,
-    FileConfiguration,
-    FilePlanner,
-    MetaGraphPlanner,
-)
+from kg_build_system.distribution import DeduplicationPlanner
 
 ROOT = Path(__file__).parent
 
@@ -32,8 +29,16 @@ toolchain = default_toolchain(
     languages=languages,
     planners=(
         DeduplicationPlanner(),
-        FilePlanner(FileConfiguration("graph.jsonl")),
-        MetaGraphPlanner(),
+        # Targets are consumers, not stages. Name who consumes this graph, then
+        # add only the target that consumer needs:
+        #
+        #   from kg_build_system.distribution import (
+        #       FileConfiguration, FilePlanner, MetaGraphPlanner, Neo4jPlanner,
+        #   )
+        #
+        #   FilePlanner(FileConfiguration("graph.jsonl"))  # readers, git, diffs
+        #   Neo4jPlanner()                                 # a graph database
+        #   MetaGraphPlanner()                             # notebook data document
     ),
 )
 
