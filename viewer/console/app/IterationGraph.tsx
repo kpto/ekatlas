@@ -166,6 +166,10 @@ function Card({
         width: CARD_W,
         height: node.h,
       }}
+      onPointerDown={(event) => {
+        // Pressing a card is a click, not the start of a pan.
+        event.stopPropagation();
+      }}
       onClick={() => onOpen(node.id)}
       title={node.detail ?? `${node.type} ${node.code}\n${node.when}\n${node.title}`}
     >
@@ -354,7 +358,13 @@ function Modal({
   );
 }
 
-export function IterationGraph() {
+export function IterationGraph({
+  focusCode,
+  onFocusOpened,
+}: {
+  focusCode?: string | null;
+  onFocusOpened?: () => void;
+} = {}) {
   const [payload, setPayload] = useState<Lineage>({});
   const [details, setDetails] = useState<Record<string, Detail>>({});
   const [scene, setScene] = useState<Scene | null>(null);
@@ -569,6 +579,16 @@ export function IterationGraph() {
   }, []);
 
   useEffect(() => {
+    if (!focusCode || !payload.nodes?.length) return;
+    const node = payload.nodes.find(
+      (item) => item.code === focusCode && item.kind !== "beginning",
+    );
+    if (!node) return;
+    void openFocus(node.id);
+    onFocusOpened?.();
+  }, [focusCode, onFocusOpened, openFocus, payload.nodes]);
+
+  useEffect(() => {
     const locked = Boolean(detailId || focusId);
     document.body.classList.toggle(styles.bodyLocked, locked);
     return () => document.body.classList.remove(styles.bodyLocked);
@@ -646,7 +666,6 @@ export function IterationGraph() {
           onPointerMove={movePan}
           onPointerUp={endPan}
           onPointerCancel={endPan}
-          role="presentation"
         >
           {scene ? (
             <div
@@ -664,10 +683,6 @@ export function IterationGraph() {
             </div>
           ) : null}
         </div>
-        <p className={styles.caption}>
-          Counts collapse the events a build consumed. Click a build to read it,
-          then open its dependency diff.
-        </p>
       </div>
 
       {focusId ? (

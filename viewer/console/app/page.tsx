@@ -125,10 +125,12 @@ function ViewerPane({ viewer }: { viewer: string }) {
 function EntityCard({
   entity,
   onOpen,
+  onOpenDependencies,
   focus,
 }: {
   entity: Entity;
   onOpen: (kind: string, id: string) => void;
+  onOpenDependencies: (code: string) => void;
   focus: boolean;
 }) {
   const concept = conceptFor(entity.kind);
@@ -164,6 +166,16 @@ function EntityCard({
                 value={field.kind === "code" ? <Meta>{field.value}</Meta> : field.value}
               />
             ))}
+          </div>
+        ) : null}
+        {entity.kind === "revision" ? (
+          <div className={styles.links}>
+            <Control
+              type="button"
+              onClick={() => onOpenDependencies(entity.id)}
+            >
+              Open dependency diff →
+            </Control>
           </div>
         ) : null}
         {entity.links?.length ? (
@@ -204,12 +216,14 @@ function CatalogPane({
   objects,
   focusId,
   onOpen,
+  onOpenDependencies,
 }: {
   kind: string;
   label: string;
   objects: Entity[];
   focusId: string | null;
   onOpen: (kind: string, id: string) => void;
+  onOpenDependencies: (code: string) => void;
 }) {
   const rows = newestFirst(objects.filter((entity) => entity.kind === kind));
   if (!rows.length) {
@@ -226,6 +240,7 @@ function CatalogPane({
           key={entity.id}
           entity={entity}
           onOpen={onOpen}
+          onOpenDependencies={onOpenDependencies}
           focus={focusId === entity.id}
         />
       ))}
@@ -237,6 +252,7 @@ export default function ConsolePage() {
   const [graph, setGraph] = useState<GraphPayload>({});
   const [config, setConfig] = useState<ConfigPayload>({});
   const [active, setActive] = useState<TabID>("viewer");
+  const [focusCode, setFocusCode] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -299,6 +315,13 @@ export default function ConsolePage() {
     setActive(tab);
     setFocusId(id);
   }, []);
+
+  const openDependencies = useCallback((code: string) => {
+    setFocusCode(code);
+    setActive("iteration");
+  }, []);
+
+  const clearFocusCode = useCallback(() => setFocusCode(null), []);
 
   return (
     <div className={styles.app}>
@@ -381,7 +404,10 @@ export default function ConsolePage() {
             </Panel>
           ) : null}
           {!loading && !error && active === "iteration" ? (
-            <IterationGraph />
+            <IterationGraph
+              focusCode={focusCode}
+              onFocusOpened={clearFocusCode}
+            />
           ) : null}
           {!loading && !error && active === "viewer" ? (
             <ViewerPane viewer={viewer} />
@@ -393,6 +419,7 @@ export default function ConsolePage() {
               objects={objects}
               focusId={focusId}
               onOpen={openLink}
+              onOpenDependencies={openDependencies}
             />
           ) : null}
         </section>

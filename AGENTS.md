@@ -444,6 +444,9 @@ missing, not the code.
 ### Verification
 
 - Run the tests and the type checker for the area changed.
+- Verify a pointer-driven control with a trusted pointer. A programmatic
+  `element.click()` bypasses pointer capture and can hide a control that a
+  reader cannot click.
 - Update the contract test and the authoring typecheck fixture with the
   interface.
 - Do not rebuild the graph or regenerate artifacts unless asked.
