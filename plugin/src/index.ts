@@ -258,16 +258,22 @@ Steps, in order:
    \`${projectDirectory}/.opencode/opencode.json\`. This is how generated
    artifacts become read-only for the rest of the session.
 4. \`cd ${projectDirectory} && uv sync\`
-4b. Start the project console in the background and give the user the URL:
+4b. Start the decision console in the background and give the user its URL:
    \`cd ${projectDirectory} && mkdir -p .kbs && setsid uv run kbs console --project . --host 127.0.0.1 --port 8787 --no-open > .kbs/console.log 2>&1 < /dev/null &\`
    The iteration ledger is at \`http://127.0.0.1:8787/console/\` (Findings,
-   Proposals, Revisions and Evaluations); the design viewer is at
-   \`http://127.0.0.1:8787/\`. Keep it running for the session; the user watches
-   it while you work. If 8787 is taken, pick the next free port and report it.
-   Use \`--host 0.0.0.0\` only when the user needs to reach it from another
-   machine. After a build, tell the user to refresh.
+   Proposals, Revisions and Evaluations). It is for decision review, not for
+   reading the graph. Keep it running for the session; the user watches it while
+   you work. If 8787 is taken, pick the next free port and report it. Use
+   \`--host 0.0.0.0\` only when the user needs to reach it from another machine.
 5. \`uv run kbs check --project project\`
 6. \`uv run kbs workflow --project project\`
+6b. Start the design viewer in the background and give the user its URL:
+   \`cd ${projectDirectory} && mkdir -p .kbs && setsid uv run kbs view --snapshot build/workflow_plan.json --host 127.0.0.1 --port 8786 --no-open > .kbs/view.log 2>&1 < /dev/null &\`
+   The graph is at \`http://127.0.0.1:8786/\`. Keep it running beside the
+   console; the console is for decisions and the viewer is for the graph. If
+   8786 is taken, pick the next free port and report it. After a build, rerun
+   \`uv run kbs workflow --project project\` and tell the user to refresh the
+   viewer.
 7. \`uv run pytest -q\`
 
 Step 7 is expected to fail on a fresh project: the template's tests demand an
@@ -311,10 +317,10 @@ Rules:
 - Leave the console running for the whole session. Do not stop it at the end of a
   turn; it is how the user watches the decisions arrive.
 - End each turn with: what the user can now see or decide, what you recorded in
-  one line, what you assumed, the console URL if it is running, and the one
-  question or next command. Keep it short; it is a report to the user, not a
-  changelog. Then wait. Do not report the work as finished while a decision is
-  still theirs.`
+  one line, what you assumed, both URLs if they are running (decisions and
+  graph), and the one question or next command. Keep it short; it is a report to
+  the user, not a changelog. Then wait. Do not report the work as finished while
+  a decision is still theirs.`
 }
 
 export default Plugin.define({

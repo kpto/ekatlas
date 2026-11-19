@@ -19,18 +19,20 @@ the proposal across turns. Then it hands over a fixed sequence:
 2. `kbs init graph` — copy the project template and create the records;
 3. `uv sync` in `graph/`;
 4. start `kbs console` in the background and give the user its URL — the
-   iteration ledger is `/console/` (Findings, Proposals, Revisions, Evaluations)
-   and the design viewer is `/`;
+   iteration ledger is `/console/` (Findings, Proposals, Revisions, Evaluations),
+   for decision review only;
 5. `kbs check --project project` and `kbs workflow --project project`;
-6. `pytest -q`, which on a fresh project fails on the two design-record tests by
+6. start `kbs view` in the background on port 8786 and give the user its URL —
+   the graph is at `/`;
+7. `pytest -q`, which on a fresh project fails on the two design-record tests by
    design: the template demands an answered `START-HERE.md` and a graph purpose.
-7. write the proposal into `START-HERE.md` section 1 and the graph declaration's
+8. write the proposal into `START-HERE.md` section 1 and the graph declaration's
    purpose and limitations, mark it as proposed until the user confirms it, and
    record it with `kbs proposal create`.
 
 The console stays running for the session so the user can watch the ledger fill
-with findings, proposals and revisions; after a build, a refresh updates the
-viewer from the compiled plan.
+with findings, proposals and revisions. The viewer stays running beside it; after
+a build, rerun `kbs workflow` and refresh it.
 
 The run is a conversation, not one prompt. Each stage ends with what was done,
 what was recorded, what was assumed and one question or next command; the agent
