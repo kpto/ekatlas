@@ -237,7 +237,8 @@ missing, not the code.
   the two axes, a record's constitution, then the Workflow. Each step uses a
   real viewer screenshot, and a change to a shown surface refreshes its
   screenshot. One primary action pinned below the reading column opens the
-  Graph, and the tutorial stays open beside the graph it opens.
+  Graph, and the tutorial stays open beside the graph it opens. Closing the last
+  document returns to the tutorial, so the tab strip is never empty.
 - Every concept detail ends with **Involved steps**: the shared workflow DAG
   narrowed to the steps that participate. A small subset is the step DAG; a
   large subset collapses to workflow components with their step counts. The card
