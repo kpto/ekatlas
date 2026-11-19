@@ -83,7 +83,9 @@ sudo sysctl -w fs.inotify.max_user_watches=524288
 ```
 
 Both servers share `viewer/node_modules`, so a low limit is reached quickly
-when the viewer is already running and a console session starts.
+when the viewer is already running and a console session starts. The viewer
+therefore runs Turbopack and the console runs webpack; that split keeps both
+inside a normal inotify budget.
 
 State, lock and logs live in `.kbs/dev/` under the framework repository and are
 ignored by git. Stop the shared server manually with:

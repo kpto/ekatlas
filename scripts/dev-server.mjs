@@ -329,10 +329,24 @@ async function runSupervisor(appDir) {
 
   async function launch(port) {
     serverPort = port;
-    log(`[supervisor] starting next dev on 127.0.0.1:${serverPort}`);
+    // The viewer already uses Turbopack. Running the console with Turbopack too
+    // exhausts a normal inotify budget before either app can compile; webpack
+    // keeps both dev servers inside that budget.
+    const bundler =
+      path.basename(appDir) === "console" ? ["--webpack"] : [];
+    log(
+      `[supervisor] starting next dev${bundler.length ? " (webpack)" : ""} on 127.0.0.1:${serverPort}`,
+    );
     const running = spawn(
       nextBinary(appDir),
-      ["dev", "--port", String(serverPort), "--hostname", "127.0.0.1"],
+      [
+        "dev",
+        ...bundler,
+        "--port",
+        String(serverPort),
+        "--hostname",
+        "127.0.0.1",
+      ],
       {
         cwd: appDir,
         env: process.env,

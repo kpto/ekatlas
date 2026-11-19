@@ -76,8 +76,10 @@ checkout. The first session starts it; later sessions print the same port. When
 the last session exits, the shared server stops.
 
 `kbs console --dev` needs both the viewer and console upstreams before it binds
-its proxy. If either reports `OS file watch limit reached`, raise the inotify
-budget (`sudo sysctl -w fs.inotify.max_user_watches=524288`) and retry. Stop a
+its proxy. The viewer runs Turbopack and the console runs webpack, which keeps
+both inside a normal inotify budget. If either still reports
+`OS file watch limit reached`, raise the budget
+(`sudo sysctl -w fs.inotify.max_user_watches=524288`) and retry. Stop a
 shared server manually with:
 
 ```console
