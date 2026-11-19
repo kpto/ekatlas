@@ -35,17 +35,15 @@ const defectProperty = {
 };
 
 describe("workbench documents and geometry", () => {
-  it("starts with one open graph detail and no permanent visualisation tabs", () => {
+  it("starts with the tutorial and no permanent visualisation tabs", () => {
     const initial = state();
     expect(initial.tabs).toHaveLength(1);
     expect(initial.tabs[0]).toMatchObject({
-      document: {
-        kind: "subject",
-        selection: { kind: "graph", component: "fixture_graph" },
-      },
+      id: "tutorial",
+      document: { kind: "tutorial" },
     });
     expect(initial.tabs[0].pinned).toBeUndefined();
-    expect(activeTitle(initial)).toBe(initialTitle);
+    expect(activeTitle(initial)).toBe("Tutorial");
     expect(initial.inspection).toBeUndefined();
     expect(initial.layout.sidebarWidth).toBe(300);
   });
@@ -77,9 +75,22 @@ describe("workbench documents and geometry", () => {
         },
       },
     });
-    expect(current.tabs).toHaveLength(1);
-    expect(documentTitle(current.tabs[0].document)).toBe("fixture_graph");
-    expect(current.activeTabId).toBe(current.tabs[0].id);
+    expect(current.tabs).toHaveLength(2);
+    expect(documentTitle(current.tabs[0].document)).toBe("Tutorial");
+    expect(documentTitle(current.tabs[1].document)).toBe("fixture_graph");
+    expect(current.activeTabId).toBe(current.tabs[1].id);
+  });
+
+  it("opens the graph from the tutorial with the tutorial still open", () => {
+    const current = workbenchReducer(state(), { type: "show-graph" });
+    expect(current.tabs.map((tab) => documentTitle(tab.document))).toEqual([
+      "Tutorial",
+      "fixture_graph",
+    ]);
+    expect(activeTitle(current)).toBe("fixture_graph");
+    expect(current.inspection).toBeUndefined();
+    const again = workbenchReducer(current, { type: "show-graph" });
+    expect(again.tabs).toHaveLength(2);
   });
 
   it("reuses one preview tab for single-click navigation", () => {
@@ -497,22 +508,22 @@ describe("workbench documents and geometry", () => {
     expect(activeTitle(component)).toBe("duckdb");
   });
 
-  it("does not pin the initial graph detail", () => {
+  it("does not pin the tutorial and keeps it when the graph closes", () => {
     const initial = state();
     expect(initial.tabs[0].pinned).toBeUndefined();
-    const opened = workbenchReducer(initial, {
-      type: "open-tab",
-      input: { selection: defectNode },
-    });
+    const opened = workbenchReducer(initial, { type: "show-graph" });
     const graphTab = opened.tabs.find(
-      (tab) => tab.document.selection.kind === "graph",
+      (tab) =>
+        tab.document.kind === "subject" &&
+        tab.document.selection.kind === "graph",
     )!;
     const closed = workbenchReducer(opened, {
       type: "close-tab",
       tabId: graphTab.id,
     });
     expect(closed.tabs.map((tab) => documentTitle(tab.document))).toEqual([
-      "defect",
+      "Tutorial",
     ]);
+    expect(activeTitle(closed)).toBe("Tutorial");
   });
 });

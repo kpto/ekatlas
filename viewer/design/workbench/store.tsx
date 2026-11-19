@@ -162,19 +162,17 @@ export function createWorkbenchState(
   snapshot: ViewerSnapshot,
   index: ViewerIndex,
 ): WorkbenchState {
-  const name = index.graphDeclaration?.name ?? "Graph";
-  const selection: SubjectSelection = { kind: "graph", component: name, name };
-  const graph: WorkbenchTab = {
-    id: subjectId(selection),
-    document: { kind: "subject", selection },
+  const tutorial: WorkbenchTab = {
+    id: "tutorial",
+    document: { kind: "tutorial" },
   };
   return {
     snapshot,
     index,
     layout: normalizeLayout(undefined),
-    tabs: [graph],
-    activeTabId: graph.id,
-    history: [graph.document],
+    tabs: [tutorial],
+    activeTabId: tutorial.id,
+    history: [tutorial.document],
     historyIndex: 0,
   };
 }
@@ -212,6 +210,9 @@ function tabForDocument(
   document: WorkbenchDocument,
   preview = false,
 ): WorkbenchTab {
+  if (document.kind === "tutorial") {
+    return { id: "tutorial", document };
+  }
   return {
     id: preview ? previewId(document.selection) : subjectId(document.selection),
     document,
@@ -336,7 +337,7 @@ export type WorkbenchAction =
   | { type: "inspect"; selection: SubjectSelection | undefined }
   | { type: "set-layout"; patch: Partial<WorkbenchLayout> }
   | { type: "open-tab"; input: OpenTabInput }
-  | { type: "show-graph"; selection: SubjectSelection }
+  | { type: "show-graph"; selection?: SubjectSelection }
   | { type: "show-workflow" }
   | { type: "pin-tab"; tabId: string }
   | { type: "close-tab"; tabId: string }
@@ -355,6 +356,7 @@ export function workbenchReducer(
     case "set-selection": {
       const tab = state.tabs.find((candidate) => candidate.id === state.activeTabId);
       if (!tab) return state;
+      if (tab.document.kind === "tutorial") return state;
       const selection = normalizeSelection(action.selection);
       if (!selection) return state;
       if (tab.document.selection.kind === "graph") {
@@ -412,7 +414,7 @@ export function workbenchReducer(
         ? activate(state, graphTab.id)
         : appendTab(state, { selection });
       const inspected = normalizeSelection(action.selection);
-      return inspected ? { ...next, inspection: inspected } : next;
+      return inspected?.kind ? { ...next, inspection: inspected } : next;
     }
 
     case "show-workflow": {

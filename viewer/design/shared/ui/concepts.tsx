@@ -210,6 +210,17 @@ export const concepts: Record<ConceptKind, ConceptDefinition> = {
       </>
     ),
   },
+  tutorial: {
+    label: "Tutorial",
+    color: theme.conceptTutorial,
+    box: "2.6 2.6 18.8 18.8",
+    mark: (
+      <>
+        <circle cx="12" cy="12" r="8.6" />
+        <path className={styles.fill} d="m15.4 8.6-2.1 4.7-4.7 2.1 2.1-4.7z" />
+      </>
+    ),
+  },
 };
 
 /**
@@ -280,6 +291,8 @@ export function conceptForSelection(
       return "projection";
     case "field":
       return "property";
+    case "tutorial":
+      return "tutorial";
     default:
       return "node";
   }

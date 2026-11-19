@@ -20,6 +20,7 @@ const SOURCE_DIRS = [
   "topology",
   "workflow",
   "workbench",
+  "tutorial",
 ];
 const SKIP = new Set(["node_modules", ".next", "out"]);
 

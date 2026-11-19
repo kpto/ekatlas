@@ -2,6 +2,7 @@
 
 import { DetailEditor } from "@/detail/DetailFeature";
 import { cx } from "@kbs/design";
+import { TutorialEditor } from "@/tutorial/TutorialFeature";
 import { WorkflowStepEditor } from "@/workflow/WorkflowFeature";
 import { EditorTabs } from "./EditorTabs";
 import styles from "./editorArea.module.css";
@@ -33,8 +34,15 @@ export function EditorArea({
       >
         {state.tabs.map((tab) => {
           const active = tab.id === state.activeTabId;
-          const step = tab.document.selection.kind === "step";
-          const Editor = step ? WorkflowStepEditor : DetailEditor;
+          const tutorial = tab.document.kind === "tutorial";
+          const step =
+            tab.document.kind === "subject" &&
+            tab.document.selection.kind === "step";
+          const Editor = tutorial
+            ? TutorialEditor
+            : step
+              ? WorkflowStepEditor
+              : DetailEditor;
           const current = paneState(state, tab);
           return (
             <div

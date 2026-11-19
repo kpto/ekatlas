@@ -1076,6 +1076,7 @@ function layerKind(concept: ConceptKind): PurposeLevelKind {
       return "edge";
     case "semantics":
     case "field":
+    case "tutorial":
       return "graph";
     default:
       return concept;

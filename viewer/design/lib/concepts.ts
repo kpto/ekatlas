@@ -20,7 +20,8 @@ export type ConceptKind =
   | "step"
   | "semantics"
   | "field"
-  | "binding";
+  | "binding"
+  | "tutorial";
 
 /** One named reference to a concept, with the asset document that owns it. */
 /** The document a concept reference opens. */

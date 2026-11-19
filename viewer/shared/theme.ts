@@ -60,6 +60,7 @@ export const theme = {
   conceptWorkflow: "var(--color-concept-workflow)",
   conceptStep: "var(--color-concept-step)",
   conceptMeaning: "var(--color-concept-meaning)",
+  conceptTutorial: "var(--color-concept-tutorial)",
   lineDeep: "var(--color-line-deep)",
   rowHover: "var(--color-row-hover)",
   rowActive: "var(--color-row-active)",

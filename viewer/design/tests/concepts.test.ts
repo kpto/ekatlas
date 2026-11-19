@@ -19,6 +19,7 @@ const kinds: ConceptKind[] = [
   "workflow",
   "step",
   "semantics",
+  "tutorial",
 ];
 
 describe("concept catalogue", () => {

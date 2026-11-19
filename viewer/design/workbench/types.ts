@@ -40,10 +40,12 @@ export interface SubjectSelection {
   abstract?: boolean;
 }
 
-export type WorkbenchDocument = {
-  kind: "subject";
-  selection: SubjectSelection;
-};
+export type WorkbenchDocument =
+  | { kind: "tutorial" }
+  | {
+      kind: "subject";
+      selection: SubjectSelection;
+    };
 
 export interface WorkbenchTab {
   id: string;
@@ -86,7 +88,7 @@ export interface WorkbenchActions {
   inspect(selection: SubjectSelection | undefined): void;
   setLayout(patch: Partial<WorkbenchLayout>): void;
   openTab(tab: OpenTabInput): void;
-  showGraph(selection: SubjectSelection): void;
+  showGraph(selection?: SubjectSelection): void;
   showWorkflow(): void;
   pinTab(tabId: string): void;
   closeTab(tabId: string): void;
@@ -126,7 +128,9 @@ export function documentSelection(
 export function lensSelection(
   state: WorkbenchState,
 ): SubjectSelection | undefined {
-  const selection = activeDocument(state).selection;
+  const document = activeDocument(state);
+  if (document.kind === "tutorial") return undefined;
+  const selection = document.selection;
   if (selection.kind === "graph") return state.inspection;
   return selection;
 }
@@ -161,6 +165,7 @@ export function subjectTitle(selection: SubjectSelection): string {
 }
 
 export function documentTitle(document: WorkbenchDocument): string {
+  if (document.kind === "tutorial") return "Tutorial";
   return subjectTitle(document.selection);
 }
 
@@ -233,6 +238,7 @@ export function selectionSignature(selection: SubjectSelection): string {
 
 /** Stable content identity used to remount a pane when a preview replaces it. */
 export function documentSignature(document: WorkbenchDocument): string {
+  if (document.kind === "tutorial") return "tutorial";
   return selectionSignature(document.selection);
 }
 
