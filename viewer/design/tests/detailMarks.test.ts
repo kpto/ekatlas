@@ -53,6 +53,11 @@ describe("detail section marks", () => {
     }
   });
 
+  it("names the visualisation card and gives it a mark", () => {
+    expect(sectionForTitle("Visualiser")).toBe("visualiser");
+    expect(detailMarks.visualiser.label).toBe("Visualiser");
+  });
+
   it("maps every structural card title to a section", () => {
     for (const [title, kind] of Object.entries(DETAIL_SECTION_BY_TITLE)) {
       expect(sectionForTitle(title)).toBe(kind);

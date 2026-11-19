@@ -92,9 +92,9 @@ export function GraphEditor(props: WorkspaceProps): JSX.Element {
       facts={facts}
     >
       <DetailBand
-        title="Graph"
+        title="Visualiser"
         question="Which nodes and relations does this declaration contain?"
-        testId="graph-visualisation"
+        testId="graph-visualiser"
         fill
         flush
       >

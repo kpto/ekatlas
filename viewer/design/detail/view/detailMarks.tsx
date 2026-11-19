@@ -15,6 +15,7 @@ import styles from "@/shared/ui/conceptMark.module.css";
  */
 export const DETAIL_SECTION_KINDS = [
   "constitution",
+  "visualiser",
   "meaning",
   "contribution",
   "members",
@@ -46,6 +47,7 @@ export const DETAIL_MARK_BOX = "2.35 2.35 19.3 19.3";
 /** The one section-logo rule for a structural card title. */
 export const DETAIL_SECTION_BY_TITLE: Record<string, DetailSectionKind> = {
   Constitution: "constitution",
+  Visualiser: "visualiser",
   Meaning: "meaning",
   Contribution: "contribution",
   Properties: "members",
@@ -85,6 +87,19 @@ export const detailMarks: Record<DetailSectionKind, DetailMarkDefinition> = {
         <path d="M12 8v3M6 11h12M6 11v5M18 11v5" />
         <rect x="3" y="16" width="6" height="5" rx="1.5" />
         <rect x="15" y="16" width="6" height="5" rx="1.5" />
+      </>
+    ),
+  },
+  visualiser: {
+    label: "Visualiser",
+    box: DETAIL_MARK_BOX,
+    mark: (
+      <>
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="8.5" cy="9" r="2" />
+        <circle cx="16" cy="8" r="1.6" />
+        <circle cx="12.5" cy="16" r="2" />
+        <path d="M10.4 9.4 14.4 8.4M9.6 10.8 11.7 14.2M14.8 9.5 13.5 14.1" />
       </>
     ),
   },

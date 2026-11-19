@@ -117,9 +117,9 @@ export function CollectionEditor(props: WorkspaceProps) {
     >
       {model.id === "workflow" ? (
         <DetailBand
-          title="Workflow"
+          title="Visualiser"
           question="Which components and steps compose this workflow?"
-          testId="workflow-visualisation"
+          testId="workflow-visualiser"
           fill
           flush
         >
