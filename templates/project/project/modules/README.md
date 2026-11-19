@@ -49,6 +49,12 @@ declarations, record shapes or domain relations.
   `Stage` publishes it with a matching grain. The conformance example's
   `count_rows.py` is the minimal global count; its emitter is composed with
   `DuckDbInstructionEmitter().with_row_sources(...)`.
+- A source adapter MUST contribute one step whose output is the table the source
+  relation names. It MUST decode the source as it is: preserve the declared
+  grain, identity and absence, and introduce no filter, join, identity mapping,
+  inference, aggregation or unit change. Decoding a nested structure is not a
+  transformation; reshaping it is. Every other change MUST be a declared
+  relation, stage or step, so the plan shows it.
 - A source adapter for a nested or semi-structured format should keep the
   declared grain. It may decode repeated elements into a nested field and let a
   private stage expand them; it must not infer a category from free text, join a

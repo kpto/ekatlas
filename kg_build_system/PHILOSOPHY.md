@@ -48,6 +48,22 @@ manifest with digests.
 kept inside a query is as opaque as policy kept inside a writer; it cannot be
 named, inspected, re-run or diffed.
 
+## Adaptation preserves; transformation is declared
+
+An adapter is a module that contributes one step. Its job is to read a source
+into the table a source relation names: decode it, keep its grain, identity and
+absence, and introduce no filter, join, identity mapping, inference, aggregation
+or unit change. Everything a reader would call a transformation is a declared
+relation, stage or workflow step, so the plan shows it and a reviewer can inspect
+it.
+
+The pipeline is arbitrarily interceptable: a project may add, replace or remove
+steps. That freedom is bounded by this rule. An interception may change what the
+graph contains only through a declaration, never inside the adapter.
+
+**Rules out:** an adapter that "cleans" rows, drops nulls, maps identifiers or
+joins a lookup; and a module that does its work outside a step.
+
 ## 5. Extensibility is the design, not an escape hatch
 
 When a capability is missing, add a planner and an executor and register them —

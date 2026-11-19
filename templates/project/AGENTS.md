@@ -27,6 +27,10 @@ what the graph asserts                   what the domain contains
 - A **published relation must not know the record**. If it names the record's key,
   properties or endpoints, it is a stage in disguise.
 - The **declaration is the product**; the build is replaceable.
+- **An adapter decodes; it does not transform.** Its step produces the table a
+  source relation names, preserving grain, identity and absence. Filtering,
+  joining, identity mapping, inference and aggregation are declared relations,
+  stages or steps.
 - **A target is a consumer, not a stage.** The framework ships file, Neo4j and
   meta-graph targets and no canonical pipeline shape. Add one only when the
   graph's purpose names who consumes it; an output nobody asked for is a design
