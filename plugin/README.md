@@ -92,7 +92,7 @@ Options (all optional):
     {
       "package": "/home/paul/Repos/kg-build-system/plugin",
       "options": {
-        "frameworkUrl": "https://github.com/kpto/kg-build-system",
+        "frameworkUrl": "https://github.com/your-org/kg-build-system",
         "frameworkDirectory": "kg-build-system",
         "projectDirectory": "graph"
       }

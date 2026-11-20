@@ -22,7 +22,7 @@ type Options = {
   projectDirectory?: string
 }
 
-const DEFAULT_URL = "https://github.com/kpto/kg-build-system"
+const DEFAULT_URL = "https://github.com/your-org/kg-build-system"
 const DEFAULT_FRAMEWORK_DIRECTORY = "kg-build-system"
 const DEFAULT_PROJECT_DIRECTORY = "graph"
 const REQUEST_POLL_MS = 1000
