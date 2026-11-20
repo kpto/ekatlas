@@ -271,9 +271,12 @@ Preconditions:
 2. If \`uv\` is not on PATH, stop and say so.
 
 Steps, in order:
-1. \`git clone ${frameworkUrl} ${frameworkDirectory}\`
-   Use the checkout you cloned for all framework reading; do not read another
-   copy of the framework on the host.
+1. If ${frameworkUrl} is a local directory, copy it:
+   \`cp -R \"${frameworkUrl}\" ${frameworkDirectory}\`
+   Otherwise clone it:
+   \`git clone ${frameworkUrl} ${frameworkDirectory}\`
+   Use that checkout for all framework reading; do not read another copy of
+   the framework on the host.
 2. \`uv run --project ${frameworkDirectory} kbs init ${projectDirectory}\`
 3. Write \`opencode.json\` in this directory (the workspace root) with edit-deny
    rules for \`${projectDirectory}/build/*\` and

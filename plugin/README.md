@@ -79,7 +79,7 @@ Add the plugin directory to the global `opencode.jsonc`:
 ```jsonc
 {
   "plugins": [
-    "/home/paul/Repos/kg-build-system/plugin"
+    "<path-to>/kg-build-system/plugin"
   ]
 }
 ```
@@ -90,7 +90,7 @@ Options (all optional):
 {
   "plugins": [
     {
-      "package": "/home/paul/Repos/kg-build-system/plugin",
+      "package": "<path-to>/kg-build-system/plugin",
       "options": {
         "frameworkUrl": "https://github.com/your-org/kg-build-system",
         "frameworkDirectory": "kg-build-system",
