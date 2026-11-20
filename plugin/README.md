@@ -92,7 +92,7 @@ Options (all optional):
     {
       "package": "<path-to>/kg-build-system/plugin",
       "options": {
-        "frameworkUrl": "https://github.com/your-org/kg-build-system",
+        "frameworkUrl": "<path-to>/kg-build-system",
         "frameworkDirectory": "kg-build-system",
         "projectDirectory": "graph"
       }
@@ -100,6 +100,9 @@ Options (all optional):
   ]
 }
 ```
+
+The plugin’s built-in default is a placeholder, so set `frameworkUrl` when installing.
+A local directory is copied by `/kbs_init`; a published checkout is cloned.
 
 ## Why a command and not a skill
 
