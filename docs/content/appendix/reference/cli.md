@@ -40,6 +40,8 @@ perspective: reference
 The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
 console are a separate surface: [Iteration ledger](/appendix/reference/iteration).
 `kbs up` starts that host and opens both the console and the design viewer.
+It serves the console on the first free port from `8000`; a named
+`--port` is used as given and reports an error when it is taken.
 
 ## `kbs generate`
 
@@ -88,7 +90,7 @@ the viewer. Node is not required at runtime.
 | `--snapshot PATH` | Workflow plan, blueprint, viewer snapshot or gzip of one. Defaults to `build/workflow_plan.json`. |
 | `--title TEXT` | Display title for a bare workflow plan or blueprint. |
 | `--host ADDRESS` | Bind address; defaults to `127.0.0.1`. |
-| `--port PORT` | Port to serve on; defaults to `8001`. |
+| `--port PORT` | Port to serve on; defaults to the first free port from `8001`. |
 | `--dev` | Run the viewer source dev server behind kbs instead of the static export. |
 | `--no-open` | Do not open a browser. |
 

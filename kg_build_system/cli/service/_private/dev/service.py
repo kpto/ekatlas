@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from ..console import _urls, config_payload, relations_payload, revision_payload
+from ..serve import open_server
 from .env import load_dev_config
 from .proxy import LocalData, Route, make_proxy_server
 from .session import DevSession
@@ -22,23 +23,23 @@ def _display_host(host: str) -> str:
 
 
 def _bind(host: str, port: int | None, local: LocalData, routes: list[Route]):
-    candidates = [port] if port is not None else list(
-        range(DEFAULT_PORT, DEFAULT_PORT + PORT_ATTEMPTS)
-    )
-    last: OSError | None = None
-    for candidate in candidates:
-        try:
-            return make_proxy_server(host, int(candidate), local, routes)
-        except OSError as error:
-            last = error
-            if port is not None:
-                raise OSError(
-                    f"cannot bind dev proxy to {host}:{port}: {error}"
-                ) from error
-    raise OSError(
-        f"cannot bind dev proxy in {DEFAULT_PORT}-"
-        f"{DEFAULT_PORT + PORT_ATTEMPTS - 1}: {last}"
-    )
+    try:
+        return open_server(
+            lambda address: make_proxy_server(
+                address[0], int(address[1]), local, routes
+            ),
+            host,
+            port,
+            default=DEFAULT_PORT,
+            attempts=PORT_ATTEMPTS,
+        )
+    except OSError as error:
+        if port is not None:
+            raise OSError(f"cannot bind dev proxy to {host}:{port}: {error}") from error
+        raise OSError(
+            f"cannot bind dev proxy in {DEFAULT_PORT}-"
+            f"{DEFAULT_PORT + PORT_ATTEMPTS - 1}: {error}"
+        ) from error
 
 
 def _run(server, session: DevSession) -> int:

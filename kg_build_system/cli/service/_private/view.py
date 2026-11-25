@@ -4,12 +4,15 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import sys
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+
+from .serve import open_server
 
 SNAPSHOT_CANDIDATES = (
     Path("build/workflow_plan.json"),
@@ -83,7 +86,7 @@ def add_view_command(commands: argparse._SubParsersAction[Any]) -> None:
     parser.add_argument("--host", default="127.0.0.1", help="bind address")
     parser.add_argument(
         "--port", type=int, default=None,
-        help="port to serve on; defaults to 8001",
+        help="port to serve on; defaults to the first free port from 8001",
     )
     parser.add_argument("--no-open", action="store_true", help="do not open a browser")
     parser.add_argument(
@@ -171,15 +174,27 @@ def run_view(arguments: argparse.Namespace) -> int:
             no_open=arguments.no_open,
         )
     assets = _assets()
-    port = 8001 if arguments.port is None else arguments.port
-    server = ViewerServer((arguments.host, port), ViewerHandler)
+    try:
+        server = open_server(
+            lambda address: ViewerServer(address, ViewerHandler),
+            arguments.host,
+            arguments.port,
+            default=8001,
+        )
+    except OSError as error:
+        target = 8001 if arguments.port is None else arguments.port
+        print(
+            f"error: cannot bind {arguments.host}:{target}: {error}",
+            file=sys.stderr,
+        )
+        return 1
     server.assets = assets
     server.snapshot_bytes = snapshot
     server.snapshot_type = snapshot_type
     api = _api_url(arguments.host, server.server_port)
     url = f"{api}/"
-    print(f"Serving {url}")
-    print("Press Ctrl+C to stop.")
+    print(f"Serving {url}", flush=True)
+    print("Press Ctrl+C to stop.", flush=True)
     if not arguments.no_open:
         webbrowser.open(url)
     try:

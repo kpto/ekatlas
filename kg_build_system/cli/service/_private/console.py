@@ -31,6 +31,7 @@ from kg_build_system.iteration import (
     load_ledger,
     revision_lineage,
 )
+from .serve import open_server
 
 #: The console object kind each recorded event produces.
 KIND = {
@@ -342,11 +343,16 @@ def run_console(arguments: Any) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 1
     snapshot, snapshot_type = _snapshot(root, arguments.snapshot)
-    port = 8000 if arguments.port is None else arguments.port
     try:
-        server = ConsoleServer((arguments.host, port), ConsoleHandler)
+        server = open_server(
+            lambda address: ConsoleServer(address, ConsoleHandler),
+            arguments.host,
+            arguments.port,
+            default=8000,
+        )
     except OSError as error:
-        print(f"error: cannot bind {arguments.host}:{port}: {error}", file=sys.stderr)
+        target = 8000 if arguments.port is None else arguments.port
+        print(f"error: cannot bind {arguments.host}:{target}: {error}", file=sys.stderr)
         print("pick another port with --port", file=sys.stderr)
         return 1
     server.console_assets = console_assets

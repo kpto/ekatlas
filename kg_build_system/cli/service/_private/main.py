@@ -41,7 +41,7 @@ def _add_console_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--host", default="127.0.0.1", help="bind address")
     parser.add_argument(
         "--port", type=int, default=None,
-        help="console port; defaults to 8000",
+        help="console port; defaults to the first free port from 8000",
     )
     parser.add_argument(
         "--snapshot", type=Path, default=None,
