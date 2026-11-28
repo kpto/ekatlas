@@ -90,26 +90,7 @@ rule would break, so a failed command leaves the ledger unchanged.
 
 ## Console
 
-`kbs console --project PATH` serves the console at `/console/`, the design viewer
-as a separate page at `/`, the snapshot at `/snapshot` and the API on one port.
-The console opens on the Iteration page; it has no viewer tab. The console builds
-its catalog from the ledger: revisions, findings, proposals, evaluation protocols
-and evaluation runs, with the event timeline ordered by time. The snapshot is
-resolved under the project root (`build/workflow_plan.json`, then
-`data/build/workflow_plan.json`, then `viewer.snapshot.json`), or named
-explicitly with `--snapshot PATH`. `kbs console --dev` starts the source dev servers for both pages behind the same
-origin, with the ledger API and snapshot still served by kbs. The console reads;
-the `kbs` nouns write.
-
-The Iteration page is the revision lineage. The main graph has one card per
-build: the beginning at the bottom, the newest build at the top, and one link
-per proposal a later build implements. A card's counts are the proposals,
-findings and withdrawals that build consumed; the latest build breathes, and a
-dangling build (no revision descends from it) is dashed. Clicking a card opens
-one universal detail panel whose fields are structured values, never serialised
-text. A revision also opens its focused diff in a near-full-width dialog: every
-dependency, with the walk stopping at a revision (inclusive), the runs that
-measured it and its external references. The diff is a graph surface of its own:
-it opens fitted to the dialog, and pans, zooms and fits on its own controls.
-Named references are dotted, external references finely dashed, and outcomes
-gold.
+The [iteration console](/appendix/reference/iteration-console) reads the ledger
+to show revision lineage, focused dependencies and event details. The `kbs`
+commands above write events. For host options and snapshot selection, see
+[Serving the viewers](/appendix/reference/serving-viewers).

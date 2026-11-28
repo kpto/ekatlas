@@ -7,8 +7,7 @@ status: normative
 verified: 2026-11-10
 sources:
   - AGENTS.md
-  - FRAMEWORK_STATE.md
-  - DESIGN_ISSUES.md
+  - docs/research/decisions-candidates.md
   - docs/content/appendix/developer/system-design.md
   - docs/content/appendix/developer/index.md
 ---
@@ -19,6 +18,10 @@ sources:
 ## What it is
 
 The register holds 39 decisions, `D-001` to `D-039`, drawn from `research/decisions-candidates.md`. Each row names a rule the project follows at HEAD, its author date, its survival status and its evidence. The generated block below aggregates every decision row found on a page; a row with no page link is carried from the candidate register and has no current owner.
+
+Evidence can name a file as it existed when a decision was recorded. The
+[migration map](/appendix/reference/migration) points from retired documents
+to their current homes.
 
 | Theme | IDs | Question it settles |
 | --- | --- | --- |

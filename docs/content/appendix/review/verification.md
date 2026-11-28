@@ -6,7 +6,7 @@ order: 50
 status: normative
 verified: 2026-11-10
 sources:
-  - FRAMEWORK_STATE.md
+  - docs/scripts/kb.py
   - kg_build_system/api.py
   - kg_build_system/distribution/interpreter/
   - docs/
@@ -63,19 +63,9 @@ Two generated blocks carry the measurement. `status` runs the suite and pyright 
 | Report | succeeded |
 <!-- END GENERATED:reference -->
 
-Known doc/code drift measured at the source HEAD in the status block:
-
-| Doc claim | Measured in source |
-| --- | --- |
-| 259 tests and 1,858 subtests | 388 tests and 1,967 subtests |
-| `GraphBlueprint` has four fields | Six fields, including `operations` and `graph_declaration` |
-| The linker order sometimes omits graph | `expressions`, `asset`, `data`, `topology`, `binding`, `graph` |
-| The default languages sometimes omit graph | The default includes `GraphLanguage` |
-| Codecs uniformly omit absent members | Asset governance and binding `rows` write explicit `null` |
-| The renderer follows the linker order | Renderer: graph declaration, asset, topology, data, binding |
-| A nullable generated value renders `T \| None` | It renders `Nullable[T]` |
-| Provider version is 7 | The provider declares `VERSION = "8"` |
-| Open Targets has 7 tests | External; not run in this checkout |
+[Open specification questions](/appendix/review/open-spec-questions) records the
+implementation findings that still need a contract decision. Its observations
+are dated separately from the generated run above.
 
 The stored document shape is described in [Documents](/appendix/reference/documents); the review consequence of a stale doc is [Drift](/appendix/review/drift).
 
@@ -83,7 +73,7 @@ The stored document shape is described in [Documents](/appendix/reference/docume
 
 - Test duration and counts vary with the machine and dependency versions; the pass/fail result and pyright error count are the stable claims.
 - Reference counts depend on the reference project and the selected planners. They are not a scale benchmark.
-- Pyright analyses `kg_build_system` plus two authoring fixtures, not all of `tests/`, `reference_project/` or `legacy/`.
+- Pyright analyses the package and the five strict fixtures listed in `pyproject.toml`.
 - The Open Targets suite belongs to another checkout and is not evidence here.
 - No CI means the generated blocks can be stale between manual runs.
 - A doc/code gap can be stale prose rather than a code defect; read the source before changing either.

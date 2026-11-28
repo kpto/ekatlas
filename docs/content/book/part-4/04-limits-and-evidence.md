@@ -63,7 +63,6 @@ The canonical table collects the boundaries a consumer meets. Every row is one o
 | Merge | Build-key groups, `min()` per property, explicit scope | Current algorithm | Another planner. |
 | Conflict checks | Blind to null-versus-value, endpoints, binding symbols, unbound components and extra columns | Current algorithm | A new planner. |
 | Neo4j | Export-only Parquet and import script | Current algorithm | Another output module. |
-| CLI | `kbs generate` only | Interface limit | Compose Python calls; a new frontend adds commands. |
 | Versioning | No schema version, plan or blueprint migration | Not implemented | A versioned codec envelope; no compatibility promise. |
 | Undirected edges | Directed `Edge[Source, Target]` only | Model rule | Reify the assertion or add a language declaration kind; a model change. |
 | Download and ingest | No network acquisition step | Not implemented | A `ResourceProvider` and executor, or an external script kept for reproducibility. |

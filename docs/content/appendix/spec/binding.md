@@ -1,6 +1,6 @@
 ---
 title: Binding specification
-summary: A binding is the fulfilment between a relation and a record; it requires a meaning with a purpose and reads only a published relation.
+summary: A binding states how a published relation fulfils a record's purpose and requires a meaning with a purpose of its own.
 section: spec
 perspective: spec
 subject: binding
@@ -30,26 +30,24 @@ evidence:
 - **R1.** `node_binding` MUST target a concrete `Node`; `edge_binding` MUST target a concrete `Edge`. An abstract category, a template or the wrong component kind MUST be refused.
 - **R2.** A binding MUST use exactly one form: direct `build_key` plus `properties`, or row-derived `rows` plus `bind`. Supplying both forms, or only half of either, MUST be refused.
 - **R3.** `rows=` MUST accept a bindable `RelationRowSource` or a derived row-source value; it MUST refuse a `StageRowSource` and MUST NOT accept a `SourceRelation` or `DerivedRelation` class. `bind` MUST return `NodeValues` for a node and `EdgeValues` for an edge.
-- **R4.** Every build key MUST be a present scalar `Selection`. A nullable, array, struct or bare-literal key MUST be refused. A key read from a nullable source field MUST be narrowed with `drop_null()` or deliberately defaulted.
-- **R5.** Every declared property, including an inherited property, MUST be assigned exactly once. A missing, extra, bare-value or wrong-type property MUST be refused.
-- **R6.** An edge binding MUST supply its own key, a `source_build_key` and a `target_build_key`. A null endpoint key MUST NOT ground the relation; the row MUST be dropped rather than given an invented endpoint.
+- **R4.** Authors SHOULD use a present graph-scalar `Selection` for each build key. The factory refuses nullable keys, arrays and bare literals; its scalar check also admits present struct selections. Narrow a nullable source key with `alter_rows().drop_null()` or deliberately default it. Do not rely on struct-key acceptance; see [open specification questions](/appendix/review/open-spec-questions).
+- **R5.** Authors MUST supply one value for every declared property, including inherited properties. The factory rejects missing or extra properties, bare values and mismatched base types. Supply a present selection for a present slot: the factory's compatibility check also admits a nullable selection with the same base type, and the execution guard follows the selection's type. Do not rely on this acceptance; see [open specification questions](/appendix/review/open-spec-questions).
+- **R6.** An edge binding MUST supply its own key, a `source_build_key` and a `target_build_key`. The factory rejects nullable endpoint selections. Use `alter_rows().drop_null()` to filter rows with absent endpoints explicitly. If an endpoint selection typed as present evaluates to null, the runtime guard fails the build. See [open specification questions](/appendix/review/open-spec-questions).
 - **R7.** A `source_node` or `target_node` token MUST be supplied when the declared side is abstract, MUST name a concrete node equal to or descending from that category, and MUST be an `endpoint(...)` token rather than a raw class. A concrete side MAY supply a token.
-- **R8.** Binding identity MUST be the SHA-256 digest of the canonical binding document with `name` and `python_ref` removed, truncated to 16 hexadecimal characters. A `name` MAY prefix the identity string for display but MUST NOT enter the digest. Two bindings with the same identity MUST be refused.
-- **R9.** One row the binding receives MUST produce one record. A binding MUST NOT aggregate, join, expand, deduplicate or merge; those decisions belong to a derived relation, row source or planner.
-- **R10.** A binding MUST be the only declaration that imports both a data row source and a graph component; topology MUST NOT import data. Its `Meaning` MUST be present, MUST carry a `Purpose`, and MUST describe the fulfilment: it MUST name the record's use in a clause, then state how the relation answers that use — which relation, at which grain, identity and coverage — and where it falls short. A row recipe or a restatement of the record's purpose MUST NOT be accepted as a fulfilment. It owns neither the relation's meaning nor the record's meaning.
-- **R11.** A binding MUST read only a published relation: a `SourceRelation` or a `DerivedRelation`. It MUST refuse a `StageRowSource` at construction and by the type checker. A source relation read directly by a binding MUST declare a contract, so the binding has a grain and identity to check.
-- **R12.** The fulfilment MUST be judged on four checks: the relation grain matches the record grain, the relation carries the record identity, the relation coverage matches the record purpose, and the relation meaning fits the record meaning. A failed structural check MUST change the design, not the binding.
+- **R8.** The digest is the first 16 hexadecimal characters of SHA-256 over the canonical binding document with `name` and `python_ref` removed. The optional display name also prefixes the symbol key (`name:digest`). Linking refuses distinct declarations with the same symbol key; otherwise identical bindings with different names may both survive. See [open specification questions](/appendix/review/open-spec-questions).
+- **R9.** Count one binding record per row after row effects, before downstream deduplication or merging. The planner can filter or expand rows from binding selections. Authors SHOULD put grain-changing transformations in a derived relation or row source so the binding's fulfilment remains explicit. See [open specification questions](/appendix/review/open-spec-questions).
+- **R10.** A binding MUST be the only declaration that imports both a data row source and a graph component; topology MUST NOT import data. Binding construction requires a `Meaning` with a `Purpose`. In review, that purpose MUST name the record's use in a clause, say how the relation answers it — which relation, at which grain, identity and coverage — and state where it falls short. A row recipe or a restatement of the record purpose fails review. The binding owns neither side's meaning. See [open specification questions](/appendix/review/open-spec-questions).
+- **R11.** A binding MUST read public relation inputs only. Passing a `StageRowSource` directly to `rows=` is refused at construction and by the type checker. Blueprint validation also rejects scans of internal relations in a composed `rows=` plan. That scan check does not guarantee stage refusal in key or property expressions or their lookup targets. For contract omission on a directly bound source, see [Data R12](/appendix/spec/data). See [open specification questions](/appendix/review/open-spec-questions).
+- **R12.** Review MUST judge whether the relation grain matches the record grain, the relation carries the record identity, its coverage matches the record purpose, and its meaning fits the record meaning. A failed structural check requires revisiting the design. The factory checks for the presence of a purpose; it does not make these judgements. See [open specification questions](/appendix/review/open-spec-questions).
 
 ## Evidence
 
 | Evidence | Proves |
 | --- | --- |
 | `tests/test_authoring_api.py` | `rows=` accepts a row source and refuses the declaration class; the bind callable receives a typed row and returns `NodeValues`. |
-| `tests/distribution/test_binding_meaning.py` | A binding's meaning reaches the DTO and its rendered source, and carries a local purpose when supplied. |
+| `tests/distribution/test_binding_meaning.py` | Construction refuses absent or claims-only meaning, and a meaning with a purpose reaches the DTO and rendered source. |
 | `tests/distribution/test_typed_refs.py` | A binding references its topology target, data source and expression operations as typed refs; the blueprint round-trips those references. |
 | `docs/content/appendix/reference/bindings.md` | The factory arguments, key and property rules, endpoint tokens, identity inputs and duplicate refusal. |
-
-The required-purpose, published-relation and stage-refusal rows are normative before their release tests; they are reviewed by reading the interface in [The relation contract](/appendix/developer/relation-contract), not by a green run.
 
 ## API
 
@@ -66,7 +64,7 @@ The required-purpose, published-relation and stage-refusal rows are normative be
 | `endpoint(target)` / `Endpoint[N]` | A concrete node token for an abstract declared side. |
 | `build_key` | The present scalar selection that identifies one record. |
 | `source_build_key` / `target_build_key` | The edge's endpoint selections, each a present scalar. |
-| `name` | A display handle that prefixes identity but stays outside the digest. |
+| `name` | A display handle that prefixes the symbol key but stays outside the digest. |
 | `meaning` | One required declaration value describing the fulfilment; it must carry a purpose. |
 
 ## Limits
@@ -79,12 +77,12 @@ The required-purpose, published-relation and stage-refusal rows are normative be
 - Bindings are discovered as module-level values. A binding created inside a function or stored only in a container is not discovered.
 - A binding has no description. `name` names a producer; annotations record facts about the binding.
 - A simple one-to-one fulfilment is legal. A vacuous one is not: if the relation already carries the record's key, properties or endpoints, the design happened on the relation side and the binding is a copy.
-- The framework cannot prove an honest fulfilment. The record-agnostic relation guard catches the mechanical copy; review judges whether coverage and meaning fit.
+- Review checks that the relation remains record-agnostic and that its coverage and meaning fit the proposed use.
 - A binding purpose is not a local purpose under the graph. It states the adequacy between two peer purposes.
 
 ## Rationale
 
-The binding is the fulfilment where a published relation is offered to a record. Requiring one row, one target and one value per property keeps the grain explicit and prevents the fulfilment from becoming a second design. Requiring a meaning with a purpose makes the adequacy claim reviewable: a binding without one is plumbing. Identity over the canonical document makes every mapping reviewable and makes an accidental duplicate a refusal rather than a silent second producer.
+The binding is the fulfilment where a published relation is offered to a record. Stating grain and coverage keeps row effects visible, and supplying one value per property makes the mapping complete. A purpose makes the adequacy claim reviewable.
 
 ## Next
 

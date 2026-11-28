@@ -136,9 +136,10 @@ class TargetAnnotation(DerivedRelation(TargetStage.row_source())):
 - **A row source has a role.** `DerivedRelation.row_source()` and
   `SourceRelation.row_source()` return `RelationRowSource`, which is bindable.
   `Stage.row_source()` returns `StageRowSource`, which is not.
-- **A binding reads only a published relation.** `node_binding` and
-  `edge_binding` accept `RelationRowSource` or a derived value; a
-  `StageRowSource` is refused at construction and by the type checker.
+- **A binding reads published inputs.** `node_binding` and `edge_binding`
+  accept a `RelationRowSource` or a derived value. For the boundaries checked
+  at construction, by the type checker and during linking, see
+  [Binding R11](/appendix/spec/binding).
 - **A relation is record-agnostic.** A published relation MUST NOT name a graph
   record's properties, build key, endpoint tokens or component class. A relation
   that does is a record-shaped stage; keep it private or move the decision to the
@@ -150,24 +151,26 @@ The blueprint stores the contract as two fields; there is no `ContractDTO`.
 
 | DTO | Fields added by this interface |
 | --- | --- |
-| `SourceRelationDTO` | `definition: DefinitionDTO`, `meaning: MeaningDTO \| None` |
+| `SourceRelationDTO` | `definition: DefinitionDTO \| None`, `meaning: MeaningDTO \| None` |
 | `DerivedRelationDTO` | `definition: DefinitionDTO`, `meaning: MeaningDTO \| None`, `visibility: "public" \| "internal"` |
 | `ColumnDTO` | `definition: FieldDefinitionDTO \| None` |
 
-- A stage is a `DerivedRelationDTO` with `visibility="internal"` and
-  `meaning=None`. It remains in `data.derived_relations` because the public
-  relation's row plan scans it.
+- Linking represents a stage as a `DerivedRelationDTO` with
+  `visibility="internal"` and `meaning=None`, under `data.derived_relations`.
 - `DataPartDTO` carries `source_relations` and `derived_relations`; neither key
   is named `relations` or `projections`.
-- A binding DTO stores a `RelationRef` to a published relation. The interpreter
-  refuses a reference to a `DerivedRelationDTO` whose visibility is `internal`.
+- A binding DTO carries key and property expressions and an optional row plan.
+  Linking checks the relation scans in the row plan for internal visibility.
+- The data decoder reads definition and meaning separately. It does not enforce
+  the same contract pairing as class construction. The desired document
+  boundary is an [open question](/appendix/review/open-spec-questions#graph-authoring-and-documents).
 
 ## Ownership
 
-A stage has no owner field. The plan owns the relation: a stage's nearest public
-parents are the derived relations whose row source scans it, and the stage's
-`visibility` says it is not a consumer relation. A stage with no public parent is
-unreachable and is reported as dead, the same way an unread source relation is.
+A stage has no owner field. A row plan that scans a stage records the dependency.
+Internal `visibility` identifies a private relation. Default namespace linking
+roots data declarations even when nothing scans them; blueprint membership does
+not mean a stage participates in production.
 
 ## Next
 

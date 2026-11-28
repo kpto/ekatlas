@@ -93,4 +93,4 @@
   sources:
     - tests/
     - pyproject.toml
-    - FRAMEWORK_STATE.md
+    - docs/scripts/kb.py

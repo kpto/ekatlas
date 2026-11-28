@@ -27,15 +27,15 @@ evidence:
 
 ## Requirement
 
-- **R1.** `BlueprintLinker.ORDER` MUST be exactly `expressions`, `asset`, `data`, `topology`, `binding`, `graph`. The first five languages MUST be present; `graph` MUST remain optional.
-- **R2.** The linker MUST index every declaration before roots apply and MUST refuse a duplicate language name or a duplicate key within one language.
+- **R1.** The default `BlueprintLinker` processes `expressions`, `asset`, `data`, `topology`, `binding`, `graph` in that order. The first five languages MUST be present; `graph` is optional.
+- **R2.** The linker MUST index the declarations of those supported languages before roots apply and refuse a duplicate language name or a duplicate key within one language. Additional supplied languages are not indexed.
 - **R3.** Roots MUST select languages, not individual declarations. The walk MUST expand the closure from authoring values through `get_references`.
 - **R4.** A `Declaration` MUST NOT carry a key. `compute_key` MUST derive it, and a `Symbol` MUST carry key, kind, value, and references.
 - **R5.** `transcribe` MUST run once per reachable declaration, dependencies first, and its produced key MUST equal the indexed key.
 - **R6.** The linker MUST refuse an unknown reference and a reference cycle.
-- **R7.** `GraphBlueprint` MUST have exactly six fields: `graph`, `data`, `assets`, `bindings`, `operations`, and `graph_declaration`. The declaration field MUST be optional. The data part MUST expose `source_relations` and `derived_relations`; a stage MUST be recorded in `derived_relations` with internal visibility and no meaning. The operations part MUST publish every discovered expression operation declaration.
-- **R8.** Every cross-symbol field MUST be a typed ref encoded as `[language, role, *key]`. A bare cross-symbol string MUST NOT appear.
-- **R9.** A codec round trip MUST be judged by canonical document equality, not source text equality. Decoding MUST NOT validate the blueprint.
+- **R7.** `GraphBlueprint` MUST have exactly six fields: `graph`, `data`, `assets`, `bindings`, `operations`, and optional `graph_declaration`. The data part MUST expose `source_relations` and `derived_relations`; linking records a stage in `derived_relations` with internal visibility and no meaning. The operations part publishes declarations from the resolved closure.
+- **R8.** Typed cross-symbol references encode as `[language, role, *key]`. Binding property assignments use owner-relative property names within the binding's typed target.
+- **R9.** A codec round trip MUST be judged by canonical document equality, not source text equality. Decoding constructs DTOs and applies their local checks; it does not re-link or run cross-layer blueprint validation. Decoder strictness is an [open question](/appendix/review/open-spec-questions#graph-authoring-and-documents).
 - **R10.** `blueprint_to_source` MUST render in the order graph declaration, asset, topology, data, binding. The data fragment MUST render each source relation, each derived relation and the private stages of that relation.
 
 ## Evidence
@@ -43,7 +43,7 @@ evidence:
 | Evidence | Proves |
 | --- | --- |
 | `tests/distribution/test_blueprint_linker.py` | Root selection, closure, duplicate key, unknown reference, and cycle refusals. |
-| `tests/distribution/test_graph_blueprint.py` | The five-field blueprint and the optional graph declaration. |
+| `tests/distribution/test_graph_blueprint.py` | The blueprint document, including the optional graph declaration and the operations part. |
 | `tests/distribution/test_blueprint_source.py` | Render order and canonical round-trip equality. |
 | `tests/test_architecture.py` | Language and DTO boundaries that keep linking independent. |
 
@@ -54,9 +54,8 @@ The data keys and stage visibility are normative before their release test; they
 | Public name | Role |
 | --- | --- |
 | `BlueprintLinker` | The kernel linker adapter for graph blueprints. |
-| `ORDER` | The fixed six-language transcription order. |
 | `create_blueprint` | Composes the default languages and linker. |
-| `GraphBlueprint` | The frozen five-field semantic model; its data part exposes `source_relations` and `derived_relations`. |
+| `GraphBlueprint` | The frozen six-field semantic model; its data part exposes `source_relations` and `derived_relations`. |
 | `Declaration` | An authoring candidate with no key. |
 | `Symbol` | A linked key, kind, value, and resolved references. |
 | `SymbolRef` | A language-and-key pair naming one symbol. |

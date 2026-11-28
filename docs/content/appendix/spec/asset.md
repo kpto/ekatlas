@@ -25,10 +25,10 @@ evidence:
 
 ## Requirement
 
-- **R1.** An asset MUST be a subclass of `Asset` with exactly one `options = AssetOptions(...)` assignment; a subclass whose `options` is missing or is not an `AssetOptions` MUST be refused.
+- **R1.** An asset MUST be a subclass of `Asset` whose own class namespace contains an `options` value of type `AssetOptions`. Inherited options do not satisfy this check. Validation checks the resulting class-local value and does not count assignments. See [open specification questions](/appendix/review/open-spec-questions).
 - **R2.** `AssetOptions.profile` MUST be an `AssetProfile`; `subject`, `coverage` and `basis` MUST be non-empty strings, and `authority` MUST be an `AssetAuthority`.
 - **R3.** `AssetOptions.name` MUST default to the snake-case class name and MUST be unique within a build; a duplicate asset key MUST be refused.
-- **R4.** `AssetOptions.layout`, `meaning`, `governance`, `website`, `version` and `name` MUST be optional; an asset that supplies only a profile MUST be legal.
+- **R4.** `AssetOptions` MUST receive both `profile` and `meaning`. Pass a `Meaning` or explicitly pass `meaning=Omitted`; a profile alone is insufficient. `layout`, `governance`, `website`, `version` and `name` are optional. See [Meaning R20](/appendix/spec/meaning) and [open specification questions](/appendix/review/open-spec-questions).
 - **R5.** `AssetLayout` MUST be descriptive metadata: `kind`, `locator`, `format`, `selector`, `partition_by`, `members` and `properties` MUST NOT prove that a relation exists or that a resource is readable.
 - **R6.** A source relation that reads an asset MUST be declared `SourceRelation[AssetT]`; the declaration MUST carry an `AssetRef`, one asset MAY back many source relations, and a relation without a logical asset MUST be refused.
 - **R7.** `DuckDbSourcePlanner` MUST resolve a relation in the order `members[relation]`, then `selector`, then `locator`; a relative member MUST be joined to `locator` and an absolute member MUST be used unchanged.
@@ -48,7 +48,7 @@ evidence:
 | Name | Meaning |
 | --- | --- |
 | `Asset` | Base class for one logical unit of source data. |
-| `AssetOptions` | One asset's profile plus optional layout, meaning, governance and identity metadata. |
+| `AssetOptions` | An asset's profile and meaning or explicit `Omitted`, plus optional layout, governance and identity metadata. |
 | `AssetProfile` | Required statement of subject, coverage, authority and basis. |
 | `AssetAuthority` | `primary`, `derived`, `reference` or `inferred` relation to the claims. |
 | `AssetLayout` | Descriptive locator metadata; not an access contract. |

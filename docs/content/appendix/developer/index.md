@@ -7,10 +7,8 @@ order: 10
 status: normative
 verified: 2026-11-10
 sources:
-  - docs/content/appendix/developer/index.md
   - AGENTS.md
-  - ARCHITECTURE.md
-  - FRAMEWORK_STATE.md
+  - docs/content/appendix/developer/system-design.md
 ---
 
 ## In this section

@@ -63,10 +63,10 @@ This page is the redirect and parity map for the docs replacement. `docs/` now c
 | `docs/reference/glossary.md` | /appendix/reference/glossary | Rewrite |
 | `README.md` | / | Keep; repository entry |
 | `AGENTS.md` | /appendix/developer/index | Keep; governance |
-| `ARCHITECTURE.md` | /appendix/developer/system-design | Merge |
-| `FRAMEWORK_STATE.md` | /appendix/review/verification | Merge |
-| `DESIGN_ISSUES.md` | /appendix/review/limits | Merge |
-| `specs/README.md` | /appendix/developer/index | Merge |
+| `ARCHITECTURE.md` | [System design](/appendix/developer/system-design) | Retired |
+| `FRAMEWORK_STATE.md` | [Verification](/appendix/review/verification) | Retired |
+| `DESIGN_ISSUES.md` | [Limits](/appendix/review/limits) | Retired |
+| `specs/README.md` | [Developer interfaces](/appendix/developer/index) | Retired |
 | `specs/semantics-and-graph.md` | /appendix/spec/meaning | Merge; exact reference at /appendix/reference/annotations |
 
 ## Details
@@ -77,12 +77,11 @@ This page is the redirect and parity map for the docs replacement. `docs/` now c
 - `README.md` stays as the repository entry point and links to the KB.
 - `AGENTS.md` stays because it governs agents, not user knowledge.
 - Public docstrings stay because `tests/test_public_docstrings.py` enforces them; the KB links to the API surface and reference.
-- `ARCHITECTURE.md`, `FRAMEWORK_STATE.md` and `DESIGN_ISSUES.md` are merged into the KB pages above; `specs/README.md` points to the canonical developer docs and does not duplicate them.
 
 ### Replacement status
 
 1. `docs/` is the one content root in `kg-build-system`; the builder reads it directly.
-2. The builder lives in `docs/` inside this repository; it builds `../docs`. No sibling repository is required.
+2. The Quartz builder lives in `docs/` and reads `docs/content/` from this checkout.
 3. The build gate is `uv run pytest -q`, `uv run pyright`, `./docs/check.sh` and `./docs/build.sh`.
 4. Redirects for every row above are the remaining host step. A redirect may be a static HTML page or a host rule; a bare 404 is not a replacement.
 5. `README.md`, `AGENTS.md`, `STYLE.md` and the verification section are updated; the review surface is the book and `/appendix/spec/`, `/appendix/developer/` and `/appendix/review/`.
@@ -93,4 +92,3 @@ This page is the redirect and parity map for the docs replacement. `docs/` now c
 
 - Examples in the book chapters are checked against the API; the source tests remain the executable truth.
 - `docs/content/spec-map.yml` names the owning spec for each source area. A changed-files CI check is the remaining automation: it should fail when a mapped source changes and its spec page does not.
-- The builder is still a separate repository in this checkout. The content is in the framework repository; the builder is pinned by commit or moved as one unit.

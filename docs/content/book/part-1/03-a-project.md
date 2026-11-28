@@ -112,19 +112,23 @@ Because discovery imports code, import-time side effects run. A module that open
 
 ## The linker decides what the build contains
 
-Discovery is broad: every public value in every module is a candidate. Linking is narrow: only the reachable closure becomes the blueprint.
+Discovery finds candidates. Linking turns the closure of the selected roots into the blueprint. In the default build, all supported languages are root languages.
 
 The linker indexes every declaration by key within its language. It selects roots; by default the roots are every language, so the binding, data, topology, asset and expression declarations are all eligible starting points. It walks the direct references from each root, expands the closure and orders the reached declarations dependencies-first. Each reached declaration is transcribed once, and the assembled model is validated.
 
-The reachable set is easiest to see from a binding. `site_binding` targets `SiteNode` and reads `SitesSourceRelation.row_source()`. Following those references reaches `SiteNode`, its property slots and its parent category; it reaches `SitesSourceRelation`, its nested `Premises` struct and the `Estate` asset the relation names. The binding itself is reached because it is a public value in the namespace. A source relation that no binding reads and no derived relation references is not reached, even though it is defined and importable. The blueprint is the subgraph the build uses, not a dump of the project.
+The reachable set is easiest to see from a binding. `site_binding` targets `SiteNode` and reads `SitesSourceRelation.row_source()`. Following those references reaches `SiteNode`, its property slots and its parent category; it reaches `SitesSourceRelation`, its nested `Premises` struct and the `Estate` asset the relation names. If only bindings are selected as roots, an unreferenced source stays outside that closure. The default namespace build also roots data declarations, so it can include the same unreferenced source in the blueprint.
 
 The reference project has five source relations and two derived relations. Every one is read by at least one binding or by a derived relation, so all seven enter the blueprint. All fourteen bindings enter. The two categories enter because concrete components descend from them. The asset enters because the source relations name it. The graph declaration enters as the root of the record axis.
 
-This is why a declaration can be valid and still absent from a build. Defining a node no binding targets, or a source relation no binding reads, adds a candidate to the project but not a record to the output. The build does not warn about unused candidates; reachability is the rule, and a whole-namespace build is not a lint pass.
+Blueprint membership does not imply record production. A node with no binding can appear in the blueprint without producing records. An unused source can appear there without being read by a workflow step.
 
 A namespace may declare at most one `Graph`. Zero is legal, but then the project states no reason for the graph it builds; the reference project declares one. Two graph declarations are refused when the namespace is linked. The graph declaration is the only declaration with a project-wide scope; every other declaration enters as a root or through a reference from the reachable set.
 
 Uniqueness is checked before reachability. Two declarations in one language that compute the same key are refused even if neither is reachable. A project cannot hide a duplicate by leaving it unbound.
+
+To start a project from an OpenCode workspace, see the
+[OpenCode plugin](/appendix/reference/opencode-plugin). It scaffolds the same
+project layout and uses the same `kbs` commands.
 
 ## One namespace is one project
 
@@ -171,7 +175,7 @@ class Estate(Asset):
 
 The decorator is inert. It validates its options and stores them on the class; it performs no I/O, calls no provider and writes no file. The options are not `AssetOptions` fields and never enter the blueprint. The asset model stays the source contract; generation is a frontend that reads a schema once and writes declarations.
 
-`kbs generate` is the only console command. It scans the project for contract requests, asks each provider to observe its source and writes the resulting declarations.
+`kbs generate` scans the project for generation requests and writes declarations. Providers observe sources for requests whose products need to be regenerated.
 
 ```console
 kbs generate --project .

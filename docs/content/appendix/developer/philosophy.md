@@ -67,7 +67,7 @@ A DTO is a member of the blueprint or the workflow plan. A value outside those t
 | Kind | Example | Serialised | Owner |
 | --- | --- | --- | --- |
 | Blueprint DTO | `GraphBlueprint`, `DataPartDTO`, `RowJoinDTO` | yes | the interpreter and the graph languages |
-| Plan DTO | `WorkflowPlan`, `Step`, `Instruction` | yes | `appendix/kernel/model/public/workflow.py` |
+| Plan DTO | `WorkflowPlan`, `Step`, `Instruction` | yes | `kg_build_system/kernel/model/public/workflow.py` |
 | In-memory model | a linked blueprint, a symbol value, a render input | no | the consuming service |
 | In-memory plan | a relation plan, an engine-neutral join plan | no | a planner |
 | In-memory result | a workflow report, an executor outcome | no | the runtime |

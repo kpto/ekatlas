@@ -134,7 +134,7 @@ Generated files carry a header naming the request and the fingerprint and saying
 
 ## Check, regenerate and watch answer different questions
 
-`kbs` has one command: `kbs generate`. `compile` and `execute` are Python calls, not console commands. The command writes declarations; it does not read graph data, compile a plan or execute a build.
+`kbs generate` writes declarations before a build. `kbs workflow` compiles a plan, and `kbs run` compiles and executes it. Their Python counterparts are `compile` and `execute`.
 
 ```console
 kbs generate --project .

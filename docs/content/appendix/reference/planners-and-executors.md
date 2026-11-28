@@ -167,10 +167,10 @@ The published value is `ConflictingNonNullValuesReport`, whose `findings` tuple 
 **`FilePlanner`.**
 
 ```python
-FilePlanner(FileConfiguration(relative_path: str))
+FilePlanner(FileConfiguration(relative_path: str, opening: str | None = None, name: str | None = None))
 ```
 
-Emits one deferred step that reads `ArtifactPattern.of("core", "graph", "**")` and publishes `file/write_result` with `nodes`, `edges` and `location`. The executor writes one JSON object per line to `relative_path`, resolved beneath the output directory. The path must be non-empty, relative, and must not contain `..`.
+Emits one deferred step that reads `ArtifactPattern.of("core", "graph", "**")` and may select a producer opening with `opening`. The default component and step names are `file` and `write.graph`. If supplied, `name` distinguishes the component as `file.<name>`; the step name uses `name`, then `opening`, then `graph` as its suffix. The publication is `<component>/write_result`, with `nodes`, `edges` and `location`. The executor writes one JSON object per line to `relative_path`, resolved beneath the output directory. The path must be non-empty, relative, and must not contain `..`.
 
 Each record contains `build_key`, `type` (the component's logical name), `kind` (`"node"` or `"edge"`) and the component's properties. An edge also carries `source_build_key` and `target_build_key`. A record that has not passed through a merging step also carries `_kg_binding_symbol`. Property keys are sorted.
 

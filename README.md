@@ -118,6 +118,11 @@ pages.
 
 See [Iteration ledger](docs/content/appendix/reference/iteration.md).
 
+See the [design viewer](docs/content/appendix/reference/design-viewer.md),
+[iteration console](docs/content/appendix/reference/iteration-console.md), and
+[OpenCode plugin](docs/content/appendix/reference/opencode-plugin.md) references
+for their workflows and options.
+
 ## Authoring model
 
 - `Selection[T]` is the single authoring type; `NullableSelection[T]` is the
@@ -167,11 +172,11 @@ See [Iteration ledger](docs/content/appendix/reference/iteration.md).
 - Developer documentation starts at `docs/content/appendix/developer/index.md`.
 - The content and its builder are both under `docs/`:
   `./docs/build.sh`.
-- The implementation map is `ARCHITECTURE.md`.
-- Reviewer state and design limits are `FRAMEWORK_STATE.md` and
-  `DESIGN_ISSUES.md`.
-- `specs/README.md` points at the canonical developer docs and states the model
-  and service boundaries.
+- [System design](docs/content/appendix/developer/system-design.md) maps the
+  packages and their interfaces.
+- [Limits](docs/content/appendix/review/limits.md) and
+  [Open specification questions](docs/content/appendix/review/open-spec-questions.md)
+  cover design boundaries and decisions awaiting review.
 
 ## Verification
 
@@ -181,8 +186,8 @@ uv run pyright
 ./docs/check.sh && ./docs/build.sh
 ```
 
-Current verification: 455 tests passed, 2065 subtests; pyright 0 errors; the reference build passes; the Open Targets project is external; the
-Quartz documentation build passes.
+See [Verification](docs/content/appendix/review/verification.md) for dated
+results and the source commit they describe.
 
 The framework is experimental; the guide describes the current model, not a
 compatibility promise.

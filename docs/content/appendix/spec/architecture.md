@@ -10,7 +10,7 @@ status: normative
 verified: 2026-11-15
 sources:
   - AGENTS.md
-  - ARCHITECTURE.md
+  - docs/content/appendix/developer/system-design.md
   - kg_build_system/kernel/
   - kg_build_system/distribution/
   - tests/test_architecture.py
@@ -30,9 +30,9 @@ evidence:
 - **R1.** The kernel MUST remain domain-agnostic: it MUST use toolchain vocabulary and MUST NOT import `distribution`, SQL, DuckDB, or `generation`.
 - **R2.** The distribution MUST own the graph domain. Graph, blueprint, node, edge, binding, source relation, derived relation, asset and meaning vocabulary belongs there, not in the kernel.
 - **R3.** Every framework leaf MUST use the zones it needs under `model/{public,internal,_private}` and `service/{public,internal,_private}`. An empty zone MUST be deleted, not kept as a marker.
-- **R4.** A package `__init__.py` MUST be a facade: docstring, imports, and `__all__` only, with no business logic.
-- **R5.** A package MUST import another package's `public` or `internal` zone and MUST NOT import its `_private` zone.
-- **R6.** `service.internal` MUST delegate to `service._private` through a function-local import. An eager private import MUST be absent.
+- **R4.** A package `__init__.py` MUST be a facade: docstring, imports, `__all__` and import machinery such as lazy exports, without business logic.
+- **R5.** Cross-package imports use exposed facade or zone interfaces and MUST NOT import another package's `_private` zone. Architecture tests permit sibling facade imports on the edges they check.
+- **R6.** A `service.internal` wrapper SHOULD delegate to `service._private` through a function-local import. The guard checks direct eager imports from leaf `service/internal/__init__.py`; it does not rule out indirect eager imports. See [Open specification questions](/appendix/review/open-spec-questions#planning-execution-and-extensions).
 - **R7.** The inner dependency spine MUST hold: languages import the kernel; the interpreter imports languages and the kernel; modules import the interpreter, languages, `distribution.model`, `distribution.service`, and the kernel.
 - **R8.** The outer dependency spine MUST hold: generation imports the kernel and the asset language; `api` imports the distribution and the kernel; the CLI imports generation and `api`.
 
@@ -40,8 +40,8 @@ evidence:
 
 | Evidence | Proves |
 | --- | --- |
-| `tests/kernel/test_import_isolation.py` | Importing the kernel loads no distribution package, SQL module, or DuckDB. |
-| `tests/test_architecture.py` | Leaf inventory, public and internal visibility, function-local private imports, and the dependency spine. |
+| `tests/kernel/test_import_isolation.py` | Importing the kernel loads no distribution package or DuckDB. |
+| `tests/test_architecture.py` | Named boundary and visibility checks, including direct private imports in internal service initializers. |
 | `tests/test_layout.py` | Every leaf has a facade, visibility zones are not empty markers, and private code respects model and service direction. |
 | `tests/test_facades.py` | `__init__.py` contains import machinery only, and the export table resolves. |
 
@@ -57,7 +57,7 @@ evidence:
 | `service.public` | zone | Thin authoring and service wrappers over public model and internal service. |
 | `service.internal` | zone | Service interfaces and adapters; private delegation is function-local. |
 | `service._private` | zone | Implementation code; may import model data and other private service code. |
-| `__init__.py` | facade | Docstring, imports, and `__all__` only. |
+| `__init__.py` | facade | Import and re-export machinery without business logic. |
 | dependency spine | directed edges | The inner and outer edges named in R-7 and R-8. |
 
 ## Limits

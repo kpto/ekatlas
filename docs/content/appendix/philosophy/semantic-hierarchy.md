@@ -37,7 +37,7 @@ what the graph asserts                  what the domain contains
 
 The graph purpose is the root of the record axis only. It does not become the parent of a relation purpose. A relation used by two graphs keeps one domain meaning; what changes is the binding that makes it relevant to each graph.
 
-A published relation states a contract. A `DerivedRelation` always states one; a `SourceRelation` may omit it until a binding reads it directly, and then it states one too. `Definition` states the grain and the identity. `Meaning` states the domain purpose, contextless claims and the limitations of that purpose. A field carries its own `FieldDefinition`; name, type and provenance are derived. A `Stage` is private inside a derived-relation package: it composes intermediate rows and carries a definition but no contract meaning. A binding never reads a stage.
+A `DerivedRelation` always states a contract. A `SourceRelation` may omit it; direct binding makes the omission a review finding. `Definition` states grain and identity. `Meaning` states the domain purpose, contextless claims and limitations. A `FieldDefinition` belongs on its field; name, type and provenance are derived. A `Stage` is private inside a derived-relation package: it composes intermediate rows and carries a definition without contract meaning.
 
 ## Rules
 

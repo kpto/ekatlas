@@ -86,7 +86,7 @@ Runtime values do not carry between runs. A second run creates a new bus, a new 
 
 The runtime schedules by dependency, not by the plan's step order. A step is ready when every producer of every taken input has completed. All ready steps form a wave. Steps in one wave run one at a time, in plan order.
 
-The site chain is four waves: `source.sites`, then `binding.6`, then `aggregate.site`, then `write`. The file step is last not because it appears last in the plan but because its inputs come from every graph-record producer, including the site aggregate. If another node had a longer chain, the file step would wait for that chain too.
+The site chain ends at the file writer, whose default step name is `write.graph`. Its dependencies include the site aggregate and the other graph-record inputs. If another node had a longer chain, the file step would wait for that chain too.
 
 Execution is not parallel. There is no thread pool and no concurrent SQL. The wave structure states ordering, not concurrency. It also gives a clear failure boundary: when a step in a wave is disrupted, the next wave sees the disruption and its dependants can be skipped without running.
 
@@ -168,7 +168,7 @@ file_result = next(
     artifact for artifact in report.published_artifacts
     if artifact.type.namespace == "file"
 )
-print(file_result.opening)              # file/write/output/result
+print(file_result.opening)              # file/write.graph/output/result (default writer)
 print(file_result.value["nodes"])       # 21
 print(report.succeeded)                 # True
 print(report.unresolved_failures)       # ()

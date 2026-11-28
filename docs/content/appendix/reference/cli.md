@@ -34,14 +34,11 @@ perspective: reference
 | `kbs run --project PATH [--output-directory PATH]` | Compile and execute; exit `0` when the report succeeds and `1` otherwise. |
 | `kbs generate ...` | Generate or check edit-time declaration products. |
 | `kbs view ...` | Serve the bundled design viewer for a plan, blueprint or snapshot. |
-| `kbs up --project PATH` | Serve the console and the design viewer on one host and open both pages. It is the shortcut for the two surfaces; `kbs console` serves the same host but opens only the console. |
-| `kbs console --dev` | Run the source dev servers for both frontends behind the kbs proxy. |
+| `kbs console ...` | Serve the iteration console and design viewer on one host and open the console. |
+| `kbs up ...` | Serve the same host as `kbs console` and open both pages. |
 
 The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
 console are a separate surface: [Iteration ledger](/appendix/reference/iteration).
-`kbs up` starts that host and opens both the console and the design viewer.
-It serves the console on the first free port from `8000`; a named
-`--port` is used as given and reports an error when it is taken.
 
 ## `kbs generate`
 
@@ -69,43 +66,36 @@ kbs generate --project . --watch --debounce 500
 
 ## `kbs view`
 
-`kbs view` serves the design viewer for one project artifact. A wheel ships the
-static viewer build under `kg_build_system/viewer_dist`. A source checkout
-commits the same build under `viewer/design/out`, so a clone serves it without
-Node:
-
-```console
-kbs view --snapshot path/to/snapshot.json
-```
-
-To edit the viewer, run `cd viewer && npm ci` and use its dev server directly;
-after changing it, rebuild the committed export with
-`npm run build:static --workspace design`.
-
-The command serves the viewer at `/` and the snapshot at `/snapshot`, and opens
-the viewer. Node is not required at runtime.
+`kbs view` opens the design viewer at `/` and serves one project artifact at
+`/snapshot`.
 
 | Flag | Effect |
 | --- | --- |
-| `--snapshot PATH` | Workflow plan, blueprint, viewer snapshot or gzip of one. Defaults to `build/workflow_plan.json`. |
+| `--snapshot PATH` | Workflow plan, blueprint, viewer snapshot or gzip of one. Defaults to a search starting with `build/workflow_plan.json` in the working directory. Fails when there is no readable snapshot. |
 | `--title TEXT` | Display title for a bare workflow plan or blueprint. |
 | `--host ADDRESS` | Bind address; defaults to `127.0.0.1`. |
-| `--port PORT` | Port to serve on; defaults to the first free port from `8001`. |
+| `--port PORT` | Bind to the given port. Defaults to the first free port from `8001` in static mode, or from `8000` with `--dev`. |
 | `--dev` | Run the viewer source dev server behind kbs instead of the static export. |
 | `--no-open` | Do not open a browser. |
+| `-h`, `--help` | Print command help and exit. |
 
-`kbs view` serves the snapshot at `/snapshot`. It never falls back to a bundled
-sample: with no `--snapshot` and no `build/workflow_plan.json`, it exits with an
-error and asks for a plan.
+## `kbs console` and `kbs up`
 
-The static command does not start Next and knows nothing about the viewer
-source.
+Both serve the iteration console at `/console/` and the design viewer at `/`.
+`kbs console` opens only the console; `kbs up` opens both pages.
 
-A wheel packages the committed `viewer/design/out` and needs no Node. Set
-`KBS_BUILD_VIEWER=1` to rebuild it before packaging; that path runs `npm ci` and
-`npm run build:static`. `KBS_SKIP_VIEWER_INSTALL=1` reuses `viewer/node_modules`,
-and `KBS_NPM` selects an npm executable. `KBS_SKIP_VIEWER_BUILD=1` forces the
-committed export even when a build was requested.
+| Flag | Effect |
+| --- | --- |
+| `--project PATH` | Project directory; defaults to `.`. |
+| `--snapshot PATH` | Workflow plan, blueprint, viewer snapshot or gzip of one. Defaults to a search starting with the project's `build/workflow_plan.json`. Serves an empty snapshot if none can be read. |
+| `--host ADDRESS` | Bind address; defaults to `127.0.0.1`. |
+| `--port PORT` | Bind to the given port. Defaults to the first free port from `8000`. |
+| `--dev` | Run both source dev servers behind kbs instead of serving the static exports. |
+| `--no-open` | Do not open a browser. |
+| `-h`, `--help` | Print command help and exit. |
+
+See [Serving and developing the viewers](/appendix/reference/serving-viewers)
+for snapshot lookup order, dev setup, and building and packaging both apps.
 
 `compile` and `execute` are Python calls, not console commands. Use `compile` to turn a blueprint into a plan and `execute` to run it; the calls are listed on [API surface](/appendix/reference/api) and walked through on [Generation](/book/part-2/09-generation).
 
@@ -126,4 +116,4 @@ committed export even when a build was requested.
 
 The command writes log lines to standard output with a timestamp, level and message. A failed single pass logs the generation error and returns `1`; a failed initial watch pass is logged before the watcher starts. A watch session catches Ctrl+C and returns `0`; an invalid edit during a watched pass is logged without stopping the watcher.
 
-The absence of a build command is deliberate: a build is a composition of public Python calls, not a CLI mode. For the command that produces records, read [Execute](/book/part-3/03-execution-and-outputs); for the command that writes declarations, read [Generation](/book/part-2/09-generation).
+`kbs run` compiles and executes the workflow declared in the project manifest. See [Executing and publishing](/book/part-3/03-execution-and-outputs) for graph outputs and [Generating declarations](/book/part-2/09-generation) for the separate edit-time command.

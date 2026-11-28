@@ -9,7 +9,7 @@ sources:
   - AGENTS.md
   - STYLE.md
   - docs/content/appendix/developer/index.md
-  - FRAMEWORK_STATE.md
+  - docs/content/appendix/review/verification.md
   - README.md
 ---
 

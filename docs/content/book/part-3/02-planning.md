@@ -37,7 +37,7 @@ The site reactions cross three components. This is a reaction trace, not a task 
 | `source.sites` | `duckdb` | `source_relation/duckdb` | — | `core/data/table/sites` |
 | `binding.6` | `core` | `sql/duckdb` | `core/data/table/sites` | `core/binding/site/6` |
 | `aggregate.site` | `core` | `aggregate/duckdb` | `core/binding/site/6` | `core/graph/node/site` |
-| `write` | `file` | `file/default` | `core/graph/**` | `file/write_result` |
+| `write.graph` | `file` | `file/default` | `core/graph/**` | `file/write_result` |
 
 The binding step's name is `binding.<index>`, where the index is the binding's position in the blueprint. The index is a plan detail, not a graph identity; the artifact type is what names the component (`binding.site`). Nothing in the file target knows how many bindings produced the site stream.
 

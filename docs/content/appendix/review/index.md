@@ -8,7 +8,7 @@ verified: 2026-11-10
 sources:
   - AGENTS.md
   - docs/content/appendix/developer/
-  - FRAMEWORK_STATE.md
+  - docs/content/appendix/review/verification.md
 ---
 
 <div class="kb-section-head">
@@ -32,6 +32,7 @@ sources:
 | [Decisions](/appendix/review/decisions) | Which dated decision governs this page? |
 | [Verification](/appendix/review/verification) | What was measured on this checkout, and where do docs disagree? |
 | [Drift](/appendix/review/drift) | Which claims have outlived their sources? |
+| [Open specification questions](/appendix/review/open-spec-questions) | Which observed behaviors still need a contract decision? |
 | [Design notes](/appendix/review/design-notes) | Why does this book look and read the way it does? |
 
 ## Pages

@@ -27,12 +27,12 @@ evidence:
 
 ## Requirement
 
-- **R1.** Execution MUST build an exact-kind map from executor declarations; a duplicate instruction kind MUST be refused.
-- **R2.** A plan instruction kind with no executor MUST be refused before any step runs.
+- **R1.** `Toolchain.execute` MUST build an exact-kind map from executor declarations and refuse duplicate instruction kinds.
+- **R2.** `Toolchain.execute` MUST refuse a plan kind without an executor before any step runs. Direct `WorkflowRuntime.execute` takes the map and checks the kind at dispatch.
 - **R3.** Every run MUST create a fresh `EventBus` and `ResourceRegistry`; providers MUST open resources on `PipelineStarted` and close them on `PipelineFinished` or `PipelineHalted`.
 - **R4.** Each executor MUST receive one `ResourceView` containing exactly the resource types it declares.
-- **R5.** `SUCCEEDED` and `WARNING` MUST be continuable; `FAILED` and `SKIPPED` MUST disrupt downstream steps. A step failure MUST become an outcome, not escape as an exception.
-- **R6.** A listener error MUST propagate and halt the run.
+- **R5.** `SUCCEEDED` and `WARNING` MUST be continuable; `FAILED` and `SKIPPED` MUST disrupt downstream steps. The runtime converts ordinary executor exceptions to outcomes; configuration, event delivery and outcome validation can raise.
+- **R6.** The event bus records the first listener error and interrupts delivery. The runtime attempts to emit `PipelineHalted` when an error escapes the run. Cleanup after interrupted delivery and logging errors caught inside executors are [open questions](/appendix/review/open-spec-questions#planning-execution-and-extensions).
 - **R7.** Steps MUST run in sequential dependency waves; steps in one wave MUST run one at a time in plan order.
 - **R8.** The report MUST carry `published_artifacts`, `recovered_failures`, `unresolved_failures` and `provenance`; `succeeded` MUST be true only when no unresolved failure reaches a publishing step.
 - **R9.** `execute` MUST write `workflow_plan.json` before execution and `build_report.json` only after a successful return.
@@ -62,7 +62,7 @@ evidence:
 
 - `succeeded` does not prove that every step succeeded; `recovered_failures` may be non-empty.
 - A failure in a branch that reaches no publishing step is classified as recovered.
-- A run that raises leaves `workflow_plan.json` but not `build_report.json`, including a listener error.
+- A raising execution does not write a new `build_report.json`; it can leave a previous report in a reused destination.
 - Execution is not parallel. Steps run one at a time in dependency waves.
 - Only publications appear in `published_artifacts`; ordinary outputs stay internal to the run.
 - A plan runs only where an executor exists for every exact instruction kind. There is no migration path.

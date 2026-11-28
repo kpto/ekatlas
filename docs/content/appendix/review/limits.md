@@ -6,11 +6,10 @@ order: 30
 status: normative
 verified: 2026-11-10
 sources:
-  - DESIGN_ISSUES.md
   - AGENTS.md
   - docs/content/appendix/reference/planners-and-executors.md
   - kg_build_system/distribution/modules/conflict_validation/
-  - FRAMEWORK_STATE.md
+  - docs/content/appendix/framework/index.md
 subject: verification
 perspective: review
 ---
@@ -54,7 +53,6 @@ A limit is a product boundary stated where a consumer meets it: the code refuses
 | Merge | Build-key groups, `min()` per property, explicit scope | current algorithm | Another planner. |
 | Conflict checks | Blind to null-vs-value, endpoints, `_kg_binding_symbol`, unbound components, extra columns | current algorithm | A new planner. |
 | Neo4j | Export-only Parquet and import script | current algorithm | Another output module. |
-| CLI | `kbs generate` only | interface limit | Compose Python calls; a new frontend adds commands. |
 | Versioning | No schema version, plan or blueprint migration | not implemented | Versioned codec envelope; no compatibility promise. |
 | Undirected edges | Directed `Edge[Source, Target]` only | model rule | Reify the assertion or add a language declaration kind; a model change. |
 | Download/ingest | No network acquisition step | not implemented | `ResourceProvider` + executor, or an external script for reproducibility. |

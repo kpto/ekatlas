@@ -28,8 +28,8 @@ Those statements are declarations. A source relation states which source fields 
 
 ```python
 from kg_build_system import (
-    Field, Node, NodeValues, Omitted, PropertySlot, SourceRelation, field,
-    node_binding, property,
+    BindingOptions, Field, Limitation, Meaning, Node, NodeValues, Omitted,
+    PropertySlot, Purpose, SourceRelation, field, node_binding, property,
 )
 from reference_project.asset.estate import Estate
 
@@ -50,10 +50,18 @@ site_binding = node_binding(
         build_key=row.site_id.alter_rows().drop_null(),
         properties=Site(name=row.site_name.default_to("Unnamed site")),
     ),
+    options=BindingOptions(meaning=Meaning(purpose=Purpose(
+        "Identify named estate sites from the site register, one record per "
+        "row with a site identifier, keyed by that identifier.",
+        limitations=(Limitation(
+            "Rows without an identifier are excluded; the fallback name "
+            "does not come from the register.",
+        ),),
+    ))),
 )
 ```
 
-The snippet contains four different kinds of statement. `SourceRelation[Estate]` says the rows come from the estate asset. The two fields say the relation exposes an identifier and a display name, each with a value type. `Site` says a published site record has a name. The binding says the identifier is the build key and the name is a property, with an explicit fallback for a missing display value. The identity, the source contract and the mapping are all visible without a query.
+The snippet contains four different kinds of statement. `SourceRelation[Estate]` says the rows come from the estate asset. The two fields say the relation exposes an identifier and a display name, each with a value type. `Site` says a published site record has a name. The binding states its purpose, uses the identifier as the build key and gives the name an explicit display fallback. The source has no standalone relation contract in this small example.
 
 The split matters when something changes. If the source renames a column, the source relation changes and the node can stay. If the graph needs a new property, the node and binding change and the source contract can stay. A script fuses those decisions into one expression; declarations keep them separable. That is the practical meaning of designing the record before choosing the rows that supply it.
 

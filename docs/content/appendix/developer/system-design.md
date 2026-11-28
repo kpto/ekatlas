@@ -7,8 +7,8 @@ order: 30
 status: normative
 verified: 2026-11-10
 sources:
-  - docs/content/appendix/developer/system-design.md
-  - ARCHITECTURE.md
+  - kg_build_system/kernel/
+  - kg_build_system/distribution/
   - kg_build_system/kernel/service/public/pipeline.py
   - kg_build_system/kernel/model/public/events.py
   - kg_build_system/api.py
@@ -26,7 +26,7 @@ The kernel model is opaque `ModelT`; it never reads an instruction payload or ar
 
 ```text
 kg_build_system/
-  appendix/kernel/
+  kernel/
     model/public/{key,language,symbol,workflow,runtime,events}.py, types/
     model/internal/{json.py,types/dto.py}, model/_private/types/
     service/public/{pipeline,runtime}.py

@@ -10,7 +10,7 @@ order: 160
 status: normative
 verified: '2026-11-11'
 sources:
-- FRAMEWORK_STATE.md
+- docs/scripts/kb.py
 - pyproject.toml
 - kg_build_system/kernel/model/public/runtime.py
 - kg_build_system/api.py

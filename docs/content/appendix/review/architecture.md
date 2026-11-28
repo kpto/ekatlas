@@ -7,7 +7,7 @@ status: normative
 verified: 2026-11-10
 sources:
   - AGENTS.md
-  - ARCHITECTURE.md
+  - docs/content/appendix/developer/system-design.md
   - kg_build_system/kernel/
   - kg_build_system/distribution/
   - tests/test_architecture.py

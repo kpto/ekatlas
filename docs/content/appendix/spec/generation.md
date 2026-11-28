@@ -17,7 +17,8 @@ sources:
 evidence:
   - tests/test_codegen_discovery.py
   - tests/test_reference_build.py
-  - docs/content/appendix/reference/generation.md
+  - tests/test_generation_request.py
+  - tests/test_codegen_rendering.py
 ---
 
 <!-- BEGIN GENERATED:views -->
@@ -29,12 +30,12 @@ evidence:
 - **R1.** `@asset_generation(AssetGenerationOptions(...))` MUST be inert. It MUST validate and store the request without reading a source, invoking a provider, or writing a file.
 - **R2.** The decorator MUST sit on a module-level `Asset` subclass with exactly one base, and its options MUST name exactly `provider`, `configuration`, and `package`.
 - **R3.** Discovery MUST be a static LibCST scan. It MUST NOT import the author module, and it MUST parse only files whose text contains `asset_generation`.
-- **R4.** A provider MUST declare `ID`, `VERSION`, and `CONFIG_TYPE`, and MUST implement async `generate(context)` returning one `GeneratedPackage`.
-- **R5.** `InferDataContractProvider` MUST keep `VERSION = "8"` and MUST accept `DataContractInferenceConfig` as its configuration type.
+- **R4.** A provider MUST declare `ID`, `VERSION`, and `CONFIG_TYPE`, and MUST implement async `generate(context)` returning `GeneratedDeclarations`. The built-in provider returns a `GeneratedPackage` render model.
+- **R5.** `InferDataContractProvider` MUST accept `DataContractInferenceConfig`; its `VERSION` participates in the request fingerprint.
 - **R6.** The product MUST be `<package>/<asset>`, where the asset name is `AssetOptions.name` or the class name in snake case. Its import MUST be `<package>.<asset>`.
 - **R7.** The generated product MUST be owned through `.kbs-generation.json`. A modified owned file MUST refuse the pass, and unrecognized content MUST NOT be overwritten.
 - **R8.** A generated `__init__.py` MUST be a facade: imports and `__all__` only, no declaration. A generated `SourceRelation` MUST be one module per relation; a `SourceRelationGroup` MUST be declared in `group.py`. The renderer MUST refuse a declaration in an initializer.
-- **R8.** `--check` MUST write nothing and MUST exit `0` for `CURRENT` or `CHANGED` and `1` for `STALE` or a failure. `--regenerate` MUST re-observe every source.
+- **R11.** `--check` MUST write no generated product and MUST exit `0` for `CURRENT` or `1` for `STALE` or a generation failure. Current products need no observation; pending requests can invoke their providers. `--regenerate` MUST force observation for every request.
 - **R9.** `--watch` MUST NOT be combined with `--check` or `--regenerate`.
 - **R10.** Observation MUST be provenance: every generated source field MUST render `Field[T]`, and the build MUST NOT invoke generation.
 
@@ -42,9 +43,10 @@ evidence:
 
 | Evidence | Proves |
 | --- | --- |
-| `tests/test_codegen_discovery.py` | Inert decorator, static discovery, provider identity, and ownership refusal. |
+| `tests/test_generation_request.py` | The decorator stores the request and refuses invalid options or classes. |
+| `tests/test_codegen_discovery.py` | Static discovery, product paths and source field types. |
+| `tests/test_codegen_rendering.py` | Facade and group rendering rules; `check=True` reports altered and orphaned products as stale. |
 | `tests/test_reference_build.py` | Generated source compiles as ordinary handwritten declarations. |
-| `docs/content/appendix/reference/generation.md` | The CLI flags, provider protocol, and request model. |
 
 ## API
 
@@ -55,8 +57,8 @@ evidence:
 | `Provider` | Typed provider base with identity and async generation. |
 | `ProviderGenerationConfig` | Frozen, strict configuration base. |
 | `ProviderContext` | Project, request path, asset identity, and validated config. |
-| `GeneratedPackage` | Files, nullability notes, and source digest returned by a provider. |
-| `InferDataContractProvider` | Builtin schema-observation provider, version `8`. |
+| `GeneratedDeclarations` | Internal provider result protocol: files, nullability notes, and source digest. |
+| `InferDataContractProvider` | Built-in schema-observation provider. |
 | `DataContractInferenceConfig` | Builtin mode, layout, source, and override configuration. |
 | `discover` / `discover_file` | Static request discovery for a project or one file. |
 | `generate` / `watch` | Desired-state pass and declaration watcher. |

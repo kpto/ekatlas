@@ -27,7 +27,7 @@ evidence:
 
 ## Requirement
 
-- **R1.** Every pipeline identity MUST be a role type over `Key`, and a `Key` MUST be a tuple of string segments. A formatted display string MUST NOT be parsed back into an identity.
+- **R1.** `StepId`, `OpeningId`, `ArtifactType`, `ArtifactPattern` and `InstructionKind` carry role-specific `Key` values. A `Key` is a tuple of string segments; a formatted display string MUST NOT be parsed back into one. A standalone `Component.id` is a string.
 - **R2.** `SymbolRef` MUST pair one language name with one `Key`. A typed reference MUST wrap a `SymbolRef`, and its document MUST be `[language, role, *key segments]`.
 - **R3.** `StepId` MUST contain exactly one component id and one step name. `Component.version` MUST NOT enter the `StepId`, and a dotted name MUST remain one key segment.
 - **R4.** `OpeningId` MUST include direction, step, and opening name, so an input and an output with one name remain distinct.
@@ -35,7 +35,7 @@ evidence:
 - **R6.** `InstructionKind` MUST contain exactly one operation and one engine and MUST compare by exact equality.
 - **R7.** A binding identity digest MUST be computed from the canonical binding document with `name` and `python_ref` removed. A present `name` MUST prefix the digest but MUST NOT enter it.
 - **R8.** The blueprint document MUST carry top-level `graph`, `data`, `assets`, `bindings` and `operations`, with optional `graph_declaration`. The `data` member MUST expose `source_relations` and `derived_relations`; neither key MAY be named `relations` or `projections`. The `operations` member MUST expose the operation declarations. The plan document MUST carry `components`, `steps`, `connections`, and `provenance`. The report document MUST carry `published_artifacts`, `recovered_failures`, `unresolved_failures`, and `provenance`.
-- **R9.** A codec round trip MUST produce canonical-document equality, not original text equality. Decoding MUST NOT validate the model, and the encoder MUST preserve the omit-versus-null rule for each member.
+- **R9.** A codec round trip MUST produce canonical-document equality, not original text equality. A decoder applies local DTO checks without re-linking or cross-layer blueprint validation. The encoder MUST preserve the omit-versus-null rule for each member.
 
 ## Evidence
 

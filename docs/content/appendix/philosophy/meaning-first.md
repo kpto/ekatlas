@@ -116,7 +116,7 @@ class Sites(SourceRelation[Estate]):
     )
 ```
 
-`Row1` is valid. It compiles and publishes. It just does not state what a row is; a binding that reads it directly would first require a contract. `Site` states the record; `Sites` states the domain relation that supplies it. The relation is chosen afterwards and can change without changing the node. Its purpose belongs to the relation axis, not to the graph.
+`Row1` is valid, but it does not state what a row is. If a binding reads it directly, the missing contract is a review finding. `Site` states the record; `Sites` states the domain relation that supplies it. The relation can change without changing the node. Its purpose belongs to the relation axis.
 
 ## Limits
 

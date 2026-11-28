@@ -27,7 +27,7 @@ evidence:
 
 ## Requirement
 
-- **R1.** Every instruction kind MUST be one exact pair from the module table; a module MUST NOT claim a prefix, family or fallback kind.
+- **R1.** Every instruction kind MUST be one exact pair. The module table lists shipped kinds; extensions may declare other exact pairs. A module MUST NOT claim a prefix, family or fallback kind.
 - **R2.** Deduplication MUST run `SELECT DISTINCT *` over the full bound row, including `_kg_binding_symbol`; it MUST NOT group by build key or choose a survivor.
 - **R3.** Merging MUST group by `build_key` and take `min()` for every declared property. For an edge it MUST also minimize `source_build_key` and `target_build_key`.
 - **R4.** Merging SHOULD take an explicit `components` scope; the default all-bound scope MUST NOT be used for edge families that retain parallel facts.
@@ -35,7 +35,7 @@ evidence:
 - **R6.** Conflict validation MUST be blind to null-versus-value, endpoint keys, `_kg_binding_symbol`, unbound components and undeclared columns.
 - **R7.** The file target MUST write JSON Lines for every received graph relation, adding `build_key`, `type` and `kind`.
 - **R8.** The meta-graph target MUST write a JSON document and SHOULD write the optional self-contained HTML page.
-- **R9.** Neo4j MUST export Parquet files and an `import_neo4j.py` script; it MUST NOT open a driver, Cypher session or live database connection.
+- **R9.** Neo4j MUST export Parquet files and an import script (`import_neo4j.py` by default); it MUST NOT open a driver, Cypher session or live database connection.
 - **R10.** The conflict report MUST stay in memory. With findings and `fail_on_error=False` it MUST publish and forward records; with `True` it MUST fail and MUST NOT forward records.
 
 ## Evidence

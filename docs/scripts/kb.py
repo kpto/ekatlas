@@ -690,19 +690,8 @@ def run(command: str, cwd: Path, timeout: int = 300) -> tuple[int, str]:
         return 1, str(exc)
 
 
-DOC_SOURCE_PREFIXES = ("docs/", "specs/")
-DOC_SOURCE_NAMES = {
-    "README.md", "AGENTS.md", "ARCHITECTURE.md", "FRAMEWORK_STATE.md",
-    "DESIGN_ISSUES.md", "STYLE.md",
-}
-
-
 def is_documentation_source(path: str) -> bool:
-    return (
-        path.startswith(DOC_SOURCE_PREFIXES)
-        or path in DOC_SOURCE_NAMES
-        or path.endswith(".md")
-    )
+    return path.startswith("docs/") or path.endswith(".md")
 
 
 def git_date(path: str) -> str:

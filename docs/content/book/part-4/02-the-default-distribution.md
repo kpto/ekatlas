@@ -82,7 +82,7 @@ The targets also show the limit of the composition. The file target rewrites its
 
 Generation sits upstream of the build. It observes a source, runs a provider and renders declarations. `@asset_generation` is an inert decorator on an `Asset` subclass; it is outside `AssetOptions` and outside the blueprint. The build imports the resulting declarations and never invokes generation. `compile` and `execute` never invoke it either. Generated and handwritten declarations enter the same language, blueprint, plan and execution path.
 
-The CLI is a frontend, not the public API. It offers `kbs generate`; it does not offer a build subcommand. A project ships a build by calling `create_blueprint`, `compile` and `execute` from Python, or by wrapping those calls in its own script. The narrow CLI is an interface limit of the default composition, not a statement that a build cannot be automated. Another frontend adds commands around the same calls.
+The CLI reads the project manifest: `kbs blueprint` links declarations, `kbs workflow` compiles the plan, and `kbs run` compiles and executes it. Python callers use `create_blueprint`, `compile` and `execute`. See the [CLI reference](/appendix/reference/cli) for the command options.
 
 Keeping generation and the CLI outside the build protects a simple invariant: an execution is a function of a plan and a runtime configuration, not of an edit-time tool or a command-line session. Generation may change the declarations before a build; the CLI may start a build; neither is part of the plan that runs.
 
@@ -96,7 +96,7 @@ The useful review question is not "is this the default?" but "what kind of defau
 | Linker | `BlueprintLinker` | Replaceable default | Another `Linker` |
 | Source formats | Parquet, JSON and CSV through DuckDB | Replaceable default | Another source planner and executor |
 | Core row algebra | `group_by` collects; no majority vote | Current algorithm | A module with a planner and executor |
-| SQL engine | `DuckDbSqlEmitter` | Replaceable default | Another `SqlEmitter` and executor |
+| SQL engine | DuckDB emitter, source reader and aggregate instruction | Replaceable composition | Supply the planners and executors that own the replacement kinds; see [Extension R8](/appendix/spec/extension). |
 | Targets | File, meta-graph and Neo4j modules | Replaceable default | Another output module |
 | Resources | DuckDB and runtime providers | Replaceable default | Another `ResourceProvider` |
 | Composition | `Toolchain` only; no registry | Model rule | Another `Toolchain`; not a registry |

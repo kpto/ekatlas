@@ -7,8 +7,8 @@ status: normative
 verified: 2026-11-10
 sources:
   - AGENTS.md
-  - FRAMEWORK_STATE.md
-  - DESIGN_ISSUES.md
+  - docs/scripts/kb.py
+  - docs/content/spec-map.yml
   - docs/content/appendix/developer/index.md
   - STYLE.md
 subject: verification
@@ -31,7 +31,7 @@ perspective: review
 | Drift | The latest commit touching any source path after `verified`. |
 | Clean page | No source path has a later commit. |
 | Review candidate | A drifted page; its claim may still be true. |
-| Code source | A source outside `docs/`, `specs/` and the root Markdown briefings. |
+| Code source | A source outside the documentation tree and Markdown files. |
 
 A drifted page is a review candidate, not automatically false. The change may touch an unrelated line. Regenerate evidence, re-read the source, then correct the claim or move `verified` forward. A limit removed in code without a docs change remains a review defect. The measurement side is [Verification](/appendix/review/verification).
 

@@ -31,11 +31,11 @@ evidence:
 - **R3.** `where`, `distinct` and `order_by` MUST preserve the input shape. `union` MUST require member-by-member equal shape, including external name and full logical type; `all=False` MUST remove duplicates. A union MUST NOT rename, cast or reorder members.
 - **R4.** `join` MUST pair scalar key selections of the same base logical type. Its `how` MUST be `inner`, `left`, `right` or `full`, and a null key MUST NOT match in any mode.
 - **R5.** `group_by` MUST produce one row per key tuple and MUST drop any row whose key tuple contains null. Its shape MUST be `{by, members}`; grouping MUST collect members and MUST NOT aggregate them.
-- **R6.** `unnest` MUST read a direct array field and MUST produce one row per item while preserving every other field. A null or empty array MUST produce no rows.
+- **R6.** Authors MUST use a direct array field as the `unnest` selector. `unnest` produces one row per item, preserving every other field; null or empty arrays yield no rows. Runtime validation can also accept some array-valued expressions over a single field. Do not rely on that acceptance; see [open specification questions](/appendix/review/open-spec-questions).
 - **R7.** `Selection.lookup(...)` MUST return a nullable array of target records. A null key MUST NOT match, and `lookup` MUST NOT accept a `how` argument.
 - **R8.** `Selection.zip(other)` MUST pair two arrays by position. It MUST refuse unequal lengths rather than pad or truncate, and an absent input MUST produce an absent result.
-- **R9.** A `DerivedRelation` MUST pin exactly one row source, MUST declare at least one `computed_field`, and every output MUST share that one row plan. `DerivedRelation()` and a bare `DerivedRelation` subclass MUST be refused.
-- **R10.** A derived relation MUST NOT introduce a second driving source; an additional relation MUST be read with `lookup`. Source and derived relation names MUST be unique in one namespace, and a collision MUST be refused.
+- **R9.** A `DerivedRelation` MUST pin one row source at declaration and declare at least one `computed_field`. `DerivedRelation()` and a bare subclass are refused. Authors MUST write outputs over the pinned row plan. The pin alone does not guarantee a driving read: the product planner derives driving scans from the output expressions, so literal-only outputs can omit the pinned scan. See [open specification questions](/appendix/review/open-spec-questions).
+- **R10.** Authors MUST use `lookup` to read an additional relation as a value. The product planner refuses more than one driving scan; that check does not require the lone scan to match the pin, so a foreign field selection can drive the output. Source and derived relation names MUST be unique in one namespace; a collision is refused. See [open specification questions](/appendix/review/open-spec-questions).
 
 ## Evidence
 
@@ -43,6 +43,7 @@ evidence:
 | --- | --- |
 | `tests/test_authoring_api.py` | `rows=` accepts a row-source value and refuses the declaration class; a derived relation requires a source, rejects class sugar and exposes typed outputs. |
 | `tests/distribution/test_expression_operations.py` | `lookup` returns a nullable array and yields null for a null key; `zip` refuses unequal lengths; `unnest` emits one row per item and none for empty or null arrays. |
+| `tests/typecheck/shapes.py` | Strict type-checking fixture for concrete join, group, unnest and union result shapes and their member selections. |
 | `docs/content/appendix/reference/row-sources.md` | The shape effects, key rules, generated shapes and refusals of the row-source algebra. |
 
 ## API
@@ -54,7 +55,7 @@ evidence:
 | `StageRowSource` | A private scan over one stage; not bindable. |
 | `DerivedRowSource` | A filtered, joined, grouped or otherwise derived row source. |
 | `SourceRelation.row_source()` | Starts the plan at a source-relation grain. |
-| `DerivedRelation.row_source()` | Reads the one row plan a derived relation pins. |
+| `DerivedRelation.row_source()` | Scans the published derived relation. |
 | `Stage.row_source()` | Reads a stage plan inside its derived relation; the result is not bindable. |
 | `where(predicate)` | Same shape, fewer rows; the predicate returns `Selection[bool]`. |
 | `join(other, *, on, how="inner")` | Equi-join on one scalar key pair; null keys never match. |
@@ -65,17 +66,17 @@ evidence:
 | `unnest(selector)` | One row per direct array item; null or empty yields none. |
 | `Selection.lookup(...)` | A nullable array of target records for a key. |
 | `Selection.zip(other)` | A position-paired array of records; lengths must match. |
-| `computed_field(...)` | The derived output constructor; outputs share one row plan. |
+| `computed_field(...)` | The derived output constructor; author its selections over the pinned row plan. |
 
 ## Limits
 
 - Grouping collects members. It has no count, sum, min, max or `having`; an aggregate is a computed output or a later module.
-- A generated join, group or unnest shape is correct at runtime but exposed to a static checker as `Any`.
+- Join and group results have concrete parameterized shapes; `unnest` uses the explicit `out=` shape and validates it against the generated members.
 - `zip` refuses unequal lengths at execution. It does not pad, truncate or raise at authoring.
 - `unnest` is the row-source spelling of an array grain; `Selection.expand` is a row effect inside a product. Do not use both for the same fan-out.
 - A null key silently produces no join row and no group. Narrow or default the key first when absence is a data error.
-- A derived relation has no imperative body and cannot introduce a second driving source. Read another relation with `lookup`.
-- A stage composes its row plan inside one derived relation. It is lineage, not a consumer relation, and a binding cannot read it.
+- A derived relation has no imperative body. Read another relation as a value with `lookup`.
+- A stage composes its row plan inside a derived relation. For the binding boundary, see [Binding R11](/appendix/spec/binding).
 - Row order is observable only through a later ordering or a materialised relation.
 
 ## Rationale

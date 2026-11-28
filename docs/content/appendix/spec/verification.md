@@ -9,7 +9,7 @@ order: 160
 status: normative
 verified: 2026-11-11
 sources:
-  - FRAMEWORK_STATE.md
+  - docs/scripts/kb.py
   - pyproject.toml
   - kg_build_system/kernel/model/public/runtime.py
   - kg_build_system/api.py
@@ -29,7 +29,7 @@ evidence:
 ## Requirement
 
 - **R1.** MUST run `uv run pytest -q` before quoting any test or subtest count. The result and the count belong to the measured checkout and its source commit.
-- **R2.** MUST run `uv run pyright` and report the measured error count. The checkout reports one error, in `kg_build_system/api.py`; a claim of zero contradicts the measurement.
+- **R2.** MUST run `uv run pyright` and report the measured error count in [Verification](/appendix/review/verification).
 - **R3.** MUST run `./docs/check.sh` and build the documentation with `./docs/build.sh`. A structural pass in one does not verify the other.
 - **R4.** MUST NOT restate a measured count as a product guarantee. Test and subtest counts, duration and reference counts are checkout properties.
 - **R5.** MUST keep each measured table in a generated block owned by `scripts/kb.py generate`; prose MAY cite a value, but the block is the record and its content MUST NOT be hand-edited.
@@ -56,7 +56,7 @@ evidence:
 | Public name | Role |
 | --- | --- |
 | `uv run pytest -q` | Runs `tests/`; the pass/fail result and counts describe the checkout. |
-| `uv run pyright` | Checks `kg_build_system` plus two authoring fixtures; reports one error in `api.py`. |
+| `uv run pyright` | Checks `kg_build_system` and the five strict fixtures named in `pyproject.toml`. |
 | `./docs/build.sh` | Builds the documentation site; broken links fail the build. |
 | `scripts/kb.py generate` | Rewrites generated blocks; the `check` command validates markers, links and word limits. |
 | `WorkflowReport` | Frozen result of `execute`: published artifacts, failures and provenance. |
@@ -68,7 +68,7 @@ evidence:
 ## Limits
 
 - Counts and duration vary with the machine and dependency versions. The pass/fail result and the pyright error count are the stable claims.
-- Pyright analyses `kg_build_system` plus two authoring fixtures, not all of `tests/`, `reference_project/` or `legacy/`.
+- Pyright checks the package and configured fixtures; it does not check every test or the reference project.
 - No CI means generated blocks can be stale between manual runs.
 - Reference counts depend on the reference project and selected planners; they are not a scale benchmark.
 - The Open Targets suite belongs to another checkout and is evidence about that project.

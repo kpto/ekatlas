@@ -31,16 +31,16 @@ evidence:
 - **R1.** `compile` MUST group planners by `component_id`, publish one `Component` per group, and assign that component id to every step the group emits.
 - **R2.** Planners sharing a component MUST agree on `version` and `runtime_fields`; a disagreement MUST be refused before assembly.
 - **R3.** `StepId(component, name)` MUST be unique within a plan; assembly MUST refuse a duplicate identity.
-- **R4.** Assembly MUST feed every input and MUST require every ordinary `Output` to be read. A `Publication` MUST be exempt from that read requirement.
-- **R5.** Assembly MUST refuse a cycle or any wiring that leaves an input unfed.
+- **R4.** Assembly MUST feed every expanded input port and require every ordinary `Output` to be read. A `Publication` is exempt from the read requirement.
+- **R5.** Assembly MUST refuse cycles and unfed ports. An exact input always contributes a port; a pattern matching no available type contributes none.
 - **R6.** `InstructionKind` MUST have exactly two non-empty segments, operation and engine, with no prefix matching. A `Step` MUST own exactly one `Instruction`.
 - **R7.** Wiring SHOULD be deterministic: sole writer and sole reader first, then justified ports. Ranking MUST prefer eager over deferred and MUST NOT define runtime order.
 - **R8.** `api.compile` MUST record the source blueprint document at `plan.provenance["blueprint"]`; a serialized plan MUST remain self-contained.
 - **R9.** A `Step` MUST declare inputs as artifact types or patterns; it MUST NOT declare a producer step identity or a dependency edge.
-- **R10.** A pattern input MUST expand to every compatible producer. An exact input MUST restrict eligibility to that type and MUST NOT be used solely to force execution order.
+- **R10.** A pattern input expands to one port per matching artifact type. An exact input MUST restrict eligibility to that type and MUST NOT be used solely to force execution order.
 - **R11.** Assembly priority MUST derive from planner/component order and `assembly_preference`; an input type MUST NOT encode ordering. An exact input MAY seal an interception boundary when one producer owns the type, and the decision MUST be stated.
 - **R12.** Adding a producer of a new artifact type MUST NOT require editing a consumer declaration; a pattern consumer MUST receive the new compatible output.
-- **R13.** Two producers of one artifact type MUST be refused as ambiguous unless the model distinguishes them; assembly priority MUST NOT be used as a same-type tie-break.
+- **R13.** Input resolution MUST refuse ambiguous same-type producers unless the model distinguishes them; assembly priority MUST NOT break a same-type tie. Assembly does not apply this check to unread publications. The intended scope is in [Open specification questions](/appendix/review/open-spec-questions#planning-execution-and-extensions).
 
 ## Evidence
 

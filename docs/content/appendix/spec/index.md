@@ -37,6 +37,8 @@ The book carries the argument; this appendix carries the binding requirements. E
 
 Read a specification when you need the requirement and its evidence. Read the book when you need to understand why the requirement exists.
 
+[Open specification questions](/appendix/review/open-spec-questions) records implementation findings whose contract is awaiting review.
+
 ## Next
 
 [Index of subjects](/appendix/subjects/index) — the subject index.

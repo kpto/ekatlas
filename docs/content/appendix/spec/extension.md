@@ -33,10 +33,10 @@ evidence:
 - **R5.** A `StepExecutor` MUST declare the exact `kinds` it handles, MUST declare the `resources` it reads, and MUST return a `StepOutcome` from `execute`. Its `ResourceView` MUST contain exactly the declared types; any other lookup MUST raise `KeyError`.
 - **R6.** Instruction dispatch MUST compare `InstructionKind` exactly. Prefix matching, wildcard kinds, and family dispatch MUST NOT exist.
 - **R7.** A `ResourceProvider` MUST receive events through `on_event`, MUST publish resources on `PipelineStarted`, and MUST dispose them on `PipelineFinished` or `PipelineHalted`.
-- **R8.** A custom engine MUST implement the neutral `SqlEmitter` protocol. Core planners MUST consume that protocol and MUST NOT import a DuckDB module.
+- **R8.** Core SQL planners consume the neutral `SqlEmitter` protocol and MUST NOT import a DuckDB module. The default graph composition types its emitter as `DuckDbSqlEmitter`, and the core records planner emits `aggregate/duckdb`.
 - **R9.** The Python executor SHOULD run only trusted targets: `("python", "cpython")` imports `{module, qualname}` in the host process and provides no isolation, timeout, or retry.
-- **R10.** A project-local value operation MUST be an `OperationSpec` plus a typed `Operation` handle in `expression/`; its engine emitter MUST be a module; the operation set MUST be composed into `ExpressionsLanguage(operations=...)`. There MUST be no operation registry or `register_operation`. A value operation MUST be row-preserving; a row effect, grain change or aggregate is not a value operation.
-- **R11.** A project-local relation operation MUST be a `RelationOperationSpec` plus a `RelationOperation` and a `RowSourceEmitter`; its output MUST declare an output shape and one grain (`one_per_input_row`, `one_per_group` or `one_total`). Its output MUST remain plan-local until a `Stage` or `DerivedRelation` publishes it with a matching grain.
+- **R10.** A project-local value operation uses an `OperationSpec` plus a typed `Operation` handle in `expression/`, with its emitter in `modules/`. Compose the operation set into `ExpressionsLanguage(operations=...)`. The language uses an immutable `OperationRegistry`; it does not discover extensions through a global registry. The authoring rule is to keep value operations row-preserving; the implementation can accept specifications with row effects.
+- **R11.** A project-local relation operation MUST declare a `RelationOperationSpec`, a `RelationOperation`, a `RowSourceEmitter`, an output shape and one grain (`one_per_input_row`, `one_per_group` or `one_total`). The implementation accepts an operation output directly in a binding row plan. Whether to require a published relation first is an [open question](/appendix/review/open-spec-questions#planning-execution-and-extensions).
 - **R12.** The blueprint MUST publish expression operation declarations in its top-level `operations` part with name, arity, argument declarations, parameter declarations, static result type and row effect. `expected` and `result_type` MUST be explicit `null` when resolved from the call. A document without `operations` MUST decode to an empty part.
 - **R13.** Project-local extension MUST be attempted before a kernel change: a source adapter or planner/executor module in `modules/`, a value operation in `expression/`, a relation operation in `modules/`. A source adapter MUST preserve the source schema, null assumptions, grain and identity; it decodes and casts only and does not carry domain joins, filters, identity translation, deduplication, aggregation or array expansion.
 
@@ -45,7 +45,7 @@ evidence:
 | Evidence | Proves |
 | --- | --- |
 | `tests/kernel/test_toolchain_flow.py` | A custom language, linker, planner, executor, and resource provider run through build, compile, and execute; duplicate steps and missing executors are refused. |
-| `tests/distribution/planners/test_core_custom_emitter.py` | Core planners accept a supplied `SqlEmitter` and emit through its instruction emitter. |
+| `tests/distribution/planners/test_core_custom_emitter.py` | Core planners use a supplied custom DuckDB emitter; it does not establish the replacement of all DuckDB instructions. |
 | `tests/test_architecture.py` | The kernel and core import boundaries hold, including the refusal of domain and DuckDB imports. |
 
 ## API
@@ -72,7 +72,7 @@ evidence:
 - Execution uses one exact-kind map. Two executors claiming one kind, or a plan kind with no executor, are refused before any step runs.
 - A listener observes events and cannot change scheduling, resources, or the report.
 - `default_toolchain` supplies one graph distribution. A custom distribution composes its own languages, linker, and planners.
-- A custom engine supplies the neutral emitter; the kernel does not inspect SQL or engine objects.
+- The kernel does not inspect SQL or engine objects. Replacing the graph distribution's engine involves more than supplying an emitter; see [Open specification questions](/appendix/review/open-spec-questions#planning-execution-and-extensions).
 
 ## Rationale
 
