@@ -1,11 +1,11 @@
 ---
 title: Open specification questions
-summary: Observed implementation behavior and specification decisions awaiting review.
+summary: Observed implementation behavior and candidate changes awaiting specification review.
 section: review
 perspective: review
 order: 65
 status: draft
-verified: 2026-11-26
+verified: 2026-11-28
 sources:
   - docs/content/appendix/spec/
   - kg_build_system/api.py
@@ -16,7 +16,7 @@ sources:
 
 ## What it is
 
-These questions came from comparing Appendix A with implementation and tests at `15d78c5`. Each item records an observation and a decision still to make. It creates no requirement.
+The conformance questions compare Appendix A with implementation and tests at `15d78c5`. The branch candidates compare experimental work with `dev` at `00f03c0`. Each item records an observation and a decision still to make. It creates no requirement.
 
 ## Rules
 
@@ -42,6 +42,15 @@ These questions came from comparing Appendix A with implementation and tests at 
 - **Engine and operation extensions** ([Extension R8, R10–11](/appendix/spec/extension)). Core has a neutral emitter boundary but emits a DuckDB aggregate instruction. `OperationRegistry` can carry row-effect specs; a test binds a relation operation directly. What can engine replacement cover? Which project-local effects are admissible, and when does an operation output require a published contract?
 - **Linker and package edges** (Linking R1–2, R7; [Architecture R5–6](/appendix/spec/architecture)). The default linker ignores extra languages and publishes operations from its resolved closure. Some internal imports reach private services eagerly. Should the linker reject unsupported languages? Which facade edges and delegation rules should the architecture tests enforce?
 - **File output identity** ([Modules R7](/appendix/spec/modules), [Planning chapter](/book/part-3/02-planning)). `FilePlanner` emits `write.graph` by default and supports an opening and a writer name. `test_the_file_planner_emits_its_one_deferred_step` expects `write`. Which step and publication identities should the file-target contract pin?
+
+### Branch candidates
+
+All four are pending. The source commits remain on `iteration-model` and `fork/df06520`.
+
+- **Build identity** (`da5d1a4`; [Iteration ledger](/appendix/reference/iteration)). Should builds have a separate identity from revisions? The prototype hashes the manifest, version and graph summary. Decide what evidence distinguishes builds with equal counts but different records.
+- **Revision ancestry and supersession** (`ea1f579`, `5a33f1d`, `3087e99`; [Iteration ledger](/appendix/reference/iteration)). `dev` derives ancestry through proposals. Identify which cases it misses, including multiple parents or intervening events, and decide whether supersession is a separate relation in the append-only ledger.
+- **Parquet graph export** (`0835877`; [File target](/appendix/reference/planners-and-executors)). Decide how a Parquet file represents mixed node and edge types and how the export fits named writers and opening selection.
+- **Custom executor helpers** (`ec59160`; [Extension](/appendix/spec/extension)). Review typed interfaces for named inputs, relation queries and exports, output paths and successful outcomes. Expose only the helpers a concrete extension needs through its declared resources.
 
 ## Limits
 
