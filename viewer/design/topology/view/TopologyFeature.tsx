@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -40,7 +41,6 @@ import {
   FulfilmentMap,
 } from "@/detail/view/FulfilmentMap";
 import { cx, groupPalette, theme } from "@kbs/design";
-import styles from "./topologyFeature.module.css";
 import {
   ViewportAction,
   ViewportChip,
@@ -871,6 +871,7 @@ export function TopologyEditor(
   const zoomTokenRef = useRef(ui.zoomToken);
 
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [canvasWidth, setCanvasWidth] = useState(0);
   const [tick, setTick] = useState(0);
   const [zoomK, setZoomK] = useState(1);
   const [hover, setHover] = useState<HoverState | undefined>(undefined);
@@ -901,24 +902,47 @@ export function TopologyEditor(
     uiRef.current = ui;
   }, [ui]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = containerRef.current;
     if (!element) return;
+    // Measure before paint so the first fit has a size; the observer then keeps
+    // it current. A hidden pane reports zero and is ignored, so the last size is
+    // kept.
+    const measure = (width: number, height: number) => {
+      if (width && height) {
+        setSize({ width: Math.round(width), height: Math.round(height) });
+      }
+    };
+    measure(element.clientWidth, element.clientHeight);
     const observer = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (!rect) return;
-      setSize({
-        width: Math.max(1, Math.round(rect.width)),
-        height: Math.max(1, Math.round(rect.height)),
-      });
+      if (!rect.width || !rect.height) return;
+      setSize({ width: Math.round(rect.width), height: Math.round(rect.height) });
     });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
+  // The canvas narrows when the inspector docks; track the drawn width so the
+  // graph recentres (without zooming) when the view changes shape.
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    if (svg.clientWidth) setCanvasWidth(Math.round(svg.clientWidth));
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (!rect || !rect.width) return;
+      setCanvasWidth(Math.round(rect.width));
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
+
   // Create and warm the force simulation. Coordinates are view state; the
-  // builder never sees them.
-  useEffect(() => {
+  // builder never sees them. It runs before paint so the first fitted frame is
+  // already settled.
+  useLayoutEffect(() => {
     const positions = uiRef.current.positions;
     const pinned = uiRef.current.pinned;
     const nodes: SimNode[] = visible.nodes.map((node, index) => {
@@ -1061,70 +1085,80 @@ export function TopologyEditor(
     }
   }, [ui.pinned, ui.hydrated, store]);
 
-  const fitGraph = useCallback(() => {
-    const svg = svgRef.current;
-    const behavior = zoomRef.current;
-    if (!svg || !behavior) return;
-    const nodes = (visible.nodes.length ? visible.nodes : model.nodes)
-      .map((node) => simNodesRef.current.find((sim) => sim.id === node.id))
-      .filter((node): node is SimNode => Boolean(node));
-    if (!nodes.length) return;
+  // Fit the drawn scene into the canvas at `scale`, or compute the scale when
+  // `scale` is undefined. The scene's own bounds are used, not the raw
+  // simulation positions: an abstract category is drawn as a container circle
+  // around its members, not at its simulation node.
+  const centreGraph = useCallback(
+    (scale?: number) => {
+      const svg = svgRef.current;
+      const behavior = zoomRef.current;
+      const scene = sceneRef.current;
+      if (!svg || !behavior || !scene) return;
+      const bounds = scene.getBBox();
+      if (!bounds.width || !bounds.height) return;
 
-    let minX = Number.POSITIVE_INFINITY;
-    let minY = Number.POSITIVE_INFINITY;
-    let maxX = Number.NEGATIVE_INFINITY;
-    let maxY = Number.NEGATIVE_INFINITY;
-    for (const node of nodes) {
-      const radius = nodeRadius(node.model);
-      const x = node.x ?? 0;
-      const y = node.y ?? 0;
-      minX = Math.min(minX, x - radius);
-      minY = Math.min(minY, y - radius);
-      maxX = Math.max(maxX, x + radius);
-      maxY = Math.max(maxY, y + radius);
-    }
-    const width = svg.clientWidth || size.width || 800;
-    const height = svg.clientHeight || size.height || 600;
-    // The inspector is an overlay, so the graph is fitted into the canvas that
-    // remains visible beside it instead of underneath it.
-    const left = 56;
-    const right = inspectorOpen ? 352 : 56;
-    const top = 56;
-    const bottom = 56;
-    const viewWidth = Math.max(120, width - left - right);
-    const viewHeight = Math.max(120, height - top - bottom);
-    const boundsWidth = Math.max(1, maxX - minX);
-    const boundsHeight = Math.max(1, maxY - minY);
-    const k = Math.max(
-      0.15,
-      Math.min(2.4, Math.min(viewWidth / boundsWidth, viewHeight / boundsHeight)),
-    );
-    const tx = left + viewWidth / 2 - ((minX + maxX) / 2) * k;
-    const ty = top + viewHeight / 2 - ((minY + maxY) / 2) * k;
-    d3.select(svg).call(
-      behavior.transform,
-      d3.zoomIdentity.translate(tx, ty).scale(k),
-    );
-  }, [inspectorOpen, model.nodes, size.height, size.width, visible.nodes]);
+      const width = svg.clientWidth || size.width || 800;
+      const height = svg.clientHeight || size.height || 600;
+      const pad = 56;
+      const viewWidth = Math.max(120, width - pad * 2);
+      const viewHeight = Math.max(120, height - pad * 2);
+      const k =
+        scale ??
+        Math.max(
+          0.15,
+          Math.min(
+            2.4,
+            Math.min(viewWidth / bounds.width, viewHeight / bounds.height),
+          ),
+        );
+      const cx = bounds.x + bounds.width / 2;
+      const cy = bounds.y + bounds.height / 2;
+      const tx = pad + viewWidth / 2 - cx * k;
+      const ty = pad + viewHeight / 2 - cy * k;
+      d3.select(svg).call(
+        behavior.transform,
+        d3.zoomIdentity.translate(tx, ty).scale(k),
+      );
+    },
+    [size.height, size.width],
+  );
+
+  const fitGraph = useCallback(() => centreGraph(), [centreGraph]);
+  // The panel docks, narrowing the canvas, so the graph keeps its scale and is
+  // only recentred: the view moves sideways instead of zooming.
+  const recentreGraph = useCallback(() => {
+    const svg = svgRef.current;
+    centreGraph(svg ? d3.zoomTransform(svg).k : 1);
+  }, [centreGraph]);
 
   const fitRef = useRef(fitGraph);
+  const recentreRef = useRef(recentreGraph);
+  const fittedGraphKeyRef = useRef<string | undefined>(undefined);
   useEffect(() => {
     fitRef.current = fitGraph;
-  }, [fitGraph]);
+    recentreRef.current = recentreGraph;
+  }, [fitGraph, recentreGraph]);
 
-  // Initial fit once the simulation has positions and the editor has a size.
-  // Quantising the size keeps a live window drag from refitting on every pixel
-  // while still fitting after a side-bar or window resize.
-  useEffect(() => {
-    if (!size.width || !size.height) return;
-    const fitKey = `${model.graphKey}:${Math.round(size.width / 40)}x${Math.round(
+  // Fit once the simulation has positions and the canvas has a size. A new
+  // document fits; a later shape change — the inspector docking, a window or a
+  // side-bar resize — keeps the scale and only recentres, so the view narrows
+  // and slides instead of zooming. It runs before paint, so the first fitted
+  // frame is already set.
+  useLayoutEffect(() => {
+    if (!canvasWidth || !size.height) return;
+    const fitKey = `${model.graphKey}:${Math.round(canvasWidth / 40)}x${Math.round(
       size.height / 40,
-    )}:${inspectorOpen}`;
+    )}`;
     if (lastFitRef.current === fitKey) return;
     lastFitRef.current = fitKey;
-    const frame = window.requestAnimationFrame(() => fitRef.current());
-    return () => window.cancelAnimationFrame(frame);
-  }, [inspectorOpen, model.graphKey, size.height, size.width]);
+    if (fittedGraphKeyRef.current === model.graphKey) {
+      recentreRef.current();
+    } else {
+      fittedGraphKeyRef.current = model.graphKey;
+      fitRef.current();
+    }
+  }, [model.graphKey, canvasWidth, size.height, tick]);
 
   useEffect(() => {
     if (ui.fitToken === 0 || ui.fitToken === fitTokenRef.current) return;
@@ -1617,19 +1651,6 @@ export function TopologyEditor(
       ariaLabel="Topology force graph"
       bodyRef={containerRef}
       bodyClassName="select-none"
-      actions={
-        <ViewportAction
-          active={inspectorOpen}
-          onClick={() => setInspectorOpen((open) => !open)}
-          aria-pressed={inspectorOpen}
-          aria-label={inspectorOpen ? "Close inspector" : "Open inspector"}
-          title={inspectorOpen ? "Close inspector" : "Open inspector"}
-          data-testid="topology-open-inspector"
-        >
-          <PanelRight aria-hidden className="size-3" />
-          Inspect
-        </ViewportAction>
-      }
       embedded={embedded}
       nav={
         <ViewportNav
@@ -1645,6 +1666,7 @@ export function TopologyEditor(
         ref={svgRef}
         data-testid="topology-canvas"
         className="block h-full w-full touch-none cursor-grab select-none"
+        style={{ width: inspectorOpen ? `calc(100% - ${INSPECTOR_WIDTH}px)` : "100%" }}
         role="img"
         aria-label={`Topology force graph with ${visible.nodes.length} nodes and ${visible.links.length} links`}
         onClick={() => {
@@ -2112,20 +2134,36 @@ export function TopologyEditor(
       <div
         className="pointer-events-none absolute top-2 left-2 z-30 flex flex-col items-start gap-1"
         style={{
-          maxWidth: Math.max(
+          /* left-2 is 8px, so subtract 8px on the right too: the row's right
+             edge keeps the same clearance the controls have on the left. */
+          width: Math.max(
             120,
-            size.width - (inspectorOpen ? INSPECTOR_WIDTH + 8 : 0),
+            size.width - (inspectorOpen ? INSPECTOR_WIDTH : 0) - 16,
           ),
         }}
       >
-        <div className="pointer-events-auto max-w-full">
-          <TopologyControls
-            state={props.state}
-            actions={props.actions}
-            compact={
-              size.width - (inspectorOpen ? INSPECTOR_WIDTH + 8 : 0) < 360
-            }
-          />
+        <div className="flex w-full items-start gap-2">
+          <div className="pointer-events-auto min-w-0 max-w-full">
+            <TopologyControls
+              state={props.state}
+              actions={props.actions}
+              compact={
+                size.width - (inspectorOpen ? INSPECTOR_WIDTH + 8 : 0) < 360
+              }
+            />
+          </div>
+          {inspectorOpen ? null : (
+            <ViewportAction
+              className="ml-auto flex-none"
+              onClick={() => setInspectorOpen(true)}
+              aria-label="Open inspector"
+              title="Open inspector"
+              data-testid="topology-open-inspector"
+            >
+              <PanelRight aria-hidden className="size-3" />
+              Inspect
+            </ViewportAction>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-1">
           {hasSelection ? (
@@ -2395,7 +2433,6 @@ export function TopologyInspector({
     <Panel
       as="aside"
       className={cx(
-        styles.inspector,
         "absolute top-0 right-0 bottom-0 z-20 flex w-[336px] flex-col rounded-none border-0 border-l border-line",
       )}
       aria-label="Graph selection inspector"

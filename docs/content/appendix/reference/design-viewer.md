@@ -20,10 +20,13 @@ The design viewer reads a build artifact and presents the graph's declared meani
 
 | Entry | What it shows |
 | --- | --- |
-| Tutorial | The initial document. It introduces Explorer, Graph, a record's constitution and Workflow. **Open Graph** opens the graph alongside the tutorial. |
+| Tutorial | The initial document. It introduces the Explorer, Graph, a record's constitution and Workflow. **Open Graph** opens the graph alongside the tutorial. |
 | Graph | The graph declaration. Its first card, **Visualiser**, shows the topology; **Meaning**, **Coverage** and **Involved steps** give the declaration and evidence behind it. |
 | Workflow | The workflow collection. Its **Visualiser** starts at component level. Select a component and use **Open step group** to see its steps. |
-| Explorer | The graph, assets, relations, bindings, nodes, edges, properties and workflow. A row opens the document it names; its arrow expands or folds its children. |
+| Explorer view — Argument | The graph declaration and its topology: abstract categories, nodes, edges and their properties. A foldable card: its header folds the pane, and a row opens the document it names; its arrow expands or folds its children. |
+| Explorer view — Evidence | Assets, source relations, derived relations, bindings and the workflow components and steps. A foldable card: its header folds the pane, and a row opens the document it names; its arrow expands or folds its children. |
+| Search row | The design search bar, above the explorer view. Focusing the field swaps the view below to the ranked documents that match the term, each row opening that document; the magnifier becomes a left arrow that returns to the explorer view. |
+| Split | The divider between Argument and Evidence. Drag it to resize the two panes while both are open; the split is remembered per snapshot. |
 
 ## Details
 

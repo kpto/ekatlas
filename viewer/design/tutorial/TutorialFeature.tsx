@@ -33,7 +33,7 @@ interface Shot {
 
 const WORKBENCH: Shot = {
   src: "/tutorial/workbench.png",
-  alt: "The workbench. The Explorer lists assets, relations, records and the workflow; several documents are open in the tab strip; the graph shows its topology; the Inspector's Meaning tab states the graph's purpose and claims.",
+  alt: "The workbench. The side bar carries a search bar above the explorer view, whose Argument and Evidence panes are split by a draggable divider; several documents are open in the tab strip; the graph shows its topology; the Inspector states the graph's purpose and claims.",
   width: 1440,
   height: 900,
   testId: "tutorial-shot-workbench",
@@ -41,8 +41,8 @@ const WORKBENCH: Shot = {
     {
       x: 10,
       y: 18,
-      title: "Explorer.",
-      text: "Every layer of the design: assets, relations, records, bindings and the workflow.",
+      title: "Explorer view.",
+      text: "A search bar above two foldable panes: Argument holds the graph and its topology, Evidence holds assets, relations, bindings and workflow. Fold a pane from its header; drag the divider between them to resize.",
     },
     {
       x: 40,
@@ -203,13 +203,17 @@ export function TutorialEditor(props: WorkspaceProps) {
                   <p className={styles.stepNumber}>01</p>
                   <h2 className={styles.stepTitle}>Explore the whole design</h2>
                   <p className={styles.stepText}>
-                    The Explorer lists every layer of the design, and every open
-                    tab is one document. Single-click a row to preview it;
-                    double-click to keep it open. The Graph document draws the
-                    topology in its Visualiser, states the argument in Meaning —
-                    purpose, claims and limitations — and names its assets and
-                    licence in Coverage. Click a node in the graph to inspect it
-                    without opening a document.
+                    The side bar carries a search bar above the explorer view.
+                    The explorer view holds two panes: Argument for the graph and
+                    its topology, and Evidence for the assets, relations,
+                    bindings and workflow behind it; drag the divider between
+                    them to resize. Type in the search bar to rank the documents
+                    that match. Every open tab is one document. Single-click a row
+                    to preview it; double-click to keep it open. The Graph
+                    document draws the topology in its Visualiser, states the
+                    argument in Meaning — purpose, claims and limitations — and
+                    names its assets and licence in Coverage. Click a node in the
+                    graph to inspect it without opening a document.
                   </p>
                 </div>
                 <figure className={styles.figure}>

@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -101,7 +102,10 @@ interface DetailIndexSection {
 function useDetailSections(bodyRef: RefObject<HTMLDivElement | null>) {
   const [sections, setSections] = useState<DetailIndexSection[]>([]);
 
-  useEffect(() => {
+  // Read the rendered cards before paint: a passive effect would let the first
+  // paint show the document without its index rail, then insert the rail and
+  // shift the layout.
+  useLayoutEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
     const collect = () => {

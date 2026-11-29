@@ -1,22 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { ArrowLeft, PanelLeftClose, Search } from "lucide-react";
 
-import { ExplorerSidebar } from "@/detail/DetailFeature";
-import { cx } from "@kbs/design";
-import styles from "./sideBar.module.css";
+import { ExplorerView } from "./ExplorerView";
+import { SearchResults } from "./SearchResults";
 import { useWorkbench } from "./store";
+import styles from "./sideBar.module.css";
 
 /**
- * The side bar is navigation only. A visualisation's controls live on the
- * visualisation itself, so this surface holds the Explorer and nothing else.
+ * The side bar is navigation only. A search row sits above a view: the explorer
+ * view (Argument and Evidence) normally, and the search result view while the
+ * search bar is focused. A visualisation's controls live on the visualisation.
  */
-export function SideBar() {
-  const { state, actions } = useWorkbench();
-  const [open, setOpen] = useState(true);
-  const stats = state.index.stats;
-  const explorerMeta = `${stats.topologyNodes} subjects · ${state.index.workflow.steps.length} steps`;
+export function SideBar({ onHideSidebar }: { onHideSidebar(): void }) {
+  const { state } = useWorkbench();
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  const leaveSearch = () => {
+    setSearching(false);
+    setQuery("");
+    input.current?.blur();
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    leaveSearch();
+  };
 
   return (
     <aside
@@ -25,31 +38,48 @@ export function SideBar() {
       aria-label="Workbench side bar"
       data-testid="sidebar"
     >
-      <section
-        className={styles.sideSection}
-        data-open={open ? "true" : undefined}
-        data-testid="sidebar-section-body-explorer"
-      >
+      <div className={styles.searchRow} data-testid="explorer-search">
         <button
           type="button"
-          className={styles.sideSectionHeader}
-          aria-expanded={open}
-          onClick={() => setOpen((current) => !current)}
-          data-testid="sidebar-section-explorer"
+          className={styles.searchToggle}
+          aria-label={searching ? "Back to explorer" : "Search the design"}
+          title={searching ? "Back to explorer" : "Search the design"}
+          data-testid="explorer-search-toggle"
+          onClick={() => (searching ? leaveSearch() : input.current?.focus())}
         >
-          <ChevronRight
-            aria-hidden
-            className={cx("size-3 transition-transform", open && "rotate-90")}
-          />
-          <span className={styles.sideSectionTitle}>Explorer</span>
-          <span className={styles.sideSectionMeta}>{explorerMeta}</span>
+          {searching ? (
+            <ArrowLeft aria-hidden className="size-3.5" />
+          ) : (
+            <Search aria-hidden className="size-3.5" />
+          )}
         </button>
-        {open ? (
-          <div className={cx(styles.sideSectionBody, "thin-scrollbar")}>
-            <ExplorerSidebar state={state} actions={actions} />
-          </div>
-        ) : null}
-      </section>
+        <div className={styles.searchBox}>
+          <input
+            ref={input}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onFocus={() => setSearching(true)}
+            onKeyDown={onKeyDown}
+            placeholder="Search the design"
+            aria-label="Search the design"
+            spellCheck={false}
+            data-testid="explorer-search-input"
+          />
+        </div>
+        <button
+          type="button"
+          className={styles.searchToggle}
+          onClick={onHideSidebar}
+          aria-label="Hide side bar"
+          aria-pressed={true}
+          title="Hide side bar (Ctrl/Cmd+B)"
+          data-testid="toggle-sidebar"
+        >
+          <PanelLeftClose aria-hidden className="size-3.5" />
+        </button>
+      </div>
+
+      {searching ? <SearchResults query={query} /> : <ExplorerView />}
     </aside>
   );
 }

@@ -221,7 +221,9 @@ function WorkbenchShell() {
           <div className={styles.body}>
             {sidebarVisible ? (
               <>
-                <SideBar />
+                <SideBar
+                  onHideSidebar={() => setSidebarVisible(false)}
+                />
                 <Splitter
                   orientation="vertical"
                   value={layout.sidebarWidth}

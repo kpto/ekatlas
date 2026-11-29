@@ -21,8 +21,8 @@ function clamp(value: number, min: number, max: number): number {
  * A keyboard-accessible panel splitter.
  *
  * `vertical` sits between the side bar and the editor and returns a width.
- * `horizontal` sits between an upper and a lower region and returns a height,
- * so dragging upward grows the upper region.
+ * `horizontal` sits between an upper and a lower region and returns the upper
+ * region's height, so dragging downward grows the upper region.
  */
 export function Splitter({
   orientation,
@@ -49,7 +49,7 @@ export function Splitter({
     const delta =
       orientation === "vertical"
         ? event.clientX - drag.current.start
-        : drag.current.start - event.clientY;
+        : event.clientY - drag.current.start;
     onChange(clamp(drag.current.value + delta, min, max));
   };
 
@@ -69,8 +69,8 @@ export function Splitter({
       else if (event.key === "Home") next = min;
       else if (event.key === "End") next = max;
     } else {
-      if (event.key === "ArrowUp") next = value + step;
-      else if (event.key === "ArrowDown") next = value - step;
+      if (event.key === "ArrowUp") next = value - step;
+      else if (event.key === "ArrowDown") next = value + step;
       else if (event.key === "Home") next = min;
       else if (event.key === "End") next = max;
     }

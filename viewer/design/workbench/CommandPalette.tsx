@@ -6,8 +6,11 @@ import { CircleDot, FileText, Search, X } from "lucide-react";
 import { searchIndex } from "@/lib/search";
 import { Kbd } from "@kbs/design";
 import { subjectKindLabel } from "@/lib/summary";
-import type { SearchKind, SearchRecord } from "@/lib/types";
 import { cx } from "@kbs/design";
+import {
+  SEARCH_SUBJECT_KINDS,
+  selectionForSearchRecord,
+} from "./conceptTarget";
 import { useWorkbench } from "./store";
 import type { SubjectSelection } from "./types";
 import styles from "./commandPalette.module.css";
@@ -24,141 +27,6 @@ interface PaletteItem {
   selection: SubjectSelection;
 }
 
-interface SubjectTarget {
-  selection: SubjectSelection;
-  tabLabel: string;
-}
-
-const DESIGN_SEARCH_KINDS = new Set<SearchKind>([
-  "topology-node",
-  "topology-edge",
-  "property",
-  "relation",
-  "projection",
-  "struct",
-  "field",
-  "asset",
-]);
-
-
-function subjectTarget(
-  record: SearchRecord,
-  indexSteps: Array<{ id: [string, string]; instruction: { kind: [string, string] } }>,
-): SubjectTarget {
-  const tabLabel = record.label || record.name;
-  const base: SubjectSelection = {};
-
-  switch (record.kind) {
-    case "property":
-      return {
-        selection: {
-          ...base,
-          kind: "property",
-          name: record.name,
-          component: record.component ?? record.name,
-          property: record.property,
-          level: "property",
-        },
-        tabLabel,
-      };
-    case "topology-node":
-    case "topology-edge":
-      return {
-        selection: {
-          ...base,
-          kind: record.kind === "topology-edge" ? "edge" : "node",
-          name: record.name,
-          component: record.name,
-          level: record.kind === "topology-edge" ? "edge" : "node",
-        },
-        tabLabel,
-      };
-    case "relation":
-    case "projection":
-    case "struct":
-      return {
-        selection: {
-          ...base,
-          kind: record.kind === "projection" ? "projection" : "relation",
-          name: record.name,
-          component: record.name,
-        },
-        tabLabel,
-      };
-    case "field":
-      return {
-        selection: {
-          ...base,
-          kind: "field",
-          name: record.name,
-          component: record.component,
-        },
-        tabLabel,
-      };
-    case "asset":
-      return {
-        selection: { ...base, kind: "asset", name: record.name, component: record.name },
-        tabLabel,
-      };
-    case "binding":
-      return {
-        selection: {
-          ...base,
-          kind: "binding",
-          name: record.name,
-          component: record.component,
-          ...(record.bindingIndex !== undefined
-            ? { bindingIndex: record.bindingIndex }
-            : {}),
-        },
-        tabLabel,
-      };
-    case "step":
-      return {
-        selection: {
-          ...base,
-          kind: "step",
-          name: record.name,
-          component: record.component,
-          ...(record.stepId ? { stepId: record.stepId } : {}),
-        },
-        tabLabel,
-      };
-    case "instruction": {
-      const step = indexSteps.find(
-        (candidate) => candidate.instruction.kind.join(":") === record.name,
-      );
-      return {
-        selection: {
-          ...base,
-          kind: "step",
-          name: step?.id[1] ?? record.name,
-          ...(step ? { component: step.id[0], stepId: step.id } : {}),
-        },
-        tabLabel,
-      };
-    }
-    case "workflow-component": {
-      const step = indexSteps.find((candidate) => candidate.id[0] === record.name);
-      return {
-        selection: {
-          ...base,
-          kind: "step",
-          name: step?.id[1] ?? record.name,
-          component: record.name,
-          ...(step ? { stepId: step.id } : {}),
-        },
-        tabLabel,
-      };
-    }
-    default:
-      return {
-        selection: { ...base, name: record.name },
-        tabLabel,
-      };
-  }
-}
-
 export function CommandPalette({ onClose }: CommandPaletteProps) {
   const { state, actions } = useWorkbench();
   const [query, setQuery] = useState("");
@@ -173,18 +41,20 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
     const trimmed = query.trim();
     if (!trimmed) return [];
     return searchIndex(state.index.searchRecords, trimmed, { limit: 18 })
-      .filter((record) => DESIGN_SEARCH_KINDS.has(record.kind))
-      .map((record) => {
-        const target = subjectTarget(record, state.index.steps);
-        return {
-          id: `subject:${record.kind}:${record.id}`,
-          group: "subject" as const,
-          label: record.label || record.name,
-          detail: `${subjectKindLabel(record.kind)} · ${record.detail}`,
-          selection: target.selection,
-        };
-      },
-    );
+      .filter((record) => SEARCH_SUBJECT_KINDS.has(record.kind))
+      .flatMap((record) => {
+        const selection = selectionForSearchRecord(record, state.index.steps);
+        if (!selection) return [];
+        return [
+          {
+            id: `subject:${record.kind}:${record.id}`,
+            group: "subject" as const,
+            label: record.label || record.name,
+            detail: `${subjectKindLabel(record.kind)} · ${record.detail}`,
+            selection,
+          },
+        ];
+      });
   }, [query, state.index]);
 
   const items = subjectItems;

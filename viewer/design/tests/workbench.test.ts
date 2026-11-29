@@ -64,6 +64,20 @@ describe("workbench documents and geometry", () => {
     expect(current.layout.sidebarWidth).toBe(520);
   });
 
+  it("clamps the explorer split and keeps the default", () => {
+    expect(state().layout.explorerSplit).toBe(0.45);
+    const high = workbenchReducer(state(), {
+      type: "set-layout",
+      patch: { explorerSplit: 2 },
+    });
+    expect(high.layout.explorerSplit).toBe(0.85);
+    const low = workbenchReducer(state(), {
+      type: "set-layout",
+      patch: { explorerSplit: 0 },
+    });
+    expect(low.layout.explorerSplit).toBe(0.15);
+  });
+
   it("opens the graph declaration as one reusable detail document", () => {
     const current = workbenchReducer(state(), {
       type: "open-tab",

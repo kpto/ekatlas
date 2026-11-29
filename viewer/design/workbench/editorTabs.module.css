@@ -131,13 +131,4 @@
     background-color: var(--color-panel-soft);
     color: var(--color-text);
   }
-
-  .tabbarActions {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-hairline);
-    padding: 0 var(--space-inline);
-    border-left: var(--border-hairline) solid var(--color-line-soft);
-  }
 }

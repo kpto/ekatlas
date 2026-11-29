@@ -39,12 +39,17 @@ Window        where am I, and what design am I reading?
 
 ## One frame, one side bar
 
-| Section | Question | What it contains |
+| Part | Question | What it contains |
 | --- | --- | --- |
-| Explorer | What does the design contain? | assets, nodes, abstract nodes and edges, properties and the workflow components and steps; it always lists the whole design |
+| Search row | Which document names this? | the design search bar, above the view. The magnifier sits outside the field on its left; focusing the field swaps the view below to the ranked documents that match the term, and the icon becomes a left arrow that returns to the explorer view |
+| Argument | What does the graph assert? | the graph declaration and its topology: abstract nodes and edges, nodes, edges and their properties |
+| Evidence | What backs the argument? | assets, source and derived relations, bindings, and the workflow components and steps |
 
 There is no mode switch. Opening the side bar changes the side bar, not the
-active document or its editor. A visualisation owns the controls that change
+active document or its editor. The search row sits above the view; the explorer
+view holds two foldable Argument and Evidence cards with a draggable divider
+between them, and both
+always list the whole design. A visualisation owns the controls that change
 it: the Graph toolbar and View popover configure the Graph, and the Workflow
 bar filters the Workflow. A subject document has no view controls. A graph
 selection is transient inspection; a subject document is an explicit tab.
@@ -62,7 +67,7 @@ The first paint states the design, not every annotation.
 - **Low detail is the default.** The Graph labels hubs only; edge labels,
   containment, meaning badges and property lists are off. A subject document
   states its overview in the banner and opens its full card deck; graph claims
-  and limitations are revealed on demand in the Explorer section. The Workflow shows the compositor graph; a
+  and limitations are revealed on demand in the graph document's Meaning band. The Workflow shows the compositor graph; a
   step document reveals complex payload values on demand.
 - **A reveal is explicit.** Every hidden layer has one control that names it.
   A control's state is visible; a revealed layer is one click away from hidden.
@@ -131,7 +136,7 @@ a binding, and a record above a binding. A Constitution puts the items in the
 top band; a Contribution puts them in the bottom band. Assets have an explicit empty Constitution state:
 they are the origin.
 
-Every Explorer header is two targets: the **body** opens the collection and the
+Every Explorer section header is two targets: the **body** opens the collection and the
 **arrow** unfolds or folds the list. The body never toggles and the arrow never
 opens a document. A workflow component header behaves the same way.
 
@@ -426,9 +431,11 @@ the page margin instead.
 - Every detail document shares one section rhythm: the deck uses the same group
   gap between cards, and each card body starts a group gap below its title. A
   view does not add its own section margins.
-- Both side-bar sections start expanded, split 50/50. Each body sits directly
-  below its header; the separator between the two open sections is adjustable. The
-  tab-strip toggle and `Cmd/Ctrl+B` change side-bar visibility, not purpose.
+- Both side-bar panes start expanded. Each body sits directly below its header;
+  the divider between the two open panes is draggable. The hide-side-bar control
+  sits at the right of the search row, and, while the side bar is hidden, the
+  show control sits at the left of the tab strip. Either, or `Cmd/Ctrl+B`,
+  changes side-bar visibility, not purpose.
 - Geometry is one workbench value per snapshot. Opening a side-bar section or a
   tab never changes it.
 - The editor tab strip is one global document strip. Its tab views are **Graph**

@@ -3,7 +3,6 @@
 import {
   ArrowLeft,
   ArrowRight,
-  PanelLeftClose,
   PanelLeftOpen,
   X,
 } from "lucide-react";
@@ -42,6 +41,18 @@ export function EditorTabs({
   return (
     <div className={styles.tabbar} data-testid="editor-tabs">
       <div className={styles.tabnav} role="group" aria-label="View history">
+        {!sidebarVisible ? (
+          <button
+            type="button"
+            className={styles.tabnavButton}
+            onClick={onToggleSidebar}
+            aria-label="Show side bar"
+            title="Show side bar (Ctrl/Cmd+B)"
+            data-testid="toggle-sidebar"
+          >
+            <PanelLeftOpen aria-hidden className="size-3.5" />
+          </button>
+        ) : null}
         <button
           type="button"
           className={styles.tabnavButton}
@@ -119,24 +130,6 @@ export function EditorTabs({
             </div>
           );
         })}
-      </div>
-
-      <div className={styles.tabbarActions}>
-        <button
-          type="button"
-          className={styles.tabnavButton}
-          onClick={onToggleSidebar}
-          aria-label={sidebarVisible ? "Hide side bar" : "Show side bar"}
-          aria-pressed={sidebarVisible}
-          title={sidebarVisible ? "Hide side bar (Ctrl/Cmd+B)" : "Show side bar (Ctrl/Cmd+B)"}
-          data-testid="toggle-sidebar"
-        >
-          {sidebarVisible ? (
-            <PanelLeftClose aria-hidden className="size-3.5" />
-          ) : (
-            <PanelLeftOpen aria-hidden className="size-3.5" />
-          )}
-        </button>
       </div>
     </div>
   );

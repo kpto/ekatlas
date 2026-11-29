@@ -23,18 +23,21 @@
     background-size: 32px 32px;
   }
 
+  /* Every open document is one pane. Only the active pane is painted, but every
+     pane stays laid out: hiding an inactive pane with display:none would tear
+     down its layout and re-run the graph/viewport measurement and entrance
+     motion on every switch, which reads as a flash. */
   .editorPane {
     position: absolute;
     inset: 0;
     overflow: auto;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .editorPane[data-active="true"] {
-    display: block;
-  }
-
-  .editorPane:not([data-active="true"]) {
-    display: none;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .editorPane[data-full-bleed="true"] {

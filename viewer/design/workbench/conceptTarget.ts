@@ -1,5 +1,10 @@
 import type { ConceptTarget } from "@/lib/concepts";
-import type { ViewerIndex } from "@/lib/types";
+import type {
+  SearchKind,
+  SearchRecord,
+  ViewerIndex,
+  WorkflowStep,
+} from "@/lib/types";
 import { COLLECTIONS, type CollectionId } from "./collections";
 import type { SubjectSelection } from "./types";
 
@@ -199,4 +204,95 @@ export function destinationForConceptTarget(
   if (target.concept === "workflow") return { kind: "workflow" };
   const selection = selectionForConceptTarget(target, index);
   return selection ? { kind: "subject", selection } : undefined;
+}
+
+/** The search kinds that name a document the workbench can open. */
+export const SEARCH_SUBJECT_KINDS: ReadonlySet<SearchKind> = new Set([
+  "topology-node",
+  "topology-edge",
+  "property",
+  "relation",
+  "projection",
+  "struct",
+  "field",
+  "asset",
+  "binding",
+  "step",
+]);
+
+/**
+ * Turn a ranked search record into the document selection it opens. The record
+ * owns this decision; a caller never switches on the kind.
+ */
+export function selectionForSearchRecord(
+  record: SearchRecord,
+  steps: readonly WorkflowStep[],
+): SubjectSelection | undefined {
+  switch (record.kind) {
+    case "property":
+      return {
+        kind: "property",
+        name: record.name,
+        component: record.component ?? record.name,
+        property: record.property,
+        level: "property",
+      };
+    case "topology-node":
+    case "topology-edge":
+      return {
+        kind: record.kind === "topology-edge" ? "edge" : "node",
+        name: record.name,
+        component: record.name,
+        level: record.kind === "topology-edge" ? "edge" : "node",
+      };
+    case "relation":
+    case "projection":
+    case "struct":
+      return {
+        kind: record.kind === "projection" ? "projection" : "relation",
+        name: record.name,
+        component: record.name,
+      };
+    case "field":
+      return { kind: "field", name: record.name, component: record.component };
+    case "asset":
+      return { kind: "asset", name: record.name, component: record.name };
+    case "binding":
+      return {
+        kind: "binding",
+        name: record.name,
+        component: record.component,
+        ...(record.bindingIndex !== undefined
+          ? { bindingIndex: record.bindingIndex }
+          : {}),
+      };
+    case "step":
+      return {
+        kind: "step",
+        name: record.name,
+        component: record.component,
+        ...(record.stepId ? { stepId: record.stepId } : {}),
+      };
+    case "instruction": {
+      const step = steps.find(
+        (candidate) => candidate.instruction.kind.join(":") === record.name,
+      );
+      return {
+        kind: "step",
+        name: step?.id[1] ?? record.name,
+        ...(step ? { component: step.id[0], stepId: step.id } : {}),
+      };
+    }
+    case "workflow-component": {
+      const step = steps.find((candidate) => candidate.id[0] === record.name);
+      return {
+        kind: "step",
+        name: step?.id[1] ?? record.name,
+        component: record.name,
+        ...(step ? { stepId: step.id } : {}),
+      };
+    }
+    default:
+      return undefined;
+  }
 }

@@ -185,7 +185,9 @@ missing, not the code.
   supplies nodes, edges and any rank constraint the document requires, the
   layout computes the ranks, ordering and edge routes, and the renderer draws
   them. The view keeps only the document anchors, labels and frames.
-- A graph surface opens fitted: it fits its scene on first display and whenever
+- A graph surface opens fitted: it fits the drawn scene — container circles and
+  labels included, not the model's raw node positions — on first display and
+  whenever
   its document changes; a previous document's pan and zoom do not carry over.
   Within one document the view is the tab's state. A scene too dense to read
   when fitted opens at reading scale on its newest rank, and fit is a named
@@ -282,8 +284,11 @@ missing, not the code.
   and it preserves its own editor state and scroll position. A pinned document is unremovable: it has no
   close action and ignores close gestures. A control inside a tab may not
   replace the document that tab represents; navigating to another subject opens
-  or activates that subject's document. The side bar is one collapsible section:
-  its body sits below its own header. An automatic reveal is one-shot: an
+  or activates that subject's document. The side bar carries a search row above
+  one view: the explorer view (two foldable panes, Argument and Evidence, with a
+  draggable divider between them) normally, and the search result view while the
+  search bar is focused.
+  An automatic reveal is one-shot: an
   explicit collapse wins until the context changes again.
   Single-click navigation reuses one preview tab; only an explicit open pins a
   permanent tab. A middle click on a reference opens a permanent tab in the
@@ -355,7 +360,8 @@ missing, not the code.
   one-sided border. A transient overlay dismisses on outside interaction only:
   scrolling or selecting inside its own surface leaves it open. Its placement
   uses the rendered height, so a short overlay hugs its anchor rather than
-  reserving its maximum height.
+  reserving its maximum height. An overlay that spans a canvas is
+  pointer-transparent, and each control inside it takes its own pointer events.
 - A component owns its stylesheet: the global file holds theme roles, base
   element behaviour and global utilities only. A parent passes context down; a
   child never styles an ancestor, and a component block never lives in the
@@ -417,10 +423,15 @@ missing, not the code.
   purpose as the anchor.
 - Every Explorer row is a document. A header's body opens its collection and
   its arrow unfolds the list; the arrow sits at the left of every row, the body
-  never toggles and the arrow never opens the document. A filter reveals the
-  matching sections and rows once; it does not override a fold, and changing
-  the query reveals the matches again. Clearing the filter restores the folding
-  state from before the filter. A virtual collection is a layer read as a
+  never toggles and the arrow never opens the document. The explorer view holds
+  two foldable panes, Argument (the graph and its topology) and Evidence (assets,
+  relations, bindings and workflow); each is a rounded card whose header folds
+  its body, a draggable divider between them resizes the two while both are
+  open, and both always list the whole design. The search row sits above the
+  view; the
+  magnifier is outside the field on its left, focusing the field swaps the view
+  below to the ranked documents that match the term, and the icon becomes a left
+  arrow that returns to the explorer view. A virtual collection is a layer read as a
   group, not a declared subject: it has no Meaning card, uses the layer's
   concept mark, and carries Constitution (its items and the actual participants
   below them), Contribution (its items and the actual participants one level
@@ -439,7 +450,11 @@ missing, not the code.
 - Motion is feedback, not decoration: short ease-out transitions on transform and
   opacity, origin-aware entrances, and reduced motion removes movement. A
   card-to-card navigation scroll uses one short duration regardless of distance;
-  distance changes the speed, not the time.
+  distance changes the speed, not the time. An inactive document pane keeps its
+  layout and does not replay an entrance animation: hide it without
+  `display:none`, which restarts its CSS animations and rebuilds its layout and
+  its visualisers' measurements. A surface that measures the DOM to build its
+  own chrome or fit a scene does so before paint, so the first frame is complete.
 - End every change report with the rule-promotion result: none, refined or
   added.
 

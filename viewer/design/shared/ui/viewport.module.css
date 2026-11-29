@@ -37,6 +37,36 @@
   pointer-events: none;
 }
 
+  /* One header/canvas action. It carries its own pointer events because the
+     embedded action row is pointer-transparent, and it reads like the canvas
+     controls: a bordered panel button, blue when active or emphatic. */
+  .action {
+    display: inline-flex;
+    height: 26px;
+    align-items: center;
+    gap: var(--space-inline);
+    border: var(--border-hairline) solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-panel);
+    padding: 0 var(--space-stack);
+    color: var(--color-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+
+  .action:hover {
+    background-color: var(--color-panel-soft);
+    color: var(--color-text);
+  }
+
+  .action[data-active="true"] {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+  }
+
 .nav {
     position: absolute;
     bottom: 6px;

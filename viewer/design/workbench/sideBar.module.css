@@ -1,4 +1,5 @@
-/* The side bar: the Explorer. A visualisation owns its own controls. */
+/* The side bar: a search row above the explorer view or the search results.
+   A visualisation owns its own controls. */
 
 @layer components {
   .sidebar {
@@ -10,20 +11,90 @@
     background-color: var(--color-panel);
   }
 
-  .sideSection {
+  /* The search row is above the view it switches; it is not a pane. */
+  .searchRow {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-stack);
+    border-bottom: var(--border-hairline) solid var(--color-line-soft);
+    padding: var(--space-stack) var(--space-inline);
+  }
+
+  .searchToggle {
+    display: flex;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-faint);
+  }
+
+  .searchToggle:hover {
+    background-color: var(--color-row-hover);
+    color: var(--color-text);
+  }
+
+  .searchBox {
+    display: flex;
+    height: 28px;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    padding: 0 var(--space-group);
+    border: var(--border-hairline) solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-inset);
+  }
+
+  .searchBox:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .searchBox input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--color-text);
+    font-size: var(--text-label);
+  }
+
+  .searchBox input::placeholder {
+    color: var(--color-faint);
+  }
+
+  /* The explorer view: Argument and Evidence, split by a draggable divider. */
+  .explorerView {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .pane {
     display: flex;
     min-height: 0;
     flex: none;
     flex-direction: column;
-    border-bottom: var(--border-hairline) solid var(--color-line-soft);
+    overflow: hidden;
+    border: var(--border-hairline) solid var(--color-line-soft);
+    border-radius: var(--radius-md);
+    background-color: var(--color-panel);
   }
 
-  .sideSection[data-open="true"] {
+  .paneGrow {
     flex: 1;
   }
 
-  .sideSectionHeader {
+  .paneHeader {
     display: flex;
+    width: 100%;
     height: 34px;
     flex: none;
     align-items: center;
@@ -34,18 +105,36 @@
     padding: 0 var(--space-group);
     color: var(--color-text);
     text-align: left;
+    cursor: pointer;
   }
 
-  .sideSectionBody {
+  .paneHeader:hover {
+    background-color: var(--color-panel-soft);
+  }
+
+  .paneTitle {
+    font-size: var(--text-title);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .paneMeta {
+    margin-left: auto;
+    color: var(--color-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+  }
+
+  .paneBody {
     min-height: 0;
     flex: 1;
     overflow: hidden;
-    animation: wb-fade-in var(--motion-base) var(--ease-instrument);
+    animation: pane-fade-in var(--motion-base) var(--ease-instrument);
   }
 
-  /* The body fades in when its section opens. The keyframes live in the module
-     so CSS Modules can scope the animation name with the class. */
-  @keyframes wb-fade-in {
+  /* The body fades in when its pane opens. The keyframes live in the module so
+     CSS Modules can scope the animation name with the class. */
+  @keyframes pane-fade-in {
     from {
       opacity: 0;
     }
@@ -54,30 +143,56 @@
     }
   }
 
-  .sideSectionHeader:hover {
-    background-color: var(--color-panel-soft);
+  /* The search result view: the ranked documents for the current term. */
+  .results {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
   }
 
-  .sideSectionTitle {
-    font-size: var(--text-title);
-    font-weight: var(--weight-bold);
-    letter-spacing: var(--tracking-tight);
+  .result {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: var(--space-inline);
+    padding: var(--space-inline) var(--space-group);
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    text-align: left;
   }
 
-  .sideSectionMeta {
-    margin-left: auto;
+  .result:hover {
+    background-color: var(--color-row-hover);
+  }
+
+  .resultIcon {
+    width: 12px;
+    height: 12px;
+    flex: none;
+  }
+
+  .resultLabel {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    font-size: var(--text-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .resultMeta {
+    flex: none;
     color: var(--color-faint);
     font-family: var(--font-mono);
     font-size: var(--text-caption);
   }
 
-  /* The framed variant the section also carries from the feature-placeholder
-     block; it applies to every side-bar section. */
-  .sideSection {
-    margin-bottom: var(--space-group);
-    overflow: hidden;
-    border: var(--border-hairline) solid var(--color-line-soft);
-    border-radius: var(--radius-md);
-    background-color: var(--color-panel);
+  .resultEmpty {
+    margin: 0;
+    padding: var(--space-group);
+    color: var(--color-faint);
+    font-size: var(--text-caption);
   }
 }

@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -55,19 +56,26 @@ export function useGraphViewport({
 
   useEffect(() => () => cleanupDragRef.current?.(), []);
 
-  useEffect(() => {
+  // Measure before paint so the first painted frame is already fitted; a
+  // passive effect would show the scene at the default view for one frame.
+  useLayoutEffect(() => {
     const element = containerRef.current;
     if (!element) return;
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
+      // A hidden pane reports a zero box; keep the last size so re-displaying
+      // the document does not re-fit the viewport and flash it.
+      if (!entry.contentRect.width || !entry.contentRect.height) return;
       setSize({
         width: entry.contentRect.width,
         height: entry.contentRect.height,
       });
     });
     observer.observe(element);
-    setSize({ width: element.clientWidth, height: element.clientHeight });
+    if (element.clientWidth && element.clientHeight) {
+      setSize({ width: element.clientWidth, height: element.clientHeight });
+    }
     return () => observer.disconnect();
   }, []);
 
@@ -91,7 +99,9 @@ export function useGraphViewport({
     });
   }, [height, minFitScale, size.height, size.width, width]);
 
-  useEffect(() => {
+  // Fit before paint, so a document (or a new scene) never shows an unfitted
+  // frame first.
+  useLayoutEffect(() => {
     fitView();
   }, [fitView, fitKey]);
 

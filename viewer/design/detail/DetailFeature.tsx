@@ -13,7 +13,6 @@
 import {
   useEffect,
   useMemo,
-  useRef,
   useState,
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
@@ -24,7 +23,6 @@ import {
   BadgeCheck,
   ChevronDown,
   ChevronRight,
-  Search,
   Waypoints,
 } from "lucide-react";
 
@@ -107,7 +105,7 @@ import {
   type DesignMeaningValue,
 } from "@/shared/design/meaning";
 import styles from "./detail.module.css";
-import { profileSummary, recordSummary } from "@/lib/summary";
+import { profileSummary } from "@/lib/summary";
 
 // ---------------------------------------------------------------------------
 // Selection plumbing
@@ -234,11 +232,6 @@ function TypeChainView({ chain }: { chain: ProofTypeChain }) {
 // Sidebar
 // ---------------------------------------------------------------------------
 
-function matches(query: string, ...values: Array<string | undefined>): boolean {
-  if (!query) return true;
-  return values.some((value) => value?.toLowerCase().includes(query));
-}
-
 function SideSection({
   id,
   title,
@@ -338,83 +331,23 @@ function SidebarRow({
   );
 }
 
-export function ExplorerSidebar(props: WorkspaceProps) {
-  const { index } = props.state;
-  const document = activeDocument(props.state);
-  const active = documentSelection(document);
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
-  const [menu, setMenu] = useState<
-    | {
-        x: number;
-        y: number;
-        label: string;
-        items: Array<{ label: string; hint?: string; run(): void }>;
-      }
-    | undefined
-  >(undefined);
-  const normalized = query.trim().toLowerCase();
-  const workflowRows = useMemo(() => buildWorkflowModel(index).rows, [index]);
-  const filteredWorkflowRows = useMemo(
-    () =>
-      workflowRows.filter((row) =>
-        matches(normalized, row.name, row.component, row.kindLabel),
-      ),
-    [workflowRows, normalized],
-  );
-  const workflowGroups = useMemo(
-    () => groupWorkflowRows(filteredWorkflowRows),
-    [filteredWorkflowRows],
-  );
-  const activeStepKey =
-    active?.kind === "step" && active.stepId ? stepKey(active.stepId) : undefined;
-  const activeStepComponent =
-    active?.kind === "step"
-      ? active.component ?? active.stepId?.[0]
-      : undefined;
-  const { state: workflowUi } = useWorkflowUi(props.state.snapshot.name);
-  const focusedComponent = workflowUi.filters.component;
-  const sectionOpen = (id: string) => open.has(id);
-  const workflowSectionOpen = sectionOpen("workflow");
+interface ExplorerMenuState {
+  x: number;
+  y: number;
+  label: string;
+  items: Array<{ label: string; hint?: string; run(): void }>;
+}
 
-  // Reveal the active workflow context once when it changes. The reveal is a
-  // one-shot state change, not a forced open: once the reader collapses the
-  // section or group it stays collapsed until the context changes again.
-  useEffect(() => {
-    if (normalized) return;
-    if (focusedComponent === "all" && !activeStepComponent) return;
-    setOpen((current) => {
-      if (current.has("workflow")) return current;
-      const next = new Set(current);
-      next.add("workflow");
-      return next;
-    });
-    const component =
-      activeStepComponent ??
-      (focusedComponent !== "all" ? focusedComponent : undefined);
-    if (!component) return;
-    const groupKey = `wf:${component}`;
-    setExpanded((current) => {
-      if (current.has(groupKey)) return current;
-      const next = new Set(current);
-      next.add(groupKey);
-      return next;
-    });
-  }, [normalized, focusedComponent, activeStepKey, activeStepComponent]);
+/**
+ * The navigation the Explorer panes share: opening a subject, the context menu
+ * and the graph/workflow jumps. Each pane calls it once and keeps its own
+ * folding state.
+ */
+function useExplorerNavigation(props: WorkspaceProps) {
+  const index = props.state.index;
+  const active = documentSelection(activeDocument(props.state));
+  const [menu, setMenu] = useState<ExplorerMenuState | undefined>(undefined);
 
-  // Opening a binding from a pill should reveal its Explorer group once.
-  useEffect(() => {
-    if (normalized || active?.kind !== "binding") return;
-    setOpen((current) => {
-      if (current.has("bindings")) return current;
-      const next = new Set(current);
-      next.add("bindings");
-      return next;
-    });
-  }, [normalized, active?.kind, active?.bindingIndex]);
-
-  // Single-click navigation reuses one preview tab; an explicit open is permanent.
   const select = (next: ProofSubject) => {
     props.actions.openTab({ selection: toWorkbenchSelection(next), preview: true });
   };
@@ -453,11 +386,6 @@ export function ExplorerSidebar(props: WorkspaceProps) {
       preview,
     });
   };
-  const graphVisible = matches(
-    normalized,
-    graphName,
-    index.graphSemantics?.purpose?.text,
-  );
   const openStep = (row: WorkflowStepRow, preview: boolean) => {
     props.actions.openTab({
       selection: {
@@ -519,6 +447,75 @@ export function ExplorerSidebar(props: WorkspaceProps) {
       !active.component
     );
   };
+
+  return {
+    index,
+    active,
+    menu,
+    setMenu,
+    select,
+    openPermanent,
+    openActions,
+    openMenu,
+    goToGraph,
+    goToWorkflow,
+    graphName,
+    openGraphDetail,
+    openStep,
+    openDataItem,
+    openBinding,
+    openCollection,
+    collectionActive,
+  };
+}
+
+function isActiveSubject(
+  active: SubjectSelection | undefined,
+  level: ProofLevel,
+  component: string,
+  property?: string,
+): boolean {
+  return (
+    active?.level === level &&
+    active.component === component &&
+    (property === undefined || active.property === property)
+  );
+}
+
+function ExplorerMenu({
+  menu,
+  onClose,
+}: {
+  menu: ExplorerMenuState | undefined;
+  onClose(): void;
+}) {
+  if (!menu) return null;
+  return (
+    <ContextMenu
+      x={menu.x}
+      y={menu.y}
+      label={menu.label}
+      items={menu.items.map((item) => ({
+        label: item.label,
+        hint: item.hint,
+        onSelect: item.run,
+      }))}
+      onClose={onClose}
+    />
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Argument pane
+// ---------------------------------------------------------------------------
+
+/** Argument: the graph declaration and its topology, whole at all times. */
+export function ArgumentExplorer(props: WorkspaceProps) {
+  const nav = useExplorerNavigation(props);
+  const { index, active } = nav;
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const sectionOpen = (id: string) => open.has(id);
   const toggle = (id: string) => {
     setOpen((current) => {
       const next = new Set(current);
@@ -536,92 +533,16 @@ export function ExplorerSidebar(props: WorkspaceProps) {
     });
   };
 
-  const assets = index.assets.filter((asset) => matches(normalized, asset.name));
-  const tables = index.relations.filter((relation) =>
-    matches(normalized, relation.name, recordSummary(relation)),
-  );
-  const projections = index.projections.filter((projection) =>
-    matches(normalized, projection.name, recordSummary(projection)),
-  );
-  const nodes = index.topologyNodes.filter((node) =>
-    matches(normalized, node.name) ||
-    (node.properties ?? []).some((property) => matches(normalized, property.name)),
-  );
-  const edges = index.topologyEdges.filter((edge) =>
-    matches(normalized, edge.name) ||
-    (edge.properties ?? []).some((property) => matches(normalized, property.name)),
-  );
-  const bindings = index.bindings.filter((binding) =>
-    matches(
-      normalized,
-      binding.binding.name,
-      binding.component,
-      binding.kind,
-      `binding #${binding.index}`,
-      String(binding.index),
-    ),
-  );
+  const nodes = index.topologyNodes;
+  const edges = index.topologyEdges;
   const concreteNodes = nodes.filter((node) => !node.abstract);
   const abstractNodes = nodes.filter((node) => node.abstract);
   const concreteEdges = edges.filter((edge) => !edge.abstract);
   const abstractEdges = edges.filter((edge) => edge.abstract);
 
-  // A filter reveals matching sections and rows once and records the folding
-  // state it replaced. Clearing the filter restores that state, so a filter is
-  // a temporary reading lens rather than a change to the tree.
-  const filterFoldState = useRef<{
-    open: Set<string>;
-    expanded: Set<string>;
-  } | null>(null);
-  useEffect(() => {
-    if (!normalized) {
-      if (!filterFoldState.current) return;
-      setOpen(new Set(filterFoldState.current.open));
-      setExpanded(new Set(filterFoldState.current.expanded));
-      filterFoldState.current = null;
-      return;
-    }
-    if (!filterFoldState.current) {
-      filterFoldState.current = {
-        open: new Set(open),
-        expanded: new Set(expanded),
-      };
-    }
-    setOpen((current) => {
-      const next = new Set(current);
-      if (assets.length) next.add("assets");
-      if (tables.length) next.add("tables");
-      if (projections.length) next.add("projections");
-      if (concreteNodes.length) next.add("nodes");
-      if (abstractNodes.length || abstractEdges.length) next.add("abstract");
-      if (concreteEdges.length) next.add("edges");
-      if (bindings.length) next.add("bindings");
-      if (filteredWorkflowRows.length) next.add("workflow");
-      return next;
-    });
-    setExpanded((current) => {
-      const next = new Set(current);
-      for (const node of nodes) next.add(`node:${node.name}`);
-      for (const edge of edges) next.add(`edge:${edge.name}`);
-      for (const group of workflowGroups) next.add(`wf:${group.component}`);
-      return next;
-    });
-  }, [normalized]);
-
-  const isActive = (
-    level: ProofLevel,
-    component: string,
-    property?: string,
-  ): boolean =>
-    active?.level === level &&
-    active.component === component &&
-    (property === undefined || active.property === property);
-
   const renderNode = (node: (typeof nodes)[number]) => {
     const nodeOpen = expanded.has(`node:${node.name}`);
-    const properties = (node.properties ?? []).filter((property) =>
-      matches(normalized, property.name, node.name),
-    );
+    const properties = node.properties ?? [];
     const nodeLevel: ProofLevel = node.abstract ? "abstract" : "node";
     const nodeKind: ProofSubject["kind"] = node.abstract ? "abstract" : "node";
     return (
@@ -629,7 +550,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
         <div
           className={styles.treeRow}
           data-active={
-            isActive(nodeLevel, node.name) ? "true" : undefined
+            isActiveSubject(active, nodeLevel, node.name) ? "true" : undefined
           }
         >
           <button
@@ -651,26 +572,26 @@ export function ExplorerSidebar(props: WorkspaceProps) {
             data-testid={node.abstract ? "detail-tree-abstract" : "detail-tree-node"}
             data-concept={node.abstract ? "abstractNode" : "node"}
             onClick={() =>
-              select({
+              nav.select({
                 level: nodeLevel,
                 kind: nodeKind,
                 component: node.name,
               })
             }
             onDoubleClick={() =>
-              openPermanent({
+              nav.openPermanent({
                 level: nodeLevel,
                 kind: nodeKind,
                 component: node.name,
               })
             }
             onContextMenu={(event) =>
-              openActions(event, node.name, [
+              nav.openActions(event, node.name, [
                 {
                   label: "Go to Detail",
                   hint: "Open document",
                   run: () =>
-                    openPermanent({
+                    nav.openPermanent({
                       level: nodeLevel,
                       kind: nodeKind,
                       component: node.name,
@@ -680,7 +601,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                   label: "Go to Graph",
                   hint: "Inspect",
                   run: () =>
-                    goToGraph({
+                    nav.goToGraph({
                       kind: "node",
                       level: nodeLevel,
                       component: node.name,
@@ -710,12 +631,12 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                 className={styles.propertyRow}
                 data-testid="detail-tree-property"
                 data-active={
-                  isActive("property", node.name, property.name)
+                  isActiveSubject(active, "property", node.name, property.name)
                     ? "true"
                     : undefined
                 }
                 onClick={() =>
-                  select({
+                  nav.select({
                     level: "property",
                     kind: "node",
                     component: node.name,
@@ -724,7 +645,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                   })
                 }
                 onDoubleClick={() =>
-                  openPermanent({
+                  nav.openPermanent({
                     level: "property",
                     kind: "node",
                     component: node.name,
@@ -733,12 +654,12 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                   })
                 }
                 onContextMenu={(event) =>
-                  openActions(event, `${node.name}.${property.name}`, [
+                  nav.openActions(event, `${node.name}.${property.name}`, [
                     {
                       label: "Go to Detail",
                       hint: "Open document",
                       run: () =>
-                        openPermanent({
+                        nav.openPermanent({
                           level: "property",
                           kind: "node",
                           component: node.name,
@@ -750,7 +671,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                       label: "Go to Graph",
                       hint: "Inspect",
                       run: () =>
-                        goToGraph({
+                        nav.goToGraph({
                           kind: "property",
                           level: "property",
                           component: node.name,
@@ -774,15 +695,13 @@ export function ExplorerSidebar(props: WorkspaceProps) {
   const renderEdge = (edge: (typeof edges)[number]) => {
     const edgeOpen = expanded.has(`edge:${edge.name}`);
     const edgeConcept = edge.abstract ? "abstractEdge" : "edge";
-    const properties = (edge.properties ?? []).filter((property) =>
-      matches(normalized, property.name, edge.name),
-    );
+    const properties = edge.properties ?? [];
     return (
       <div key={`edge:${edge.name}`} className={styles.treeBlock}>
         <div
           className={styles.treeRow}
           data-active={
-            isActive("edge", edge.name) ? "true" : undefined
+            isActiveSubject(active, "edge", edge.name) ? "true" : undefined
           }
         >
           <button
@@ -804,7 +723,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
             data-testid="detail-tree-edge"
             data-concept={edgeConcept}
             onClick={() =>
-              select({
+              nav.select({
                 level: "edge",
                 kind: "edge",
                 component: edge.name,
@@ -812,7 +731,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
               })
             }
             onDoubleClick={() =>
-              openPermanent({
+              nav.openPermanent({
                 level: "edge",
                 kind: "edge",
                 component: edge.name,
@@ -820,12 +739,12 @@ export function ExplorerSidebar(props: WorkspaceProps) {
               })
             }
             onContextMenu={(event) =>
-              openActions(event, edge.name, [
+              nav.openActions(event, edge.name, [
                 {
                   label: "Go to Detail",
                   hint: "Open document",
                   run: () =>
-                    openPermanent({
+                    nav.openPermanent({
                       level: "edge",
                       kind: "edge",
                       component: edge.name,
@@ -836,7 +755,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                   label: "Go to Graph",
                   hint: "Inspect",
                   run: () =>
-                    goToGraph({
+                    nav.goToGraph({
                       kind: "edge",
                       level: "edge",
                       component: edge.name,
@@ -863,12 +782,12 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                 type="button"
                 className={styles.propertyRow}
                 data-active={
-                  isActive("property", edge.name, property.name)
+                  isActiveSubject(active, "property", edge.name, property.name)
                     ? "true"
                     : undefined
                 }
                 onClick={() =>
-                  select({
+                  nav.select({
                     level: "property",
                     kind: "edge",
                     component: edge.name,
@@ -877,7 +796,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                   })
                 }
                 onDoubleClick={() =>
-                  openPermanent({
+                  nav.openPermanent({
                     level: "property",
                     kind: "edge",
                     component: edge.name,
@@ -886,12 +805,12 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                   })
                 }
                 onContextMenu={(event) =>
-                  openActions(event, `${edge.name}.${property.name}`, [
+                  nav.openActions(event, `${edge.name}.${property.name}`, [
                     {
                       label: "Go to Detail",
                       hint: "Open document",
                       run: () =>
-                        openPermanent({
+                        nav.openPermanent({
                           level: "property",
                           kind: "edge",
                           component: edge.name,
@@ -903,7 +822,7 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                       label: "Go to Graph",
                       hint: "Inspect",
                       run: () =>
-                        goToGraph({
+                        nav.goToGraph({
                           kind: "property",
                           level: "property",
                           component: edge.name,
@@ -925,30 +844,145 @@ export function ExplorerSidebar(props: WorkspaceProps) {
   };
 
   return (
-    <div className={styles.sidebar} data-testid="explorer-sidebar">
-      <div className={styles.search}>
-        <Search aria-hidden className={styles.searchIcon} />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Filter the design"
-          aria-label="Filter the explorer"
-          spellCheck={false}
+    <div className={styles.sidebar} data-testid="explorer-argument">
+      <div className={styles.sideGraph}>
+        <SidebarRow
+          testId="explorer-graph"
+          label={nav.graphName}
+          concept="graph"
+          meta={`${nodes.length}N · ${edges.length}E`}
+          active={active?.kind === "graph"}
+          onSelect={() => nav.openGraphDetail(true)}
+          onOpenPermanent={() => nav.openGraphDetail(false)}
         />
       </div>
-      {graphVisible ? (
-        <div className={styles.sideGraph}>
-          <SidebarRow
-            testId="explorer-graph"
-            label={graphName}
-            concept="graph"
-            meta={`${index.topologyNodes.length}N · ${index.topologyEdges.length}E`}
-            active={active?.kind === "graph"}
-            onSelect={() => openGraphDetail(true)}
-            onOpenPermanent={() => openGraphDetail(false)}
-          />
-        </div>
-      ) : null}
+      <div className={`${styles.sideScroll} thin-scrollbar`}>
+        <SideSection
+          id="abstract"
+          title="Abstract"
+          count={abstractNodes.length + abstractEdges.length}
+          open={sectionOpen("abstract")}
+          onToggle={toggle}
+          onOpen={nav.openCollection}
+          active={nav.collectionActive("abstract")}
+        >
+          {abstractNodes.map(renderNode)}
+          {abstractEdges.map(renderEdge)}
+        </SideSection>
+
+        <SideSection
+          id="nodes"
+          title="Nodes"
+          count={concreteNodes.length}
+          open={sectionOpen("nodes")}
+          onToggle={toggle}
+          onOpen={nav.openCollection}
+          active={nav.collectionActive("nodes")}
+        >
+          {concreteNodes.map(renderNode)}
+        </SideSection>
+
+        <SideSection
+          id="edges"
+          title="Edges"
+          count={concreteEdges.length}
+          open={sectionOpen("edges")}
+          onToggle={toggle}
+          onOpen={nav.openCollection}
+          active={nav.collectionActive("edges")}
+        >
+          {concreteEdges.map(renderEdge)}
+        </SideSection>
+      </div>
+      <ExplorerMenu menu={nav.menu} onClose={() => nav.setMenu(undefined)} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Evidence pane
+// ---------------------------------------------------------------------------
+
+/** Evidence: assets, relations, bindings and workflow, whole at all times. */
+export function EvidenceExplorer(props: WorkspaceProps) {
+  const nav = useExplorerNavigation(props);
+  const { index, active } = nav;
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const sectionOpen = (id: string) => open.has(id);
+  const toggle = (id: string) => {
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+  const toggleNode = (name: string) => {
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
+
+  const workflowRows = useMemo(() => buildWorkflowModel(index).rows, [index]);
+  const workflowGroups = useMemo(
+    () => groupWorkflowRows(workflowRows),
+    [workflowRows],
+  );
+  const activeStepKey =
+    active?.kind === "step" && active.stepId ? stepKey(active.stepId) : undefined;
+  const activeStepComponent =
+    active?.kind === "step"
+      ? active.component ?? active.stepId?.[0]
+      : undefined;
+  const { state: workflowUi } = useWorkflowUi(props.state.snapshot.name);
+  const focusedComponent = workflowUi.filters.component;
+
+  // Reveal the active workflow context once when it changes. The reveal is a
+  // one-shot state change, not a forced open: once the reader collapses the
+  // section or group it stays collapsed until the context changes again.
+  useEffect(() => {
+    if (focusedComponent === "all" && !activeStepComponent) return;
+    setOpen((current) => {
+      if (current.has("workflow")) return current;
+      const next = new Set(current);
+      next.add("workflow");
+      return next;
+    });
+    const component =
+      activeStepComponent ??
+      (focusedComponent !== "all" ? focusedComponent : undefined);
+    if (!component) return;
+    const groupKey = `wf:${component}`;
+    setExpanded((current) => {
+      if (current.has(groupKey)) return current;
+      const next = new Set(current);
+      next.add(groupKey);
+      return next;
+    });
+  }, [focusedComponent, activeStepKey, activeStepComponent]);
+
+  // Opening a binding from a pill should reveal its Explorer group once.
+  useEffect(() => {
+    if (active?.kind !== "binding") return;
+    setOpen((current) => {
+      if (current.has("bindings")) return current;
+      const next = new Set(current);
+      next.add("bindings");
+      return next;
+    });
+  }, [active?.kind, active?.bindingIndex]);
+
+  const assets = index.assets;
+  const tables = index.relations;
+  const projections = index.projections;
+  const bindings = index.bindings;
+
+  return (
+    <div className={styles.sidebar} data-testid="explorer-evidence">
       <div className={`${styles.sideScroll} thin-scrollbar`}>
         <SideSection
           id="assets"
@@ -956,8 +990,8 @@ export function ExplorerSidebar(props: WorkspaceProps) {
           count={assets.length}
           open={sectionOpen("assets")}
           onToggle={toggle}
-          onOpen={openCollection}
-          active={collectionActive("assets")}
+          onOpen={nav.openCollection}
+          active={nav.collectionActive("assets")}
         >
           {assets.map((asset) => (
             <SidebarRow
@@ -965,20 +999,20 @@ export function ExplorerSidebar(props: WorkspaceProps) {
               label={asset.name}
               concept="asset"
               meta={index.assetProfilesByName.get(asset.name)?.subject}
-              active={isActive("asset", asset.name)}
+              active={isActiveSubject(active, "asset", asset.name)}
               onSelect={() =>
-                select({ level: "asset", kind: "asset", component: asset.name })
+                nav.select({ level: "asset", kind: "asset", component: asset.name })
               }
               onOpenPermanent={() =>
-                openPermanent({
+                nav.openPermanent({
                   level: "asset",
                   kind: "asset",
                   component: asset.name,
                 })
               }
               onContextMenu={(event) =>
-                openMenu(event, asset.name, () =>
-                  openPermanent({
+                nav.openMenu(event, asset.name, () =>
+                  nav.openPermanent({
                     level: "asset",
                     kind: "asset",
                     component: asset.name,
@@ -995,8 +1029,8 @@ export function ExplorerSidebar(props: WorkspaceProps) {
           count={tables.length}
           open={sectionOpen("tables")}
           onToggle={toggle}
-          onOpen={openCollection}
-          active={collectionActive("tables")}
+          onOpen={nav.openCollection}
+          active={nav.collectionActive("tables")}
         >
           {tables.map((table) => {
             return (
@@ -1009,9 +1043,9 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                   active?.kind === "relation" &&
                   active.component === table.name
                 }
-                onSelect={() => openDataItem("relation", table.name, true)}
+                onSelect={() => nav.openDataItem("relation", table.name, true)}
                 onOpenPermanent={() =>
-                  openDataItem("relation", table.name, false)
+                  nav.openDataItem("relation", table.name, false)
                 }
               />
             );
@@ -1024,8 +1058,8 @@ export function ExplorerSidebar(props: WorkspaceProps) {
           count={projections.length}
           open={sectionOpen("projections")}
           onToggle={toggle}
-          onOpen={openCollection}
-          active={collectionActive("projections")}
+          onOpen={nav.openCollection}
+          active={nav.collectionActive("projections")}
         >
           {projections.map((projection) => {
             return (
@@ -1039,51 +1073,14 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                   active.component === projection.name
                 }
                 onSelect={() =>
-                  openDataItem("projection", projection.name, true)
+                  nav.openDataItem("projection", projection.name, true)
                 }
                 onOpenPermanent={() =>
-                  openDataItem("projection", projection.name, false)
+                  nav.openDataItem("projection", projection.name, false)
                 }
               />
             );
           })}
-        </SideSection>
-
-        <SideSection
-          id="nodes"
-          title="Nodes"
-          count={concreteNodes.length}
-          open={sectionOpen("nodes")}
-          onToggle={toggle}
-          onOpen={openCollection}
-          active={collectionActive("nodes")}
-        >
-          {concreteNodes.map(renderNode)}
-        </SideSection>
-
-        <SideSection
-          id="abstract"
-          title="Abstract"
-          count={abstractNodes.length + abstractEdges.length}
-          open={sectionOpen("abstract")}
-          onToggle={toggle}
-          onOpen={openCollection}
-          active={collectionActive("abstract")}
-        >
-          {abstractNodes.map(renderNode)}
-          {abstractEdges.map(renderEdge)}
-        </SideSection>
-
-        <SideSection
-          id="edges"
-          title="Edges"
-          count={concreteEdges.length}
-          open={sectionOpen("edges")}
-          onToggle={toggle}
-          onOpen={openCollection}
-          active={collectionActive("edges")}
-        >
-          {concreteEdges.map(renderEdge)}
         </SideSection>
 
         <SideSection
@@ -1092,8 +1089,8 @@ export function ExplorerSidebar(props: WorkspaceProps) {
           count={bindings.length}
           open={sectionOpen("bindings")}
           onToggle={toggle}
-          onOpen={openCollection}
-          active={collectionActive("bindings")}
+          onOpen={nav.openCollection}
+          active={nav.collectionActive("bindings")}
         >
           {bindings.map((binding) => (
             <SidebarRow
@@ -1106,8 +1103,8 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                 active?.kind === "binding" &&
                 active.bindingIndex === binding.index
               }
-              onSelect={() => openBinding(binding, true)}
-              onOpenPermanent={() => openBinding(binding, false)}
+              onSelect={() => nav.openBinding(binding, true)}
+              onOpenPermanent={() => nav.openBinding(binding, false)}
             />
           ))}
         </SideSection>
@@ -1115,11 +1112,11 @@ export function ExplorerSidebar(props: WorkspaceProps) {
         <SideSection
           id="workflow"
           title="Workflow"
-          count={filteredWorkflowRows.length}
-          open={workflowSectionOpen}
+          count={workflowRows.length}
+          open={sectionOpen("workflow")}
           onToggle={toggle}
-          onOpen={openCollection}
-          active={collectionActive("workflow")}
+          onOpen={nav.openCollection}
+          active={nav.collectionActive("workflow")}
         >
           {workflowGroups.length ? (
             workflowGroups.map((group) => {
@@ -1156,14 +1153,14 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                           : undefined
                       }
                       onClick={() =>
-                        openCollection("workflow", group.component)
+                        nav.openCollection("workflow", group.component)
                       }
                       onContextMenu={(event) =>
-                        openActions(event, group.component, [
+                        nav.openActions(event, group.component, [
                           {
                             label: "Go to Workflow",
                             hint: "Show component",
-                            run: () => goToWorkflow(group.component),
+                            run: () => nav.goToWorkflow(group.component),
                           },
                         ])
                       }
@@ -1190,19 +1187,19 @@ export function ExplorerSidebar(props: WorkspaceProps) {
                           data-active={
                             activeStepKey === row.key ? "true" : undefined
                           }
-                          onClick={() => openStep(row, true)}
-                          onDoubleClick={() => openStep(row, false)}
+                          onClick={() => nav.openStep(row, true)}
+                          onDoubleClick={() => nav.openStep(row, false)}
                           onContextMenu={(event) =>
-                            openActions(event, row.name, [
+                            nav.openActions(event, row.name, [
                               {
                                 label: "Go to Detail",
                                 hint: "Open document",
-                                run: () => openStep(row, false),
+                                run: () => nav.openStep(row, false),
                               },
                               {
                                 label: "Go to Workflow",
                                 hint: "Show component",
-                                run: () => goToWorkflow(row.component),
+                                run: () => nav.goToWorkflow(row.component),
                               },
                             ])
                           }
@@ -1221,28 +1218,11 @@ export function ExplorerSidebar(props: WorkspaceProps) {
               );
             })
           ) : (
-            <p className={styles.sideEmpty}>
-              No workflow steps match this filter.
-            </p>
+            <p className={styles.sideEmpty}>No workflow steps.</p>
           )}
         </SideSection>
       </div>
-
-      {menu ? (
-        <ContextMenu
-          x={menu.x}
-          y={menu.y}
-          label={menu.label}
-          items={menu.items.map((item) => ({
-            label: item.label,
-            hint: item.hint,
-            onSelect: item.run,
-          }))}
-          onClose={() => setMenu(undefined)}
-        />
-      ) : null}
-
-
+      <ExplorerMenu menu={nav.menu} onClose={() => nav.setMenu(undefined)} />
     </div>
   );
 }

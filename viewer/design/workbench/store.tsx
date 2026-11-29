@@ -36,7 +36,7 @@ import type {
   documentTitle,
   subjectTitle,
 } from "./types";
-import { DEFAULT_LAYOUT, MAX_SIDEBAR, MIN_SIDEBAR } from "./types";
+import { DEFAULT_LAYOUT, MAX_EXPLORER_SPLIT, MAX_SIDEBAR, MIN_EXPLORER_SPLIT, MIN_SIDEBAR } from "./types";
 
 export const WORKBENCH_STORAGE_PREFIX = "kg-workbench:v2";
 
@@ -80,6 +80,11 @@ function normalizeLayout(value: unknown): WorkbenchLayout {
       numberOr(candidate.sidebarWidth, DEFAULT_LAYOUT.sidebarWidth),
       MIN_SIDEBAR,
       MAX_SIDEBAR,
+    ),
+    explorerSplit: clamp(
+      numberOr(candidate.explorerSplit, DEFAULT_LAYOUT.explorerSplit),
+      MIN_EXPLORER_SPLIT,
+      MAX_EXPLORER_SPLIT,
     ),
   };
 }
@@ -395,6 +400,11 @@ export function workbenchReducer(
             numberOr(action.patch.sidebarWidth, state.layout.sidebarWidth),
             MIN_SIDEBAR,
             MAX_SIDEBAR,
+          ),
+          explorerSplit: clamp(
+            numberOr(action.patch.explorerSplit, state.layout.explorerSplit),
+            MIN_EXPLORER_SPLIT,
+            MAX_EXPLORER_SPLIT,
           ),
         },
       };
