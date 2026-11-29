@@ -7,7 +7,7 @@ status: normative
 verified: 2026-11-10
 sources:
   - AGENTS.md
-  - STYLE.md
+  - docs/STYLE.md
   - docs/content/appendix/developer/index.md
   - docs/content/appendix/review/verification.md
   - README.md

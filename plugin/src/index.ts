@@ -8,10 +8,10 @@ import { promisify } from "node:util"
 import { Plugin, Skill } from "@opencode/plugin"
 
 /**
- * The entry point for a ekatlas project.
+ * The entry point for an ekatlas project.
  *
  * It teaches four things the source cannot say by itself: the design skill is
- * attached when design work starts, five invariants ride every request, generated artifacts
+ * attached when design work starts, six invariants ride every request, generated artifacts
  * are protected by the project's permissions, and a failed `ekatlas check` or test
  * run is fed back to the session that caused it.
  */
@@ -29,16 +29,16 @@ const REQUEST_POLL_MS = 1000
 const CHECK_COOLDOWN_MS = 30_000
 const SKILL_ID = "ekatlas-design"
 
-const INVARIANTS = `This is a ekatlas project. Change declarations, never generated build artifacts.
-Every declaration states a Meaning: a purpose with a user, claims and limitations.
-An adapter decodes only; every transformation is a declared relation, stage or step.
+const INVARIANTS = `This is an ekatlas project. Change declarations, never generated build artifacts.
+Every declaration's Meaning (Purpose with Limitations, Claims) is a premise in one composed global argument, never an isolated docstring.
+An adapter decodes only; transformations are declared relations, stages or steps.
+Split DerivedRelations at epistemic boundaries (one domain concept / caveat set, no god derivations); keep pure operator mechanics inline or in a private Stage.
 A target is a consumer: add it only when the graph's purpose names who consumes it.
-Read only this workspace and the sources the user names; use the framework checkout inside it.
-Run \`ekatlas check\` and the project tests before reporting done.`
+Read only this workspace and named sources; use the workspace framework checkout; run \`ekatlas check\` and \`pytest\` before reporting done.`
 
 const AUTONOMY = `AUTONOMOUS MODE. Work the user's request to completion without asking for approval between layers.
 - Read the data and make the semantic decisions yourself; state an assumption instead of asking, unless a missing fact blocks you.
-- Declare sources, records, edges, derived relations and the target; run \`ekatlas check\`, \`ekatlas workflow\`, \`ekatlas run --project project\` and \`pytest\`; reconcile the outputs.
+- Declare sources, records, edges, derived relations and the target; run \`ekatlas check\`, \`ekatlas workflow --project project --output build/workflow_plan.json\`, \`ekatlas run --project project\` and \`pytest\`; reconcile the outputs.
 - Do not ask for approval to edit, declare, or continue. Finish the task.
 - Fix a failure by changing the declaration, never the test or a built artifact; rerun until the gates pass.
 - Record findings and proposals as you go.
@@ -223,7 +223,7 @@ is "who is this for, and what would they do with it?" - ask it only when the
 data cannot answer it; otherwise propose and let them correct you. Put the
 framework's words in the declarations and the plan, not in the chat.`
   const opening = stated
-    ? `Initialise a ekatlas project in this workspace.
+    ? `Initialise an ekatlas project in this workspace.
 
 The user states what they want:
 
@@ -236,7 +236,7 @@ a missing fact blocks you - the data, the scope, or who reads it. Otherwise stat
 the assumption and proceed. If no data is present and the request names no
 source, propose two or three public sources, say what each covers and its
 licence, and fetch only after the user agrees.`
-    : `Initialise a ekatlas project in this workspace.
+    : `Initialise an ekatlas project in this workspace.
 
 A graph is an argument, so start with the argument. Read before you ask.
 
@@ -265,7 +265,7 @@ build is replaceable. Read its philosophy after step 1 with
 \`uv run --project ${frameworkDirectory} ekatlas guide\`.
 
 Preconditions:
-1. If this is already a ekatlas project (\`${projectDirectory}/\`,
+1. If this is already an ekatlas project (\`${projectDirectory}/\`,
    \`.ekatlas/\`, or a \`pyproject.toml\` declaring \`ekatlas\`), stop and say
    so. Other files are input; do not delete or move them.
 2. If \`uv\` is not on PATH, stop and say so.
@@ -284,22 +284,23 @@ Steps, in order:
    \`${projectDirectory}/.opencode/opencode.json\`. This is how generated
    artifacts become read-only for the rest of the session.
 4. \`cd ${projectDirectory} && uv sync\`
-4b. Start the decision console in the background and give the user its URL:
-   \`cd ${projectDirectory} && mkdir -p .ekatlas && setsid uv run ekatlas console --project . --host 127.0.0.1 --port 8787 --no-open > .ekatlas/console.log 2>&1 < /dev/null &\`
-   The iteration ledger is at \`http://127.0.0.1:8787/console/\` (Findings,
-   Proposals, Revisions and Evaluations). It is for decision review, not for
-   reading the graph. Keep it running for the session; the user watches it while
-   you work. If 8787 is taken, pick the next free port and report it. Use
-   \`--host 0.0.0.0\` only when the user needs to reach it from another machine.
 5. \`uv run ekatlas check --project project\`
-6. \`uv run ekatlas workflow --project project\`
-6b. Start the design viewer in the background and give the user its URL:
-   \`cd ${projectDirectory} && mkdir -p .ekatlas && setsid uv run ekatlas view --snapshot build/workflow_plan.json --host 127.0.0.1 --port 8786 --no-open > .ekatlas/view.log 2>&1 < /dev/null &\`
-   The graph is at \`http://127.0.0.1:8786/\`. Keep it running beside the
-   console; the console is for decisions and the viewer is for the graph. If
-   8786 is taken, pick the next free port and report it. After a design change,
-   rerun \`uv run ekatlas workflow --project project\` and tell the user to refresh
-   the viewer.
+6. \`uv run ekatlas workflow --project project --output build/workflow_plan.json\`
+6b. Start the single console and design-viewer host in the background from
+   \`${projectDirectory}/\` (logging to \`.ekatlas/console.log\`) and give the
+   user both URLs:
+   \`cd ${projectDirectory} && mkdir -p .ekatlas && uv run ekatlas console --project . --host 127.0.0.1 --port 8787 --no-open > .ekatlas/console.log 2>&1 < /dev/null &\`
+   (On Windows PowerShell, launch the same command in the background writing to
+   \`.ekatlas/console.log\`.)
+   This single host serves **both** \`http://127.0.0.1:8787/console/\` (decisions:
+   Findings, Proposals, Revisions and Evaluations) and \`http://127.0.0.1:8787/\`
+   (the graph design viewer, reading \`build/workflow_plan.json\` at
+   \`/snapshot\`). Keep it running for the session; if 8787 is taken, pick the
+   next free port and report it. Use \`--host 0.0.0.0\` only when the user needs
+   to reach it from another machine. After a design change, rerun
+   \`uv run ekatlas workflow --project project --output build/workflow_plan.json\`
+   (and restart the console host if needed so \`/snapshot\` picks up the new
+   file) and tell the user to refresh \`/\`.
 6c. When the project has a target, \`uv run ekatlas run --project project\` executes
    the declared plan and writes the artifact the target names. On a fresh
    scaffold with no target there is nothing to write. Read the report; if it
@@ -346,8 +347,8 @@ Rules:
 - Do not invent files the template does not contain. The template is the
   starting point; the user's graph is written later.
 - Add a target only when the purpose names a consumer; no consumer, no target.
-- Leave the console running for the whole session. Do not stop it at the end of a
-  turn; it is how the user watches the decisions arrive.
+- Leave the console host running for the whole session. Do not stop it at the end
+  of a turn; it is how the user watches both the decisions and the graph.
 - A plan that is not run is not a graph. Once a target exists,
   \`uv run ekatlas run --project project\` must produce the artifact it names.
 - End each turn with: what the user can now see or decide, what you recorded in
@@ -384,9 +385,9 @@ export default Plugin.define({
       await (ctx as any).skill.transform((editor: any) => {
         editor.add({
           id: Skill.ID.make(SKILL_ID),
-          name: Skill.Name.make("KG design"),
+          name: Skill.Name.make("Knowledge Atlas design"),
           description:
-            "How to change a ekatlas graph: declarations, meanings, workflow steps, adapters and targets",
+            "How to change an ekatlas graph: declarations, meanings, workflow steps, adapters and targets",
           path: Skill.Info.fields.path.make(skillFile),
           content: skillContent,
         })
@@ -394,7 +395,7 @@ export default Plugin.define({
     }
 
     // The skill is a manual, not a mantra: attach it where design work starts
-    // and after a session loses its history, not on every prompt. The five
+    // and after a session loses its history, not on every prompt. The six
     // invariants in `context` are what ride every request.
     const skillAttached = new Set<string>()
     const autonomous = new Set<string>()
@@ -426,7 +427,7 @@ export default Plugin.define({
       editor.add({
         name: "ekatlas_init",
         description:
-          "Initialise a ekatlas project; with a request, start from the purpose the user states",
+          "Initialise an ekatlas project; with a request, start from the purpose the user states",
         execute: async ({ sessionID, prompt, delivery }) => {
           const projectPath = join(directory, projectDirectory)
           let declaredProject = false
@@ -443,7 +444,7 @@ export default Plugin.define({
             declaredProject
           ) {
             throw new Error(
-              `/ekatlas_init expects a workspace without a ekatlas project; ${projectPath} is already in use`,
+              `/ekatlas_init expects a workspace without an ekatlas project; ${projectPath} is already in use`,
             )
           }
           const input: any = {
@@ -469,7 +470,7 @@ export default Plugin.define({
           const project = findProject(directory)
           if (!project) {
             throw new Error(
-              "/ekatlas_auto expects a ekatlas project; run /ekatlas_init first",
+              "/ekatlas_auto expects an ekatlas project; run /ekatlas_init first",
             )
           }
           const key = String(sessionID)

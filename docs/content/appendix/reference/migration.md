@@ -9,7 +9,7 @@ verified: 2026-11-10
 sources:
   - README.md
   - AGENTS.md
-  - STYLE.md
+  - docs/STYLE.md
   - docs/
 ---
 

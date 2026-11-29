@@ -5,13 +5,13 @@ section: reference
 perspective: reference
 order: 182
 status: normative
-verified: 2026-11-26
+verified: 2026-11-29
 sources:
   - plugin/src/index.ts
   - plugin/package.json
   - plugin/skills/ekatlas-design/SKILL.md
   - ekatlas/cli/service/_private/manifest_command.py
-  - ekatlas/cli/service/_private/view.py
+  - ekatlas/cli/service/_private/console.py
 ---
 
 ## Surface
@@ -78,11 +78,13 @@ workspace. Discovery requires `journal/events/` and an immediate child with
   agreement before fetching.
 - The setup prompt directs the agent to copy or clone the framework, run
   `uv run --project ekatlas ekatlas init graph` with the configured paths,
-  add workspace edit-deny rules for the project's `build/*` and `exports/*`,
-  and run `uv sync` from the scaffold. Edit protection comes from the OpenCode
-  permissions the agent configures.
-- The agent is asked to run `uv run ekatlas check --project project`, compile the
-  workflow and run `uv run pytest -q`. The fresh scaffold's tests expect
+  add workspace edit-deny rules for the project's `build/*` and `exports/*`
+  matching `graph/.opencode/opencode.json`, and run `uv sync` from the scaffold.
+  Edit protection comes from the OpenCode permissions the agent configures.
+- The agent is asked to run `uv run ekatlas check --project project`, compile
+  the workflow to `build/workflow_plan.json` with
+  `uv run ekatlas workflow --project project --output build/workflow_plan.json`,
+  and run `uv run pytest -q`. The fresh scaffold's tests expect
   `START-HERE.md` and the graph declaration to be answered. Record the purpose
   and its limitations there and use the [iteration ledger](/appendix/reference/iteration)
   to record findings and proposals. A supplied purpose is treated as your
@@ -94,43 +96,56 @@ workspace. Discovery requires `journal/events/` and an immediate child with
 
 ### Reviewing during setup
 
-The setup prompt asks the agent to start two background processes from the
-project directory, leave them running for the session, and share the URLs:
+After writing `build/workflow_plan.json`, the setup prompt asks the agent to
+start one background host from the project directory (`ekatlas console --project . --host 127.0.0.1 --port 8787 --no-open`, logging to `.ekatlas/console.log`),
+leave it running for the session, and share both URLs on that single origin:
 
 | Surface | Command | Starting URL | Log |
 | --- | --- | --- | --- |
-| Decision console | `ekatlas console --project .` | `http://127.0.0.1:8787/console/` | `.ekatlas/console.log` |
-| Design viewer | `ekatlas view --snapshot build/workflow_plan.json` | `http://127.0.0.1:8786/` | `.ekatlas/view.log` |
+| Iteration console | `ekatlas console --project .` | `http://127.0.0.1:8787/console/` | `.ekatlas/console.log` |
+| Design viewer | `ekatlas console --project .` | `http://127.0.0.1:8787/` | `.ekatlas/console.log` |
 
-These ports are the setup prompt's choices. It requests `--no-open`, binds to
-loopback by default, and asks the agent to choose and report a free port on
-conflict. Use the [iteration console](/appendix/reference/iteration-console) to
-review events and the [design viewer](/appendix/reference/design-viewer) to
-inspect the graph and workflow. See [Serving the viewers](/appendix/reference/serving-viewers)
-for running both on one host yourself.
+Port `8787` is the setup prompt's choice. It requests `--no-open`, binds to
+loopback by default, asks the agent to choose and report a free port on
+conflict, and reserves `--host 0.0.0.0` for remote access. Use the
+[iteration console](/appendix/reference/iteration-console) to review events and
+the [design viewer](/appendix/reference/design-viewer) to inspect the graph and
+workflow. See [Serving the viewers](/appendix/reference/serving-viewers) for
+details on the shared host and routes.
 
-The viewer needs an actual plan file: `ekatlas workflow` prints to stdout by
-default. From the scaffold directory, use
-`uv run ekatlas workflow --project project --output build/workflow_plan.json` to
-write the snapshot. After a design change, regenerate the file and restart the
-standalone viewer, which reads its snapshot at startup.
+The viewer reads `build/workflow_plan.json` through `/snapshot`, and
+`ekatlas workflow` prints to stdout by default. From the scaffold directory,
+`uv run ekatlas workflow --project project --output build/workflow_plan.json`
+writes the snapshot file. After a design change, rerun that command (and
+restart the console host if needed so `/snapshot` serves the updated file)
+before refreshing `/`.
 
 ### Continuing in autonomous mode
 
 `/ekatlas_auto` requires a discoverable project. It sets instructions for the
 current session and prompts the agent to continue. The instructions ask the
-agent to work through the declarations, run `ekatlas check`, compile and execute
-the workflow, and run the project tests. The agent may ask for a missing fact
-that blocks progress. It is instructed to record findings and proposals and
-leave the revision for you to record. The mode changes session instructions;
-OpenCode permissions still govern tool calls.
+agent to work through the declarations, run `ekatlas check`,
+`ekatlas workflow --project project --output build/workflow_plan.json`,
+`ekatlas run --project project` and `pytest`, and reconcile the outputs. The agent
+may ask for a missing fact that blocks progress. It is instructed to record
+findings and proposals and leave the revision for you to record. The mode
+changes session instructions; OpenCode permissions still govern tool calls.
 
-### Session checks
+### Session checks and request queue
 
-In a discovered project, the plugin adds project instructions to the session
-context and requests the bundled `ekatlas-design` skill on the first prompt and on
-design-related prompts. When a top-level session goes idle and the working tree
-has changes, the plugin runs `uv run ekatlas check --project <package>` and, if that
-succeeds, `uv run pytest -q`. If Git status cannot be read, it attempts the checks
-anyway. Attempts are limited to once per session per 30 seconds. A failure
-adds a short excerpt to the session instructions; a successful run clears it.
+In a discovered project, the plugin injects six project invariants into the
+session `context` hook (declaration-first edits, `Meaning` as one composed
+global argument, decode-only adapters, splitting `DerivedRelation`s at epistemic
+boundaries rather than operator mechanics, consumer-backed targets, and
+workspace/gate checks) and attaches the bundled `ekatlas-design` skill
+(`Knowledge Atlas design`) on the first prompt and on design-related prompts.
+When a top-level session goes idle and the working tree has changes, the plugin
+runs `uv run ekatlas check --project <package>` and, if that succeeds,
+`uv run pytest -q`. If Git status cannot be read, it attempts the checks anyway.
+Attempts are limited to once per session per 30 seconds. A failure adds a short
+excerpt to the session instructions; a successful run clears it.
+
+The plugin also polls `.ekatlas/requests/` every second for pending `.json`
+request files (`text`, optional `sessionID`) and queues each prompt onto the
+named or newest root session, renaming processed files to `.done.json` or
+`.failed.json`.

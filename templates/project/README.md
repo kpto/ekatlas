@@ -58,7 +58,7 @@ project/                 the package; the declaration tree
   modules/               project-local planners, executors, adapters and emitters
   manifest.py            the blueprint and workflow declarations
 tests/                   the philosophy gate and the build smoke test
-iteration/                  the event ledger written by the ekatlas nouns
+journal/                  the event ledger written by the ekatlas nouns
 ```
 
 Each directory has a `README.md` directive. The key words MUST, MUST NOT, SHOULD,

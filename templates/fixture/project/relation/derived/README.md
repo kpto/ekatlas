@@ -33,7 +33,17 @@ to a record.
 - The identity MUST name declared outputs and MUST be true of the plan; add a key
   output or `distinct()` rather than declare a false identity.
 - A published relation MUST NOT name a record's property, key or endpoint.
-- A step with no consumer MUST be a `Stage`, not a relation.
+- Split at epistemic boundaries, never at operator boundaries: a step that
+  establishes an independent domain concept (stated in one sentence with no graph
+  nouns and no operator verbs) or introduces its own `Limitation` MUST be a
+  `DerivedRelation` so its `Meaning` enters the argument, even when only one
+  downstream relation reads it. A `DerivedRelation` MUST NOT bundle multiple
+  independent domain assumptions or unrelated limitations into one god
+  derivation.
+- Purely mechanical intermediate shaping toward one domain concept (requiring a
+  `Definition` grain/identity and carrying no independent domain `Meaning` or
+  `Limitation`) MUST stay inline or in a private `Stage` (`_<stage>.py`), and
+  MUST NOT be published as a `DerivedRelation` with an operator-verb purpose.
 - Each output expression MUST be inlined at its `computed_field`; a one-use
   selection MUST NOT become a module-level helper. The pinned row source is the
   exception: it is named, and every output reads `rows.shape.<field>`. The contract MUST be inline at

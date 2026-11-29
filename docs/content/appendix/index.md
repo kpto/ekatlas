@@ -1,40 +1,35 @@
 ---
 title: Appendices
-summary: Exact specifications, reference, developer interfaces, review evidence and philosophy.
+summary: Subject hubs, normative specifications, public reference, developer interfaces, review evidence, philosophy and Easpel reference.
 section: meta
 perspective: meta
 order: 0
 status: normative
-verified: 2026-11-11
+verified: 2026-11-29
 sources:
   - docs/content/book/index.md
+  - docs/content/appendix/subjects/index.md
   - docs/content/appendix/spec/index.md
   - docs/content/appendix/reference/index.md
 ---
 
 ## In this section
 
-The book carries the argument. The appendices carry the exact material: names,
-signatures, requirement tables, document shapes, refusal messages and measured
-evidence. They are written for lookup, not for reading from front to back.
-
-Each appendix also repeats a rule the book states in context. That repetition is
-deliberate: the chapter explains why the rule exists, and the appendix states the
-rule precisely enough to check a change.
+The [sequential guide](/book/index) develops the estate example in reading order. These sections organize the rest of the knowledge base by **perspective**—subject hubs, normative requirements, public reference, internal developer boundaries, review evidence, design philosophy and the Easpel/distribution split—so any rule can be checked directly by role or topic.
 
 ## Pages
 
-| Appendix | Answers |
+| Lens | Answers |
 | --- | --- |
-| [A · Specifications](/appendix/spec/index) | What must hold, and what evidence proves it? |
-| [B · Reference](/appendix/reference/index) | What is the exact name, signature, document or error? |
+| [Index of subjects](/appendix/subjects/index) | One hub per concept switching across *Overview · Guide · Spec · API · Philosophy · Review*. |
+| [A · Specifications](/appendix/spec/index) | What must hold (`SPEC-*`), and what evidence proves it? |
+| [B · Reference](/appendix/reference/index) | What is the exact name, signature, CLI command, viewer, document or error? |
 | [C · Developer interfaces](/appendix/developer/index) | What are the internal protocols, DTOs, zones and contract tests? |
 | [D · Review and evidence](/appendix/review/index) | What are the invariants, limits, decisions and measured status? |
 | [E · Philosophy](/appendix/philosophy/index) | Why is the framework designed this way? |
 | [F · Easpel reference](/appendix/kernel/index) | What are the Easpel protocols, values and boundaries? |
 | [G · Framework reference](/appendix/framework/index) | What is the default graph composition? |
-| [Index of subjects](/appendix/subjects/index) | Where does each subject appear across the appendices? |
 
 ## Next
 
-[Specifications](/appendix/spec/index) — the normative index, by requirement family.
+[Index of subjects](/appendix/subjects/index) — start from a concept hub and switch across views.

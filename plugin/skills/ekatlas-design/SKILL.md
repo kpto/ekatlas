@@ -14,9 +14,17 @@ workflow     manifest.py   the steps that build and publish the graph
 
 ## Rules
 
-**1. Meaning first.** Every declaration states a purpose, claims and limitations.
-A purpose is one expected use, with a user. A claim is a contextless assertion. A
-limitation says what the use does not authorize.
+**1. Meaning first — one composed argument, bounded scope.** Unlike docstrings
+that describe components in isolation, every declaration's `Meaning` is one
+premise in a **composed global argument** from the root `Graph` purpose down to
+raw source relations (`ekatlas check` reads the whole chain back). Every
+declaration states a `Purpose` (one expected use, with a user), `Claim`s
+(contextless assertions), and `Limitation`s (what the use does not authorize).
+
+A Knowledge Atlas is a **bounded local graph**: one graph has one singular root
+`Purpose`. If a request spans two incompatible uses, bound the graph with a
+`Limitation` (or propose a separate local graph) rather than building an
+unfocused monolith.
 
 ```
 Wrong: purpose = "Store the source rows."
@@ -42,13 +50,32 @@ Right: the adapter publishes rows as the source states them; a derived relation
        joins, and a stage or step does the rest.
 ```
 
-**4. If behaviour is not a step, the design does not contain it.** The plan is
+**4. Split at epistemic boundaries, never at operator boundaries.** Choose
+between `DerivedRelation` and `Stage` by meaning, not by SQL convenience or
+fan-out:
+
+- **No god derivations.** Split into separate `DerivedRelation`s whenever a
+  transformation introduces an independent domain concept (nameable in one
+  sentence with **no graph nouns and no operator verbs**) or its own epistemic
+  assumption / `Limitation` that a reviewer must judge on its own — even if
+  only one downstream relation reads it. If a `Purpose` needs *"and"* to cover
+  two decisions, or mixes caveats from unrelated steps (such as scope
+  selection, entity resolution, and aggregation), split them.
+- **No structural noise.** Keep multiple row operations together (inline, or via
+  a private `Stage` carrying `Definition` only and no `Meaning`) whenever they
+  are purely the **mechanics** needed to construct one domain concept under one
+  `Purpose` and `Limitation` set. If an intermediate step can only be
+  described with operator verbs (*"drop null codes"*, *"join lookup table"*)
+  and adds no independent domain caveat, never publish it as a
+  `DerivedRelation`.
+
+**5. If behaviour is not a step, the design does not contain it.** The plan is
 the documentation. A script that runs after the build is outside the design; a
 planner and executor that contribute a step are the normal extension. The
 pipeline is arbitrarily interceptable — add, replace or remove steps — but an
 interception changes the graph only through a declaration.
 
-**5. A target is a consumer, not a stage.** The framework ships file, Neo4j and
+**6. A target is a consumer, not a stage.** The framework ships file, Neo4j and
 meta-graph targets and no canonical pipeline shape. Add a target only when the
 graph's purpose names who consumes it.
 
@@ -57,7 +84,7 @@ Wrong: "Add FilePlanner and Neo4jPlanner so the graph is complete."
 Right: "A reader diffs files in git, so file; nobody queries a database, so no Neo4j."
 ```
 
-**6. Policy is not in SQL.** A threshold or exclusion is a rule module and an
+**7. Policy is not in SQL.** A threshold or exclusion is a rule module and an
 annotator step, not a `HAVING` clause or a filter hidden in a relation. The
 shipped graph is the projection of the annotated graph.
 
@@ -91,8 +118,12 @@ module step (`modules/`), declare the source relation over its table
 limitations inline, a binding whose purpose names the record use and how the
 relation answers it, then the tests.
 
-**Add behaviour.** A derived relation, a private stage, or a planner + executor
-that contributes a step. The plan must show it; a one-use helper is inlined.
+**Add behaviour.** A derived relation (when it introduces an independent domain
+concept or caveat), a private stage (for multi-step mechanics under one meaning),
+or a planner + executor that contributes a step. The plan must show it; keep pure
+single-concept mechanics inline or in a private stage, and split distinct
+epistemic decisions into separate `DerivedRelation`s even with one downstream
+reader.
 
 **Add a target.** Name the consumer, add the target to `manifest.py`, and say in
 the plan review who reads it. No consumer, no target. Then run

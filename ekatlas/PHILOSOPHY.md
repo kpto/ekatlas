@@ -8,7 +8,11 @@ enforces, not what it aspires to.
 Assets, relations, nodes, edges, bindings and properties are declared, and each
 carries a `Meaning`: a purpose with its limitations, or explicit claims. A
 declaration without meaning is a defect. Identity is a stable key; a display
-label is never a key.
+label is never a key. Declarations are not isolated docstrings: their `Meaning`s
+compose along the dependency graph into one continuous argument from the graph's
+root purpose to its source relations. One graph holds one root purpose;
+incompatible uses are bounded by `Limitation`s or belong to separate graphs in
+the atlas.
 
 **Rules out:** behaviour that exists only in code. If the build does something
 the declarations do not state, it is invisible, unauditable, and therefore
@@ -63,6 +67,22 @@ graph contains only through a declaration, never inside the adapter.
 
 **Rules out:** an adapter that "cleans" rows, drops nulls, maps identifiers or
 joins a lookup; and a module that does its work outside a step.
+
+## Split at epistemic boundaries, never at operator boundaries
+
+A `DerivedRelation` boundary follows domain meaning, not SQL operator count. Split
+into a separate `DerivedRelation` whenever a transformation establishes an
+independent domain concept (stated with no graph nouns and no operator verbs) or
+introduces its own assumption or `Limitation` that a reviewer must judge on its
+own—even when only one downstream relation reads it. Keep operations together
+(inline, or in a private `Stage` carrying a `Definition` grain and identity with
+no `Meaning`) when they are purely the mechanics needed to construct one domain
+concept under one `Purpose` and `Limitation` set.
+
+**Rules out:** both *god derived relations* that bundle unrelated selections,
+joins and aggregations under an "and" purpose, and *mechanical noise* that
+publishes operator-verb plumbing ("drop nulls", "join lookup") with invented
+purposes.
 
 ## 5. Extensibility is the design, not an escape hatch
 

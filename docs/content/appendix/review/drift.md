@@ -10,7 +10,7 @@ sources:
   - docs/scripts/kb.py
   - docs/content/spec-map.yml
   - docs/content/appendix/developer/index.md
-  - STYLE.md
+  - docs/STYLE.md
 subject: verification
 perspective: review
 ---

@@ -1,7 +1,8 @@
 """The reference project's composition: its blueprint and workflow.
 
-The values are declarations. ``ekatlas blueprint``, ``ekatlas workflow`` and ``ekatlas run``
-read them and perform the requested step; importing this module builds nothing.
+`reference_project` exercises all three shipped target modules (`FilePlanner`,
+`MetaGraphPlanner`, `Neo4jPlanner`) as the framework's end-to-end integration
+fixture—while real projects add only the targets named by their graph's purpose.
 """
 
 from pathlib import Path

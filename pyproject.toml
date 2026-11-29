@@ -5,7 +5,7 @@ authors = [
 ]
 license = { text = "Apache-2.0" }
 version = "0.1.0"
-description = "Easpel Knowledge Atlas: declarative, typed, reproducible knowledge-graph builds"
+description = "Easpel Knowledge Atlas: an argument-structured embedded language for knowledge graphs whose meaning survives the build"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

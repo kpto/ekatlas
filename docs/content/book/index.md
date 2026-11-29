@@ -1,27 +1,28 @@
 ---
 title: Contents
-summary: The four parts of the book, the chapter order, and the appendices for exact lookup.
+summary: The four-part sequential guide, its chapter order, and how it pairs with the subject hubs and appendices.
 section: book
 perspective: meta
 order: 0
 status: normative
-verified: 2026-11-15
+verified: 2026-11-29
 sources:
   - docs/content/index.md
   - docs/content/book/part-1/index.md
   - docs/content/book/part-4/index.md
+  - docs/content/appendix/subjects/index.md
 ---
 
 ## Before Part I
 
 [Preface: how to describe a graph](/book/intent) — the mentality the rest of the
-book assumes: intention, purpose, claim, limitation, relation, record and the
+guide assumes: intention, purpose, claim, limitation, relation, record and the
 binding that fulfils one with the other. Read it first; it names no framework
 type and is not a tutorial.
 
 ## The vocabulary
 
-The book describes two axes and one fulfilment:
+The guide describes two axes and one fulfilment:
 
 | Term | What it names |
 | --- | --- |
@@ -37,13 +38,13 @@ and a `Meaning` (domain purpose, claims, limitations). A source relation that a
 binding reads states one too. A field carries its own `FieldDefinition`. The word
 *projection* survives only for the SQL and plan operator.
 
-The filesystem form of the vocabulary is [Project structure](/appendix/developer/project-structure).
+The filesystem form of these terms is [Project structure](/appendix/developer/project-structure).
 
 ## In this book
 
-The book follows one monitored-estate graph from an empty environment to a
-reviewed, published result. It is written to be read in order. The same example
-returns in every part, and an idea may be explained more than once when a later
+This sequential guide follows one monitored-estate graph from an empty
+environment to a reviewed, published result. It is written to be read in order:
+the same example returns in every part, and an idea is restated when a later
 chapter needs it.
 
 After the preface, the four parts answer four questions:
@@ -53,9 +54,11 @@ After the preface, the four parts answer four questions:
 3. How do declarations become a checked plan and published records?
 4. How do you extend the machine, and how do you review a change to it?
 
-Exact signatures, normative requirements and error catalogues are appendices.
-They are not the book's argument; they are the place to check a name or a
-requirement after the argument is clear.
+The guide works alongside the rest of the knowledge base: use
+[Subject hubs](/appendix/subjects/index) to switch a single concept across
+*Overview · Guide · Spec · API · Philosophy · Review*, and use the
+[appendices](/appendix/index) for exact signatures, `SPEC-*` requirements,
+internal interfaces and verification evidence.
 
 ## Parts
 
@@ -102,7 +105,7 @@ requirement after the argument is clear.
 
 ## How to read
 
-Read the book in order the first time. The estate example accumulates decisions:
+Read the guide in order the first time. The estate example accumulates decisions:
 chapter 6 assumes the design from chapter 5, chapter 11 assumes the grain from
 chapter 8, and chapter 13 assumes the binding from chapter 11.
 
@@ -111,6 +114,7 @@ For a task, the parts also work as routes:
 | If you need to | Start at |
 | --- | --- |
 | Understand the mentality before the mechanism | [Preface: how to describe a graph](/book/intent) |
+| Browse one topic across guide, spec, API and review | [Index of subjects](/appendix/subjects/index) |
 | Install and run the reference build | [2. A first build](/book/part-1/02-a-first-build) |
 | Add a source relation or a field | [6. Source and rows](/book/part-2/03-source-and-rows) |
 | Fix a duplicated or multiplied row | [8. Relations and derived relations](/book/part-2/05-grain-and-projections) |
@@ -119,14 +123,14 @@ For a task, the parts also work as routes:
 | Compose a producer or consumer | [10. A workflow is a chain of reactions](/book/part-2/07-composition) |
 | Populate a record from rows | [11. Binding as fulfilment](/book/part-2/08-binding) |
 | Add a capability | [18. Easpel and the extension surface](/book/part-4/01-the-kernel-and-extension) |
-| Extend a project before the Easpel | [Extension reference](/appendix/reference/extension) |
+| Extend a project before Easpel | [Extension reference](/appendix/reference/extension) |
 | Judge a change | [20. Architecture and tests](/book/part-4/03-architecture-and-tests) |
 
-The appendices hold the exact material: [specifications](/appendix/spec/index),
-[reference](/appendix/reference/index), [developer interfaces](/appendix/developer/index),
-[review evidence](/appendix/review/index), [philosophy](/appendix/philosophy/index),
-[Easpel reference](/appendix/kernel/index), [framework reference](/appendix/framework/index)
-and the [index of subjects](/appendix/subjects/index).
+The other perspectives live in [Appendices](/appendix/index): [subject hubs](/appendix/subjects/index),
+[specifications](/appendix/spec/index), [reference](/appendix/reference/index),
+[developer interfaces](/appendix/developer/index), [review evidence](/appendix/review/index),
+[philosophy](/appendix/philosophy/index), [Easpel reference](/appendix/kernel/index)
+and [framework reference](/appendix/framework/index).
 
 ## Next
 
