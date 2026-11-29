@@ -38,10 +38,7 @@ import {
   groupWorkflowRows,
   type WorkflowStepRow,
 } from "@/workflow/model/WorkflowViewModel";
-import {
-  getWorkflowUiStore,
-  useWorkflowUi,
-} from "@/workflow/view/workflowUi";
+import { useWorkflowUi } from "@/workflow/view/workflowUi";
 import {
   effectiveLicense,
   effectiveLicenseForModel,
@@ -376,8 +373,15 @@ function useExplorerNavigation(props: WorkspaceProps) {
     props.actions.showGraph(selection);
   };
   const goToWorkflow = (component: string) => {
-    getWorkflowUiStore(props.state.snapshot.name).setComponent(component);
-    props.actions.showWorkflow();
+    props.actions.openTab({
+      selection: {
+        kind: "collection",
+        collection: "workflow",
+        component,
+        name: component,
+      },
+      preview: true,
+    });
   };
   const graphName = index.graphDeclaration?.name ?? "Graph";
   const openGraphDetail = (preview: boolean) => {

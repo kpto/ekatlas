@@ -174,10 +174,11 @@ missing, not the code.
   subject and provenance in one RELATION frame; a binding puts its subject in
   the FULFILMENT frame and its relations in the RELATION frame. Its target
   record is its contribution, in the GRAPH frame. GRAPH, RELATION and
-  FULFILMENT are the frame kinds, and every box sits inside one of them. A
-  collection's layer DAG uses the frame of its layer; a step boundary uses
-  GRAPH. The subject shares the graph ancestry column; the layered layout places
-  the three frames without overlap.
+  FULFILMENT frame a record's DAG, and every box of it sits inside one of them.
+  A collection's layer DAG uses the frame of its layer. A workflow DAG carries
+  no frame: a step boundary and a workflow group enclose nothing. The subject
+  shares the graph ancestry column; the layered layout places the three frames
+  without overlap.
   A shared declaration is one node with one edge per consumer; a binding is
   never the parent of either side, and each box carries its own concept mark
   and concept-tinted background.

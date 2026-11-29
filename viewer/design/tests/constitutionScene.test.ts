@@ -528,7 +528,7 @@ describe("contribution scene", () => {
     expect(inside(scene, "fulfilment", "binding:0")).toBe(true);
   });
 
-  it("puts a step boundary in a WORKFLOW frame", () => {
+  it("draws no frame around a step boundary", () => {
     const scene = buildConstitutionScene(
       contributionModel(contractIndex, {
         level: "step",
@@ -537,7 +537,9 @@ describe("contribution scene", () => {
         stepId: ["duckdb", "source.surveys"],
       }),
     );
-    expect(scene.frames.map((frame) => frame.id)).toEqual(["graph"]);
-    expect(scene.labels.map((label) => label.text)).toEqual(["GRAPH"]);
+    // A step declares no graph ancestry, so it carries neither a GRAPH frame
+    // nor its label.
+    expect(scene.frames).toEqual([]);
+    expect(scene.labels).toEqual([]);
   });
 });

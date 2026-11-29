@@ -221,17 +221,18 @@ purpose is not repeated as the binding's parent.
   a derived relation's scanned relations and their assets, and the relations a
   binding reads. A source relation or asset shared by several consumers is one
   node with one edge per consumer.
-- The frame kinds are **GRAPH**, **RELATION** and **FULFILMENT**, and every
-  box sits inside one of them. A record has the subject and its graph ancestry
-  in the GRAPH frame, its bindings in the FULFILMENT frame, and its relation
-  provenance in the RELATION frame. A source or derived relation has the
-  subject and its asset or scanned sources in one RELATION frame. A binding has
-  the subject in the FULFILMENT frame and the relations it reads in the RELATION
-  frame; its target record is its Contribution, in the GRAPH frame. A step
-  boundary uses the GRAPH frame; a collection layer DAG uses the frame of the
-  collection's layer. The subject sits in the GRAPH frame's column for a record,
-  and the three frames do not overlap. There is no separator, and a binding box
-  is a binding, never the fulfilment itself.
+- The frame kinds are **GRAPH**, **RELATION** and **FULFILMENT**, framing a
+  record's DAG, and every box of it sits inside one of them. A record has the
+  subject and its graph ancestry in the GRAPH frame, its bindings in the
+  FULFILMENT frame, and its relation provenance in the RELATION frame. A source
+  or derived relation has the subject and its asset or scanned sources in one
+  RELATION frame. A binding has the subject in the FULFILMENT frame and the
+  relations it reads in the RELATION frame; its target record is its
+  Contribution, in the GRAPH frame. A collection layer DAG uses the frame of the
+  collection's layer. A workflow DAG carries no frame: a step boundary and a
+  workflow group enclose nothing. The subject sits in the GRAPH frame's column for
+  a record, and the three frames do not overlap. There is no separator, and a
+  binding box is a binding, never the fulfilment itself.
 
 When several arrows meet one box, their heads sit on a centred, evenly spaced
 set of points along that edge.

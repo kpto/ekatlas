@@ -441,7 +441,8 @@ export function workbenchReducer(
         (tab) =>
           tab.document.kind === "subject" &&
           tab.document.selection.kind === "collection" &&
-          tab.document.selection.collection === "workflow",
+          tab.document.selection.collection === "workflow" &&
+          !tab.document.selection.component,
       );
       return workflowTab
         ? activate(state, workflowTab.id)

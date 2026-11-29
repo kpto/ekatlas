@@ -895,6 +895,7 @@ function buildBoundaryScene(
   entry: "target" | "subject",
   note?: string,
   orientation: "vertical" | "horizontal" = "vertical",
+  withFrames = true,
 ): ConstitutionScene {
   const subject = nodes.find((node) => node.id === "subject");
   if (!subject) {
@@ -996,17 +997,21 @@ function buildBoundaryScene(
   }
   const frames: ConstitutionSceneFrame[] = [];
   const labels: ConstitutionSceneLabel[] = [];
-  for (const id of ["graph", "fulfilment", "relation"] as const) {
-    const members = groups.get(id);
-    if (!members?.length) continue;
-    const frame = frameFor(id, members);
-    if (!frame) continue;
-    frames.push(frame);
-    labels.push({
-      text: FRAME_LABEL[id],
-      x: frame.x + FRAME_LABEL_INSET,
-      y: frame.y + FRAME_LABEL_BASELINE,
-    });
+  // A step boundary is steps only: it declares no graph ancestry, so it draws
+  // no GRAPH frame around the subject.
+  if (withFrames) {
+    for (const id of ["graph", "fulfilment", "relation"] as const) {
+      const members = groups.get(id);
+      if (!members?.length) continue;
+      const frame = frameFor(id, members);
+      if (!frame) continue;
+      frames.push(frame);
+      labels.push({
+        text: FRAME_LABEL[id],
+        x: frame.x + FRAME_LABEL_INSET,
+        y: frame.y + FRAME_LABEL_BASELINE,
+      });
+    }
   }
 
   const offset = {
@@ -1144,6 +1149,7 @@ function buildWorkflowScene(model: ConstitutionModel): ConstitutionScene {
     dependency ? "subject" : "target",
     workflowNodes.length ? undefined : model.note,
     "horizontal",
+    false,
   );
 }
 
@@ -1200,10 +1206,13 @@ function buildSubjectSetScene(model: ConstitutionModel): ConstitutionScene {
   }
   distributeConnections(edges, positioned, new Set());
 
+  // A workflow group is steps, not records: it declares no graph, relation or
+  // fulfilment layer, so its DAG carries no frame.
+  const frameless = model.subject.collection?.id === "workflow";
   const frameId = positioned[0]
     ? frameIdForSceneNode(positioned[0])
     : frameIdForKind(model.subject.kind);
-  const frame = frameFor(frameId, positioned);
+  const frame = frameless ? undefined : frameFor(frameId, positioned);
   const frames = frame ? [frame] : [];
   const labels = frame
     ? [

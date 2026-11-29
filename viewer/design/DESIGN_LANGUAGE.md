@@ -161,11 +161,12 @@ opens a document. A workflow component header behaves the same way.
     RELATION frame. Its target record (purpose and identity only) is its
     Contribution, in the GRAPH frame. The record's graph ancestry belongs to the
     record's own constitution.
-  - GRAPH, RELATION and FULFILMENT are the frame kinds, and every box sits
-    inside one of them. A record's subject and graph ancestry share the GRAPH
-    frame; a step boundary uses GRAPH; a collection boundary DAG uses the frame of
-    its layer. The subject shares the graph ancestry column; the layered layout
-    places the three frames without overlap.
+  - GRAPH, RELATION and FULFILMENT frame a record's DAG, and every box of it
+    sits inside one of them. A record's subject and graph ancestry share the GRAPH
+    frame; a collection boundary DAG uses the frame of its layer. A workflow DAG
+    carries no frame: a step boundary and a workflow group enclose nothing. The
+    subject shares the graph ancestry column; the layered layout places the three
+    frames without overlap.
   - An asset is the given source, so it has no Constitution card. A step is
     build machinery and has none either.
   When several arrows meet one box, their heads sit on a centred, evenly spaced

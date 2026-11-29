@@ -24,7 +24,7 @@ import {
   ViewportHint,
   ViewportNav,
 } from "@/shared/ui/Viewport";
-import { activeDocument, type WorkspaceProps } from "@/workbench/types";
+import { activeDocument, documentSelection, type WorkspaceProps } from "@/workbench/types";
 import { InvolvedSteps } from "@/detail/view/InvolvedSteps";
 import {
   buildWorkflowComponentMap,
@@ -450,8 +450,16 @@ export function WorkflowEditor(
     ui.filters.component === "all"
       ? undefined
       : componentMap.nodes.find((node) => node.id === ui.filters.component);
-  const focusedNode = ui.focusedComponent
-    ? componentMap.nodes.find((node) => node.id === ui.focusedComponent)
+  // The step group shown is the one this document is about: a workflow
+  // component document opens its own step graph; the whole-workflow document
+  // (no component) shows the component map.
+  const selection = documentSelection(activeDocument(props.state));
+  const documentComponent =
+    selection?.kind === "collection" && selection.collection === "workflow"
+      ? selection.component
+      : undefined;
+  const focusedNode = documentComponent
+    ? componentMap.nodes.find((node) => node.id === documentComponent)
     : undefined;
   const focusedGroupRows = focusedNode
     ? filtered.filter((row) => row.component === focusedNode.id)
@@ -528,6 +536,30 @@ export function WorkflowEditor(
     });
   };
 
+  // A workflow component is its own document. Opening a step group navigates to
+  // that document instead of replacing the document this tab shows.
+  const openStepGroup = (component: string) => {
+    props.actions.openTab({
+      selection: {
+        kind: "collection",
+        collection: "workflow",
+        component,
+        name: component,
+      },
+      preview: true,
+    });
+  };
+  const openComponents = () => {
+    props.actions.openTab({
+      selection: {
+        kind: "collection",
+        collection: "workflow",
+        name: "Workflow",
+      },
+      preview: true,
+    });
+  };
+
   if (!componentScene.nodes.length) {
     return (
       <div
@@ -584,7 +616,7 @@ export function WorkflowEditor(
                 {
                   label: "Back to components",
                   hint: "Workflow",
-                  run: () => store.focusComponent(undefined),
+                  run: openComponents,
                 },
                 {
                   label: "Fit graph",
@@ -637,7 +669,7 @@ export function WorkflowEditor(
                 <ViewportAction
                   emphasis
                   onClick={() =>
-                    store.focusComponent(selectedBoundaryNode.component)
+                    openStepGroup(selectedBoundaryNode.component!)
                   }
                   data-testid="workflow-open-step-group"
                 >
@@ -645,7 +677,7 @@ export function WorkflowEditor(
                 </ViewportAction>
               ) : null}
               <ViewportAction
-                onClick={() => store.focusComponent(undefined)}
+                onClick={openComponents}
                 data-testid="workflow-back-components"
               >
                 ← Components
@@ -654,7 +686,7 @@ export function WorkflowEditor(
           ) : selectedNode ? (
             <ViewportAction
               emphasis
-              onClick={() => store.focusComponent(selectedNode.id)}
+              onClick={() => openStepGroup(selectedNode.id)}
               data-testid="workflow-open-step-group"
             >
               Open step group →
@@ -728,7 +760,7 @@ export function WorkflowEditor(
                         {
                           label: "Back to components",
                           hint: "Workflow",
-                          run: () => store.focusComponent(undefined),
+                          run: openComponents,
                         },
                         {
                           label: "Fit graph",
@@ -757,7 +789,7 @@ export function WorkflowEditor(
                           {
                             label: "Open step group",
                             hint: "Expand",
-                            run: () => store.focusComponent(node.id),
+                            run: () => openStepGroup(node.id),
                           },
                           {
                             label: "Show steps in Explorer",
@@ -777,14 +809,14 @@ export function WorkflowEditor(
                                   label: `Open ${node.component} step group`,
                                   hint: "Expand",
                                   run: () =>
-                                    store.focusComponent(node.component!),
+                                    openStepGroup(node.component!),
                                 },
                               ]
                             : []),
                           {
                             label: "Back to components",
                             hint: "Workflow",
-                            run: () => store.focusComponent(undefined),
+                            run: openComponents,
                           },
                           {
                             label: "Fit graph",

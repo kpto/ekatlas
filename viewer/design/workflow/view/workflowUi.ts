@@ -9,8 +9,6 @@ export interface WorkflowUiState {
   filters: WorkflowFilters;
   /** Selected node in the open step graph: a step key or a boundary node id. */
   selectedNodeKey?: string;
-  /** The component whose step graph is open, independent of filter selection. */
-  focusedComponent?: string;
 }
 
 const defaultState = (): WorkflowUiState => ({
@@ -44,19 +42,6 @@ class WorkflowUiStore {
   setComponent = (component: string): void => {
     this.patch({
       filters: { ...this.state.filters, component },
-      focusedComponent: undefined,
-      selectedNodeKey: undefined,
-    });
-  };
-
-  focusComponent = (component: string | undefined): void => {
-    if (!component) {
-      this.patch({ focusedComponent: undefined });
-      return;
-    }
-    this.patch({
-      filters: { ...this.state.filters, component },
-      focusedComponent: component,
       selectedNodeKey: undefined,
     });
   };
@@ -68,7 +53,6 @@ class WorkflowUiStore {
   resetFilters = (): void => {
     this.patch({
       filters: { ...DEFAULT_WORKFLOW_FILTERS },
-      focusedComponent: undefined,
       selectedNodeKey: undefined,
     });
   };
