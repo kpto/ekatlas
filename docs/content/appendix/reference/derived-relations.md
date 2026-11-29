@@ -7,11 +7,11 @@ order: 110
 status: normative
 verified: 2026-11-15
 sources:
-  - kg_build_system/distribution/languages/data/model/public/declarations.py
-  - kg_build_system/distribution/languages/data/model/public/fields.py
-  - kg_build_system/distribution/languages/data/service/public/fields.py
-  - kg_build_system/distribution/languages/data/service/_private/declarations.py
-  - kg_build_system/distribution/languages/data/service/_private/descriptors.py
+  - ekatlas/distribution/languages/data/model/public/declarations.py
+  - ekatlas/distribution/languages/data/model/public/fields.py
+  - ekatlas/distribution/languages/data/service/public/fields.py
+  - ekatlas/distribution/languages/data/service/_private/declarations.py
+  - ekatlas/distribution/languages/data/service/_private/descriptors.py
 ---
 
 ## Surface
@@ -35,7 +35,7 @@ The model and the choice of grain are on [Project rows](/book/part-2/05-grain-an
 The examples use these declarations:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Array, Claim, Contract, Definition, Field, FieldDefinition, Meaning,
     Omitted, SourceRelation, SourceRelationOptions, Struct, field,
 )
@@ -106,7 +106,7 @@ DerivedRelation(source: RowSource[S]) -> type[DerivedRelation]
 | `source` | row-source value | The relation or derived plan the derived relation reads |
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, DerivedRelation, DerivedRelationOptions,
     FieldDefinition, Meaning, Omitted, Purpose, computed_field,
 )
@@ -328,7 +328,7 @@ A stage is a private step inside one derived relation:
 
 ```python
 # relation/derived/defect_relation/_stage_cause.py
-from kg_build_system import (
+from ekatlas import (
     Definition, FieldDefinition, Omitted, Stage, StageOptions,
     computed_field,
 )
@@ -378,7 +378,7 @@ A relation whose definition is the record's grain, whose outputs are the record'
 ### Naming and options
 
 ```python
-from kg_build_system import DerivedRelationOptions
+from ekatlas import DerivedRelationOptions
 
 class SiteLabelDerivedRelation(DerivedRelation(SiteSourceRelation.row_source())):
     options = DerivedRelationOptions(

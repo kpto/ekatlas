@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cx } from "@kbs/design";
+import { cx } from "@ekatlas/design";
 import styles from "@/shared/ui/conceptMark.module.css";
 
 /**

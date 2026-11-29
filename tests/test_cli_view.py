@@ -8,7 +8,7 @@ import unittest
 import urllib.request
 from pathlib import Path
 
-from kg_build_system.cli.service._private.view import (
+from ekatlas.cli.service._private.view import (
     ViewerHandler,
     ViewerServer,
     _snapshot,

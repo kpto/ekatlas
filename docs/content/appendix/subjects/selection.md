@@ -9,10 +9,10 @@ order: 30
 status: normative
 verified: '2026-11-10'
 sources:
-- kg_build_system/distribution/languages/expressions/model/public/selection.py
-- kg_build_system/distribution/languages/expressions/model/public/selections/effects.py
-- kg_build_system/distribution/languages/expressions/service/public/boolean.py
-- kg_build_system/distribution/languages/expressions/service/public/expression.py
+- ekatlas/distribution/languages/expressions/model/public/selection.py
+- ekatlas/distribution/languages/expressions/model/public/selections/effects.py
+- ekatlas/distribution/languages/expressions/service/public/boolean.py
+- ekatlas/distribution/languages/expressions/service/public/expression.py
 - docs/content/appendix/reference/expressions.md
 generated: true
 ---

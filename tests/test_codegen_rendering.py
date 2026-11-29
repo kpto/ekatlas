@@ -9,21 +9,21 @@ import textwrap
 import unittest
 from pathlib import Path, PurePosixPath
 
-from kg_build_system.generation import GenerationError, GenerationStatus, generate
-from kg_build_system.generation.code_generation.model._private.generated import (
+from ekatlas.generation import GenerationError, GenerationStatus, generate
+from ekatlas.generation.code_generation.model._private.generated import (
     GeneratedClass,
     GeneratedFile,
     GeneratedMember,
     GeneratedPackage,
 )
-from kg_build_system.generation.code_generation.model.internal import (
+from ekatlas.generation.code_generation.model.internal import (
     DiscoveredGeneration,
     GenerationLocation,
 )
-from kg_build_system.generation.code_generation.model.public.requests import (
+from ekatlas.generation.code_generation.model.public.requests import (
     GenerationRequest,
 )
-from kg_build_system.generation.code_generation.service._private.rendering import (
+from ekatlas.generation.code_generation.service._private.rendering import (
     render_package,
 )
 
@@ -72,12 +72,12 @@ def _write(root: Path, relative: str, content: str) -> Path:
 
 def _asset_source(package: str, source: Path) -> str:
     return f'''
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetOptions, AssetProfile, Omitted,
     Omitted,
 )
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig, InferDataContractProvider,
 )
 
@@ -326,7 +326,7 @@ class GeneratedFacadeIntegrationTests(unittest.TestCase):
                 _write(
                     root, "facade_project/assets.py",
                     '''
-from kg_build_system import Asset, AssetOptions, Omitted
+from ekatlas import Asset, AssetOptions, Omitted
 
 class Estate(Asset):
     """An asset without a generation request."""

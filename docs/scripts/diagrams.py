@@ -352,10 +352,10 @@ def lifecycle() -> Plate:
 
 
 def architecture() -> Plate:
-    p = Plate(1200, 640, "The dependency spine", "The kernel knows no graph; the distribution points inward.")
+    p = Plate(1200, 640, "The dependency spine", "Easpel knows no graph; the distribution points inward.")
     frame(p, "architecture")
 
-    # kernel
+    # Easpel
     p.rect(38, 116, 250, 330, fill="#ffffff", stroke=C["table"] + "66", rx=12)
     p.text(54, 142, "KERNEL", size=10, fill=C["table"], weight=700)
     p.text(54, 164, "domain-agnostic toolchain", size=12, fill=MUTED)
@@ -401,7 +401,7 @@ def architecture() -> Plate:
     p.lines(950, 322, ["edit-time frontend", "never imported by build"], size=11, fill=MUTED, gap=18)
     p.rect(934, 384, 228, 62, fill="#ffffff", stroke=C["report"] + "66", rx=12)
     p.text(950, 410, "CLI", size=10, fill=C["report"], weight=700)
-    p.text(950, 432, "kbs generate --check", size=11, fill=MUTED, mono=True)
+    p.text(950, 432, "ekatlas generate --check", size=11, fill=MUTED, mono=True)
 
     # arrows
     p.arrow(288, 200, 326, 200, color=C["table"])
@@ -413,7 +413,7 @@ def architecture() -> Plate:
     p.arrow(288, 310, 668, 310, color=C["table"], dash="4 3", curve=40)
     p.arrow(934, 350, 892, 350, color=C["semantics"], dash="4 3")
 
-    p.text(54, 486, "The kernel has no edge into the distribution.", size=12, fill=INK, weight=700)
+    p.text(54, 486, "Easpel has no edge into the distribution.", size=12, fill=INK, weight=700)
     p.text(54, 508, "A new edge is a model change, proposed with its reason.", size=11.5, fill=MUTED)
     p.rect(38, 530, 1124, 78, fill="#ffffff", stroke=RULE, rx=10)
     p.text(52, 554, "ZONES", size=10, fill=C["accent"], weight=700)

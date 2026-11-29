@@ -7,11 +7,11 @@ order: 46
 status: normative
 verified: 2026-11-15
 sources:
-  - kg_build_system/distribution/languages/data/model/public/declarations.py
-  - kg_build_system/distribution/languages/data/model/public/fields.py
-  - kg_build_system/distribution/languages/data/model/internal/dto/blueprint_dto.py
-  - kg_build_system/distribution/languages/meaning/model/public/units.py
-  - kg_build_system/distribution/languages/binding/service/public/builders.py
+  - ekatlas/distribution/languages/data/model/public/declarations.py
+  - ekatlas/distribution/languages/data/model/public/fields.py
+  - ekatlas/distribution/languages/data/model/internal/dto/blueprint_dto.py
+  - ekatlas/distribution/languages/meaning/model/public/units.py
+  - ekatlas/distribution/languages/binding/service/public/builders.py
 ---
 
 ## Interface
@@ -36,7 +36,7 @@ decides which row sources it accepts.
 ## Authoring
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, DerivedRelation, DerivedRelationOptions,
     FieldDefinition, Limitation, Meaning, Omitted, Purpose, SourceRelation,
     SourceRelationOptions, Stage, StageOptions, computed_field, field,

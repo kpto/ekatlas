@@ -1,4 +1,4 @@
-# KG design viewer hierarchy
+# Easpel Knowledge Atlas viewer hierarchy
 
 The viewer is one workbench with one document tab strip and one collapsible
 side-bar section. The visual rules are in `DESIGN_LANGUAGE.md`, the detail content contract is
@@ -8,7 +8,7 @@ the structure.
 ## Ladder
 
 ```text
-Window        the KG design viewer
+Window        the Easpel Knowledge Atlas viewer
   Document    Graph | Workflow | Subject document: what the editor renders
     Side bar  Explorer: design navigation, not a mode
       View    Explorer view (Argument and Evidence) or the search result view

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system import (
+from ekatlas import (
     Claim,
     Contract,
     Definition,
@@ -28,7 +28,7 @@ from kg_build_system import (
     node_binding,
     property,
 )
-from kg_build_system.distribution.languages.data.service.internal import (
+from ekatlas.distribution.languages.data.service.internal import (
     data_from_document,
     data_to_document,
     render_data,

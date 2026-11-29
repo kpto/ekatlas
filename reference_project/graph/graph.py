@@ -4,7 +4,7 @@ The declaration carries the project's root meaning: one expected use, the
 limitations of that use and the claims that hold across the release.
 """
 
-from kg_build_system import Claim, Graph, GraphOptions, Limitation, Meaning, Purpose
+from ekatlas import Claim, Graph, GraphOptions, Limitation, Meaning, Purpose
 
 
 class EstateGraph(Graph):

@@ -1,20 +1,20 @@
 ---
 title: Iteration ledger
-summary: The typed events kbs appends for findings, proposals, revisions and evaluations, how links are stored, and the rules the ledger verifies.
+summary: The typed events ekatlas appends for findings, proposals, revisions and evaluations, how links are stored, and the rules the ledger verifies.
 section: reference
 perspective: reference
 order: 181
 status: normative
 verified: 2026-11-19
 sources:
-  - kg_build_system/iteration/model/public/events.py
-  - kg_build_system/iteration/service/public/ledger.py
-  - kg_build_system/cli/service/_private/iteration.py
+  - ekatlas/iteration/model/public/events.py
+  - ekatlas/iteration/service/public/ledger.py
+  - ekatlas/cli/service/_private/iteration.py
 ---
 
 > [!lede]
 > The project keeps an append-only ledger of typed events under
-> `journal/events/`. `kbs` appends and reads it through four nouns: `finding`,
+> `journal/events/`. `ekatlas` appends and reads it through four nouns: `finding`,
 > `proposal`, `revision` and `evaluation`. The ledger is not the graph language
 > and it is not the design viewer.
 
@@ -22,10 +22,10 @@ sources:
 
 | Command | Job |
 | --- | --- |
-| `kbs finding add` / `list` / `withdraw` | Append, read or withdraw a finding. |
-| `kbs proposal create` / `list` / `withdraw` | Record, read or withdraw a proposal. |
-| `kbs revision record` / `list` / `compare` | Record a revision from the proposals it implements. |
-| `kbs evaluation run` / `list` | Record an evaluation run for a revision. |
+| `ekatlas finding add` / `list` / `withdraw` | Append, read or withdraw a finding. |
+| `ekatlas proposal create` / `list` / `withdraw` | Record, read or withdraw a proposal. |
+| `ekatlas revision record` / `list` / `compare` | Record a revision from the proposals it implements. |
+| `ekatlas evaluation run` / `list` | Record an evaluation run for a revision. |
 
 Every command takes `--project <dir>` (default `.`) and `--json`. Human output is
 key/value text; `--json` prints the same result as JSON. A failed command writes
@@ -61,7 +61,7 @@ One JSON document per event, named by its eight-character id:
 journal/events/<id>.json
 ```
 
-`kbs init` creates the directory. Codes are family-scoped (`F-1`, `P-1`, `B-1`,
+`ekatlas init` creates the directory. Codes are family-scoped (`F-1`, `P-1`, `B-1`,
 `E-1`, `EV-1`), and the ledger derives the next free code.
 
 ## Rules
@@ -83,7 +83,7 @@ Every event carries an eight-character `id`, a family-scoped `code`, a
 reference of type `cli`, so an event written from the shell says which command
 wrote it.
 
-`kbs` creates the beginning event on the first write; a proposal with no
+`ekatlas` creates the beginning event on the first write; a proposal with no
 `--based-revision` uses the latest revision, or the beginning when none exists.
 A command verifies the whole ledger after appending and refuses the event if a
 rule would break, so a failed command leaves the ledger unchanged.
@@ -91,6 +91,6 @@ rule would break, so a failed command leaves the ledger unchanged.
 ## Console
 
 The [iteration console](/appendix/reference/iteration-console) reads the ledger
-to show revision lineage, focused dependencies and event details. The `kbs`
+to show revision lineage, focused dependencies and event details. The `ekatlas`
 commands above write events. For host options and snapshot selection, see
 [Serving the viewers](/appendix/reference/serving-viewers).

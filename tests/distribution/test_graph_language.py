@@ -2,29 +2,29 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system.distribution.languages.graph import Graph, GraphOptions
-from kg_build_system.distribution.languages.graph.model.internal.dto import (
+from ekatlas.distribution.languages.graph import Graph, GraphOptions
+from ekatlas.distribution.languages.graph.model.internal.dto import (
     GraphDeclarationDTO,
 )
-from kg_build_system.distribution.languages.graph.service.internal import (
+from ekatlas.distribution.languages.graph.service.internal import (
     GraphLanguage,
     graph_declaration_from_document,
     graph_declaration_to_document,
     render_graph_declaration_source,
 )
-from kg_build_system.distribution.languages.meaning.model.internal.dto import (
+from ekatlas.distribution.languages.meaning.model.internal.dto import (
     ClaimDTO,
     LimitationDTO,
     PurposeDTO,
     MeaningDTO,
 )
-from kg_build_system.distribution.languages.meaning.model.public import (
+from ekatlas.distribution.languages.meaning.model.public import (
     Claim,
     Limitation,
     Purpose,
     Meaning,
 )
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Declaration,
     Key,
     Symbol,
@@ -288,9 +288,9 @@ class GraphSourceTests(unittest.TestCase):
         self.assertNotIn("description=", fragment.body)
         self.assertIn("meaning=Meaning(", fragment.body)
         self.assertIn("purpose=Purpose(", fragment.body)
-        self.assertIn("from kg_build_system import Graph", fragment.imports)
+        self.assertIn("from ekatlas import Graph", fragment.imports)
         self.assertIn(
-            "from kg_build_system import GraphOptions", fragment.imports,
+            "from ekatlas import GraphOptions", fragment.imports,
         )
         self.assertTrue(
             any("Meaning" in item for item in fragment.imports)

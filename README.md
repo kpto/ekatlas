@@ -1,4 +1,4 @@
-# kg-build-system
+# Easpel Knowledge Atlas
 
 Declarative, typed, reproducible knowledge-graph builds.
 
@@ -8,11 +8,11 @@ publishes the graph with the meaning declared for it.
 
 ## Start a project
 
-`kbs init <dir>` writes an empty project: the declaration tree, one graph
+`ekatlas init <dir>` writes an empty project: the declaration tree, one graph
 declaration with a placeholder purpose, an unanswered `START-HERE.md` design
 record, the philosophy gate and the ledger. The first `uv run pytest` fails two
 tests until the design record and the graph purpose are answered; that failure is
-the first task. `kbs init --fixture <dir>` writes the conformance example: a
+the first task. `ekatlas init --fixture <dir>` writes the conformance example: a
 complete small project that builds and passes its tests.
 
 `templates/project/` is the empty template; `templates/fixture/` is the
@@ -21,15 +21,15 @@ declarative `Blueprint` and `Workflow` values; importing it builds nothing. The
 CLI finds them by type:
 
 ```console
-kbs init my-project
+ekatlas init my-project
 cd my-project
 uv run pytest                           # red until START-HERE.md is answered
-uv run kbs blueprint --project project
-uv run kbs workflow --project project
-uv run kbs run --project project
+uv run ekatlas blueprint --project project
+uv run ekatlas workflow --project project
+uv run ekatlas run --project project
 ```
 
-On an interactive terminal `kbs run` shows a live progress display on stderr;
+On an interactive terminal `ekatlas run` shows a live progress display on stderr;
 the JSON report stays on stdout. `--no-monitor` suppresses the display and
 `--monitor` forces it in a non-interactive shell.
 
@@ -47,12 +47,12 @@ tests and embedding.
 | `distribution/implementations.py` | language and linker implementations composed by `api.py` |
 | `generation/` | edit-time code generation |
 | `api.py` | the composition root: `default_toolchain`, `DEFAULT_TOOLCHAIN`, `create_blueprint`, `compile` and `execute` |
-| `cli/` | the `kbs` entry point |
+| `cli/` | the `ekatlas` entry point |
 
-`kg_build_system` re-exports the authoring vocabulary for the canonical types in
+`ekatlas` re-exports the authoring vocabulary for the canonical types in
 `kernel/model/public/types`.
 
-The kernel vocabulary is toolchain vocabulary: language, declaration, symbol,
+The Easpel vocabulary is toolchain vocabulary: language, declaration, symbol,
 linker, planner, workflow plan, runtime, executor, resource and toolchain. The
 distribution vocabulary is domain vocabulary: graph, blueprint, node, edge,
 binding, source relation, derived relation, asset, core, meta-graph, Neo4j, DuckDB and Python.
@@ -75,8 +75,8 @@ pkg/
 
 ## Extension is expected
 
-The default distribution is one composition of the kernel, not the framework's
-boundary. A project extends it before it changes the kernel:
+The default distribution is one composition of Easpel, not the framework's
+boundary. A project extends it before it changes Easpel:
 
 - **Value operation**: an `OperationSpec` plus a typed `Operation` handle in
   `expression/`; an engine emitter in `modules/`; the expressions language is
@@ -89,7 +89,7 @@ boundary. A project extends it before it changes the kernel:
 - **Planner and executor module**: a new pass over records or a new artifact,
   composed in `manifest.py`.
 
-The six kernel protocols — `Language`, `Linker`, `Planner`, `StepExecutor`,
+The six Easpel protocols — `Language`, `Linker`, `Planner`, `StepExecutor`,
 `ResourceProvider` and `Runtime` — are for a different composition. The exact
 surfaces are in
 [docs/content/appendix/reference/extension.md](docs/content/appendix/reference/extension.md).
@@ -99,21 +99,21 @@ operation, input adapter and relation operation.
 ## Iteration ledger
 
 The project's records are an append-only ledger of typed events under
-`journal/events/`. `kbs init` creates it; the iteration nouns append and read
+`journal/events/`. `ekatlas init` creates it; the iteration nouns append and read
 it:
 
 ```console
-uv run kbs finding add --observation "One site is hot."
-uv run kbs proposal create --subject edge:associated_with --rationale "Add a frame."
-uv run kbs revision record --based-proposal P-1 --message "First revision"
-uv run kbs evaluation run --revision B-1
+uv run ekatlas finding add --observation "One site is hot."
+uv run ekatlas proposal create --subject edge:associated_with --rationale "Add a frame."
+uv run ekatlas revision record --based-proposal P-1 --message "First revision"
+uv run ekatlas evaluation run --revision B-1
 ```
 
 Every command takes `--project` (default `.`) and `--json`. A revision names the
 proposals it implements, a proposal names the revision it is based on, and every
-link points at an earlier event. `kbs console` serves the console at `/console/`
-and the design viewer at `/`; `kbs view` serves the viewer alone for a plan,
-blueprint or snapshot, and `kbs up` starts the console host and opens both
+link points at an earlier event. `ekatlas console` serves the console at `/console/`
+and the design viewer at `/`; `ekatlas view` serves the viewer alone for a plan,
+blueprint or snapshot, and `ekatlas up` starts the console host and opens both
 pages.
 
 See [Iteration ledger](docs/content/appendix/reference/iteration.md).

@@ -1,10 +1,10 @@
 # Survey: `distribution/interpreter` and `distribution/service`
 
-Read-only survey of `/home/paul/Repos/kg-build-system`. Scope:
-`kg_build_system/distribution/interpreter/**`,
-`kg_build_system/distribution/service/**`, and
+Read-only survey of `/home/paul/Repos/ekatlas`. Scope:
+`ekatlas/distribution/interpreter/**`,
+`ekatlas/distribution/service/**`, and
 `distribution/implementations.py`. Paths are relative to
-`kg_build_system/distribution/` unless stated otherwise. "Unclear" marks points
+`ekatlas/distribution/` unless stated otherwise. "Unclear" marks points
 the code does not settle. No source file was modified.
 
 ## 1. File and package map
@@ -729,7 +729,7 @@ wraps `reference`, `query`, `export_parquet`; it also provides `output_path`
     ambiguous.
 24. **Distribution `create_blueprint()` with no arguments returns an empty
     blueprint.** It builds `_Namespace(())`. The author docs' "calling file's
-    directory" behavior lives in `kg_build_system/api.py`
+    directory" behavior lives in `ekatlas/api.py`
     (`_calling_namespace_path`), which delegates here; do not attribute it to
     the interpreter service.
 25. **Docs default-language lists omit `graph`.** `docs/reference/compile.md`

@@ -4,16 +4,16 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from kg_build_system.distribution import (
+from ekatlas.distribution import (
     DeduplicationPlanner,
     DuckDbSourcePlanner,
     FileConfiguration,
     FilePlanner,
 )
-from kg_build_system.distribution.interpreter import create_blueprint
-from kg_build_system.distribution.modules.core import core_planners
-from kg_build_system.distribution.modules.duckdb import DuckDbSqlEmitter
-from kg_build_system.kernel import (
+from ekatlas.distribution.interpreter import create_blueprint
+from ekatlas.distribution.modules.core import core_planners
+from ekatlas.distribution.modules.duckdb import DuckDbSqlEmitter
+from ekatlas.kernel import (
     InstructionKind, StepOutcome, StepStatus, Toolchain, step_id,
 )
 

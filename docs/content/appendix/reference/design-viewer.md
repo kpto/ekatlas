@@ -16,7 +16,7 @@ sources:
 
 ## Surface
 
-The design viewer reads a build artifact and presents the graph's declared meaning, its data sources and fulfilment, and the steps that produce it. Open it with `kbs view`, or open `/` on the host started by `kbs console` or `kbs up`. See [Serving the viewers](/appendix/reference/serving-viewers) for command examples and snapshot selection.
+The design viewer reads a build artifact and presents the graph's declared meaning, its data sources and fulfilment, and the steps that produce it. Open it with `ekatlas view`, or open `/` on the host started by `ekatlas console` or `ekatlas up`. See [Serving the viewers](/appendix/reference/serving-viewers) for command examples and snapshot selection.
 
 | Entry | What it shows |
 | --- | --- |
@@ -60,4 +60,4 @@ The viewer displays what the artifact contains, including missing meaning or pro
 
 ### Source layout
 
-`viewer/design/workbench/` owns the document shell and tab state; `topology/` and `workflow/` own visualisation features; `detail/` owns subject documents; and `lib/` loads and indexes artifacts. Both apps consume `@kbs/design` from `viewer/shared/`: CSS tokens, JavaScript theme values, and shared primitives for panels, rows, inputs and controls.
+`viewer/design/workbench/` owns the document shell and tab state; `topology/` and `workflow/` own visualisation features; `detail/` owns subject documents; and `lib/` loads and indexes artifacts. Both apps consume `@ekatlas/design` from `viewer/shared/`: CSS tokens, JavaScript theme values, and shared primitives for panels, rows, inputs and controls.

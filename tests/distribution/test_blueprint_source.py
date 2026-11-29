@@ -5,7 +5,7 @@ test is skipped while the declaration language packages are being created.
 """
 from __future__ import annotations
 
-from kg_build_system import Meaning, Purpose
+from ekatlas import Meaning, Purpose
 import json
 import tempfile
 import uuid
@@ -13,17 +13,17 @@ import unittest
 from pathlib import Path
 
 try:
-    from kg_build_system.distribution.interpreter import (
+    from ekatlas.distribution.interpreter import (
         GraphBlueprint, create_blueprint,
     )
-    from kg_build_system.distribution.interpreter.service.internal import (
+    from ekatlas.distribution.interpreter.service.internal import (
         blueprint_to_document, blueprint_to_source,
     )
-    from kg_build_system.distribution.languages.binding import node_binding
-    from kg_build_system.distribution.languages.data import (
+    from ekatlas.distribution.languages.binding import node_binding
+    from ekatlas.distribution.languages.data import (
         Field, SourceRelation, field,
     )
-    from kg_build_system.distribution.languages.topology import (
+    from ekatlas.distribution.languages.topology import (
         Node, PropertySlot, property,
     )
 except ImportError as error:  # pragma: no cover - concurrent refactor guard
@@ -32,7 +32,7 @@ except ImportError as error:  # pragma: no cover - concurrent refactor guard
     ) from error
 
 from .support import TestEstate
-from kg_build_system import Omitted
+from ekatlas import Omitted
 
 
 class SiteSourceRelation(SourceRelation[TestEstate]):
@@ -48,7 +48,7 @@ def _fixture() -> GraphBlueprint:
         target=SiteNode,
         rows=SiteSourceRelation.row_source(),
         bind=lambda row: __import__(
-            "kg_build_system", fromlist=["NodeValues"]
+            "ekatlas", fromlist=["NodeValues"]
         ).NodeValues(
             build_key=row.site_id.alter_rows().drop_null(),
             properties=SiteNode(site_id=row.site_id),

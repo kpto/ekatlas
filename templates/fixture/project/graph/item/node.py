@@ -1,6 +1,6 @@
 """The fixture item record."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim,
     Limitation,
     Meaning,

@@ -1,6 +1,6 @@
 # Source survey: CLI, tests, verification and the reference project
 
-- Source: `/home/paul/Repos/kg-build-system` (read-only for this survey)
+- Source: `/home/paul/Repos/ekatlas` (read-only for this survey)
 - Snapshot: branch `dev`, commit `68b569e` (`2026-11-06 18:58:29 +0000`), one commit ahead of `origin/dev`
 - Workspace: `/home/paul/Repos/kg-build-kb`
 - Measured on: 2026-11-09
@@ -14,32 +14,32 @@
 
 ```toml
 [project.scripts]
-kbs = "kg_build_system.cli:main"
+ekatlas = "ekatlas.cli:main"
 ```
 
 The console script and module execution reach the same function:
 
 | Layer | File | Role |
 | --- | --- | --- |
-| `kbs` console script | `pyproject.toml` | Calls `kg_build_system.cli:main` |
-| Package facade | `kg_build_system/cli/__init__.py` | Re-exports `main` from `service.public` |
-| Module runner | `kg_build_system/cli/__main__.py` | `raise SystemExit(main())` |
-| Public service facade | `kg_build_system/cli/service/public/main.py` | Thin `main(argv)` wrapper; imports `..internal` |
-| Internal wrapper | `kg_build_system/cli/service/internal/main.py` | Thin wrapper; function-local import of `.._private.main` |
-| Private implementation | `kg_build_system/cli/service/_private/main.py` | Argparse, logging, dispatch |
-| Model zone | `kg_build_system/cli/model/__init__.py` | Empty marker; no CLI DTOs |
-| Generation command | `kg_build_system/generation/code_generation/service/_private/command.py` | Registers and implements `generate` |
+| `ekatlas` console script | `pyproject.toml` | Calls `ekatlas.cli:main` |
+| Package facade | `ekatlas/cli/__init__.py` | Re-exports `main` from `service.public` |
+| Module runner | `ekatlas/cli/__main__.py` | `raise SystemExit(main())` |
+| Public service facade | `ekatlas/cli/service/public/main.py` | Thin `main(argv)` wrapper; imports `..internal` |
+| Internal wrapper | `ekatlas/cli/service/internal/main.py` | Thin wrapper; function-local import of `.._private.main` |
+| Private implementation | `ekatlas/cli/service/_private/main.py` | Argparse, logging, dispatch |
+| Model zone | `ekatlas/cli/model/__init__.py` | Empty marker; no CLI DTOs |
+| Generation command | `ekatlas/generation/code_generation/service/_private/command.py` | Registers and implements `generate` |
 
 The CLI is 10 Python files, 132 lines. Its sole command implementation lives under `generation/`, not under `cli/`.
 
 ### 1.2 Command surface
 
-There is exactly one subcommand, `kbs generate` (generate/check edit-time declarations); there is no `build`, `compile`, `execute`, `run`, `validate` or `version` command. With no flags it runs one desired-state pass over `--project` (default cwd) and writes changes.
+There is exactly one subcommand, `ekatlas generate` (generate/check edit-time declarations); there is no `build`, `compile`, `execute`, `run`, `validate` or `version` command. With no flags it runs one desired-state pass over `--project` (default cwd) and writes changes.
 
 Root help, observed:
 
 ```text
-usage: kbs [-h] {generate} ...
+usage: ekatlas [-h] {generate} ...
 
 positional arguments:
   {generate}
@@ -88,17 +88,17 @@ Notes:
 Observed checks run against an empty temporary directory:
 
 ```text
-kbs generate --project /tmp/empty              -> 0, no output
-kbs generate --check --project /tmp/empty      -> 0, no output
-kbs generate --check --regenerate --project /tmp/empty -> 0, no output
-kbs generate --watch --check --project /tmp/empty -> 2, usage + error
-kbs generate --project /tmp/missing            -> 2, usage + error
-kbs nope                                       -> 2, usage + error
+ekatlas generate --project /tmp/empty              -> 0, no output
+ekatlas generate --check --project /tmp/empty      -> 0, no output
+ekatlas generate --check --regenerate --project /tmp/empty -> 0, no output
+ekatlas generate --watch --check --project /tmp/empty -> 2, usage + error
+ekatlas generate --project /tmp/missing            -> 2, usage + error
+ekatlas nope                                       -> 2, usage + error
 ```
 
 ### 1.5 Output and logging
 
-`_configure_logging` installs one handler on the `kg_build_system` logger:
+`_configure_logging` installs one handler on the `ekatlas` logger:
 
 - Stream: `sys.stdout`
 - Level: `INFO`
@@ -129,16 +129,16 @@ An initial watch pass that fails does not terminate the process; it logs the fai
 
 ### 1.6 Mapping to `api.compile` / `api.execute`
 
-There is **no** mapping from `kbs` to `compile()` or `execute()`. The CLI never imports `kg_build_system.api` and never calls the build pipeline. A grep for `compile`, `execute` or `api` in `kg_build_system/cli/**/*.py` returns no matches.
+There is **no** mapping from `ekatlas` to `compile()` or `execute()`. The CLI never imports `ekatlas.api` and never calls the build pipeline. A grep for `compile`, `execute` or `api` in `ekatlas/cli/**/*.py` returns no matches.
 
 | Layer | What it calls |
 | --- | --- |
-| `kbs generate` | `generate(root, check=..., regenerate=...)` or `GenerationSession` |
+| `ekatlas generate` | `generate(root, check=..., regenerate=...)` or `GenerationSession` |
 | Build entry point | Python code calls `create_blueprint` → `compile` → `execute` |
 | Reference project | `reference_project/build.py` calls the public API directly |
-| Docs position | `docs/get-started/install.md`: “`kbs` is for generated contracts. Use `compile()` and `execute()` in Python for a build.” |
+| Docs position | `docs/get-started/install.md`: “`ekatlas` is for generated contracts. Use `compile()` and `execute()` in Python for a build.” |
 
-So `kbs` is an edit-time code-generation frontend; it is not a build CLI. Generation writes ordinary `Table[Asset]`, `Struct` and `TableGroup` declarations that a Python build later imports.
+So `ekatlas` is an edit-time code-generation frontend; it is not a build CLI. Generation writes ordinary `Table[Asset]`, `Struct` and `TableGroup` declarations that a Python build later imports.
 
 ## 2. Test suite layout
 
@@ -199,7 +199,7 @@ tests/
 | Targets | `FileExecutor` writes JSONL; `MetaGraphExecutor` writes JSON and optional HTML; `Neo4jExecutor` writes Parquet plus a standalone import script; `ConflictReportExecutor` reports or fails findings |
 | Architecture/layout | Every leaf has a facade; zones are non-empty or absent; model public/internal never import service/private; service public never imports private; cross-package imports never enter a private zone; foreign protocols have explicit adapters |
 | Naming | No `IR` suffix, no `lower` verb, DTOs live in DTO modules, plans are not DTOs, no cross-package underscore imports, removed names stay removed |
-| Public API | Every `kg_build_system.__all__` name resolves; `compile` is a function, not a module; removed `kg_build_system.types` and `build` names do not import; canonical entry points are distinct |
+| Public API | Every `ekatlas.__all__` name resolves; `compile` is a function, not a module; removed `ekatlas.types` and `build` names do not import; canonical entry points are distinct |
 | Public docstrings | Public functions and class methods have `Example` blocks; facade functions come from public surfaces; internal functions have developer docs. Known missing examples are allowlisted as framework defects |
 | Authoring API | `Selection[T]` is the single authoring type; source reads are nullable; computed reads follow their selection; `field`/`computed_field`, pinned projections, one-shot row effects, lookup, zip and unnest behave as typed |
 | Generation request | `@asset_contract` is inert, stores options on the asset, is exported from both frontends, and rejects non-assets, mismatched configs and invalid packages |
@@ -215,7 +215,7 @@ tests/
   - Local `_fixture()` helpers in `test_blueprint_source.py` and `test_source_roundtrip.py`.
 - Tests use `unittest.TestCase` and `subTest` heavily, which is why 350 test items produce 1,957 subtests. Pytest 9.1.1 supports this natively; there is no `pytest-subtests` dependency.
 - Temporary files use `tempfile.TemporaryDirectory`; no test requires a live database or network. The Neo4j target test writes and inspects the import bundle only.
-- Import-isolation tests spawn `sys.executable -c ...` subprocesses and assert that `kg_build_system.distribution`, `duckdb` or the removed `kg_build_system.pipeline` package did not enter `sys.modules`.
+- Import-isolation tests spawn `sys.executable -c ...` subprocesses and assert that `ekatlas.distribution`, `duckdb` or the removed `ekatlas.pipeline` package did not enter `sys.modules`.
 - `pytest.ini_options` sets `testpaths = ["tests"]` and `pythonpath = ["."]`; the latter makes `import reference_project` and `import tests.distribution.support` work without installation.
 - There are no skip/xfail decorators; the words “skip”/“skipped” appear only in test names and docstrings.
 
@@ -268,7 +268,7 @@ The fixtures are typechecked by pyright, not run by pytest.
 ### 3.1 Standard commands
 
 ```console
-cd /home/paul/Repos/kg-build-system
+cd /home/paul/Repos/ekatlas
 uv run pytest -q
 uv run pyright
 uv run mkdocs build --strict
@@ -277,14 +277,14 @@ uv run mkdocs build --strict
 | Command | What it proves | Current observed result |
 | --- | --- | --- |
 | `uv run pytest -q` | All 350 collected tests, including import isolation and the reference build in a temporary directory | `350 passed, 1957 subtests passed in 6.78s` |
-| `uv run pyright` | Static types for `kg_build_system` plus the two authoring fixtures | 0 errors, 0 warnings, 0 informations when the virtual environment is visible |
+| `uv run pyright` | Static types for `ekatlas` plus the two authoring fixtures | 0 errors, 0 warnings, 0 informations when the virtual environment is visible |
 | `uv run mkdocs build --strict` | Documentation links, navigation membership and strict MkDocs warnings | Passes; docs built in 1.36 s |
 | `uv run pytest -q tests/test_reference_build.py` | Runs the reference compile + execute into a temporary directory (same functions as `reference_project/build.py`) | Passes; 21 nodes and 21 edges published |
 | `cd ~/Repos/opentargets-kg && uv run pytest -q` | External Open Targets compatibility check | Documented as 7 tests; not run or verified in this checkout |
 
 ### 3.2 Pyright environment caveat
 
-`pyproject.toml` has `include = ["kg_build_system", "tests/typecheck/authoring.py", "tests/typecheck/authoring_negative.py"]`, `typeCheckingMode = "basic"`, and no `venvPath` or `venv` setting.
+`pyproject.toml` has `include = ["ekatlas", "tests/typecheck/authoring.py", "tests/typecheck/authoring_negative.py"]`, `typeCheckingMode = "basic"`, and no `venvPath` or `venv` setting.
 
 Direct invocation without an activated environment:
 
@@ -324,7 +324,7 @@ The reference build passes; the documented “Open Targets: 7 tests” is extern
 
 ### 4.1 What it is
 
-`reference_project/` is a checked-in, executable example of the public authoring API. It is not part of the `kg_build_system` wheel and is not imported by the framework.
+`reference_project/` is a checked-in, executable example of the public authoring API. It is not part of the `ekatlas` wheel and is not imported by the framework.
 
 - 39 Python files outside `build/`.
 - 5 source JSON documents.
@@ -382,7 +382,7 @@ Graph record counts: site 3, unit 4, defect 3, observation 3, reading 5, survey_
 
 Meta-graph components include abstract `documented` and `monitored_relation`; that is why 7 node/edge components cover 6 concrete node/edge types.
 
-The checked-in generated table packages have `.kbs-generation.json` ownership records:
+The checked-in generated table packages have `.ekatlas-generation.json` ownership records:
 
 - `format_version: "6"`
 - `provider_qualname: "InferDataContractProvider"`
@@ -403,7 +403,7 @@ There are four manifests: `equipment`, `sites`, `surveys`, `readings`.
 ### 4.6 Reference-project limits
 
 - There is **no `Graph` declaration** in `reference_project/`: no `GraphOptions`, no `GraphSemantics`, no purpose or claims at the graph level. The blueprint is assembled from topology/bindings/assets alone.
-- Generated tables are checked in and treated as source. `reference_project/table/__init__.py` states that the checked-in per-table directories predate the single-asset request; a current generation pass would write one package at `table/estate`, a multi-table layout limit. Running `kbs generate` on this project is not part of its build and is not exercised; whether it would create a parallel `table/estate` product is **unclear**.
+- Generated tables are checked in and treated as source. `reference_project/table/__init__.py` states that the checked-in per-table directories predate the single-asset request; a current generation pass would write one package at `table/estate`, a multi-table layout limit. Running `ekatlas generate` on this project is not part of its build and is not exercised; whether it would create a parallel `table/estate` product is **unclear**.
 - `reference_project/build/` is gitignored, so a fresh clone has no artifacts until the build is run. The files present in this checkout are dated 2026-11-05, one day before the current HEAD commit.
 - The docs example and the checked-in asset are not identical; do not treat docs snippets as generated from this project.
 
@@ -414,19 +414,19 @@ There are four manifests: `equipment`, `sites`, `surveys`, `readings`.
 | Fact | Detail |
 | --- | --- |
 | Size | 161 Python files, 21,163 lines |
-| Location | `legacy/kg_build_system/` |
-| Packaging | No `pyproject.toml`; not included in the wheel (`packages = ["kg_build_system"]`) |
+| Location | `legacy/ekatlas/` |
+| Packaging | No `pyproject.toml`; not included in the wheel (`packages = ["ekatlas"]`) |
 | Git | Not tracked; excluded by `.git/info/exclude` (`legacy/`) |
 | Imports | No current package or test imports `legacy` |
 | Architecture | Old `api.py`, `authoring.py`, `compile/`, `workflow/`, `engines/`, `modules/`, `relational/`, `table/`, `topology/`, `types/`, `binding/`, `annotations/`, `code_generation/` |
 | Old API names | `BuildBlueprint`, `WorkflowContractIR`, `compile_workflow`, `configure_blueprint_modules`, `CoreModule`, `register_module` |
-| Old CLI | `legacy/kg_build_system/cli/main.py` has the same `argparse` skeleton (`kbs`, `generate`) but imports the old `code_generation.interfaces.add_generate_command` |
+| Old CLI | `legacy/ekatlas/cli/main.py` has the same `argparse` skeleton (`ekatlas`, `generate`) but imports the old `code_generation.interfaces.add_generate_command` |
 
 Evidence it is dead:
 
-- No `legacy` import in `kg_build_system`, `tests`, `reference_project`, `pyproject.toml`, `mkdocs.yml` or `docs/`.
+- No `legacy` import in `ekatlas`, `tests`, `reference_project`, `pyproject.toml`, `mkdocs.yml` or `docs/`.
 - `git ls-files legacy` returns 0.
-- The current tests check removal of the old `kg_build_system.pipeline` module path, not the `legacy/` directory.
+- The current tests check removal of the old `ekatlas.pipeline` module path, not the `legacy/` directory.
 - `__pycache__` exists, so it was imported at some point, but that is not runtime wiring.
 
 Conclusion: `legacy/` is a local, untracked archive of the pre-refactor implementation. It is not installed, not imported and not live. Do not treat it as supported API or as part of the package.
@@ -437,18 +437,18 @@ Conclusion: `legacy/` is a local, untracked archive of the pre-refactor implemen
 
 | Field | Value |
 | --- | --- |
-| Name | `kg-build-system` |
+| Name | `ekatlas` |
 | Version | `0.1.0` |
 | Description | “Declarative knowledge graph build system” |
 | Readme | `README.md` |
 | License | `{ text = "Apache-2.0" }` |
 | Requires Python | `>=3.12` |
 | Build backend | `hatchling` |
-| Wheel target | `packages = ["kg_build_system"]` |
-| Console script | `kbs = "kg_build_system.cli:main"` |
+| Wheel target | `packages = ["ekatlas"]` |
+| Console script | `ekatlas = "ekatlas.cli:main"` |
 | Dev group | `mkdocs-material>=9.8.0`, `pyright>=1.1.400`, `pytest>=9.1.1` |
 
-There is no `[project.optional-dependencies]`, no extras, no classifiers, no project URLs and no sdist-specific configuration. `kg_build_system/py.typed` exists; there is no explicit package-data table.
+There is no `[project.optional-dependencies]`, no extras, no classifiers, no project URLs and no sdist-specific configuration. `ekatlas/py.typed` exists; there is no explicit package-data table.
 
 ### 6.2 Runtime dependencies
 
@@ -460,9 +460,9 @@ There is no `[project.optional-dependencies]`, no extras, no classifiers, no pro
 | `pydantic` | `>=2.10` | Frozen/strict configuration and DTO validation |
 | `rich` | `>=14.1` | Console monitor; imported lazily, but declared as a required runtime dependency |
 | `sqlglot` | `>=30.14.0` | SQL expression construction/emission |
-| `s3fs` | `>=2025.7` | No direct import found in `kg_build_system`; likely an fsspec S3 backend convenience |
-| `watchfiles` | `>=1.1` | `kbs generate --watch` |
-| `pytz` | `>=2026.3.post1` | No direct import found in `kg_build_system`; purpose unclear |
+| `s3fs` | `>=2025.7` | No direct import found in `ekatlas`; likely an fsspec S3 backend convenience |
+| `watchfiles` | `>=1.1` | `ekatlas generate --watch` |
+| `pytz` | `>=2026.3.post1` | No direct import found in `ekatlas`; purpose unclear |
 
 All dependencies are lower-bounded, none upper-bounded. `uv.lock` (361 KB) pins the resolved graph. `.python-version` is `3.12`; the checked-in `.venv` runs Python 3.12.14.
 
@@ -471,7 +471,7 @@ All dependencies are lower-bounded, none upper-bounded. `uv.lock` (361 KB) pins 
 ```toml
 [tool.pyright]
 include = [
-    "kg_build_system",
+    "ekatlas",
     "tests/typecheck/authoring.py",
     "tests/typecheck/authoring_negative.py",
 ]
@@ -538,7 +538,7 @@ The real artifact set, produced by `reference_project/build.py`:
 - `neo4j-import/` — 6 node Parquet files, 6 relationship Parquet files, standalone importer.
 - No `_workdir` remains after the run in this checkout (working storage is normally empty after a build).
 
-`reference_project/build/` is gitignored; the generated table packages under `reference_project/table/` are tracked and have `.kbs-generation.json` manifests.
+`reference_project/build/` is gitignored; the generated table packages under `reference_project/table/` are tracked and have `.ekatlas-generation.json` manifests.
 
 ## 8. CI configuration
 
@@ -575,20 +575,20 @@ What is missing for CI:
 
 ## 9. Surprising or ambiguous points
 
-1. **`kbs` is not a build command.** It only runs code generation. `compile()` and `execute()` are Python API calls. This is intentional per the install docs, but surprising for a package whose main console script is named after the framework.
+1. **`ekatlas` is not a build command.** It only runs code generation. `compile()` and `execute()` are Python API calls. This is intentional per the install docs, but surprising for a package whose main console script is named after the framework.
 2. **Verification counts are stale.** Current run: 350 tests / 1,957 subtests. Six docs files still say 259 / 1,858. Do not quote the docs numbers without checking the checkout.
 3. **Direct pyright is environment-sensitive.** `.venv/bin/pyright` gave 63 errors because it could not see `libcst`, `watchfiles`, etc. With `VIRTUAL_ENV` exported it gave 0. `uv run pyright` is the safe documented form, but the config has no `venvPath`.
-4. **Pyright scope is narrow.** It analyzes `kg_build_system` plus two typecheck fixtures only. Tests other than the fixtures, `reference_project`, `legacy` and `build` are not typechecked.
+4. **Pyright scope is narrow.** It analyzes `ekatlas` plus two typecheck fixtures only. Tests other than the fixtures, `reference_project`, `legacy` and `build` are not typechecked.
 5. **The negative typecheck fixture may not be strict.** `pyproject.toml` lists `authoring_negative.py` under `strict`, but the file starts with `# pyright: basic`, which appears to override it. The negative cases rely on `# pyright: ignore[...]`; unused-ignore enforcement is not configured. Whether the strict listing is effective is **unclear**.
 6. **The reference project has no `Graph` declaration.** No `GraphOptions`/`GraphSemantics` appears anywhere under `reference_project/`; graph-level purpose/claims are absent. The blueprint is still valid because the graph language permits zero declarations.
-7. **Reference generated tables are historical.** `reference_project/table/__init__.py` says the checked-in per-table packages predate the single-asset request and that a current generation pass would write one package at `table/estate`. Running `kbs generate` there is not part of the build and is not tested; the resulting tree is **unclear**.
+7. **Reference generated tables are historical.** `reference_project/table/__init__.py` says the checked-in per-table packages predate the single-asset request and that a current generation pass would write one package at `table/estate`. Running `ekatlas generate` there is not part of the build and is not tested; the resulting tree is **unclear**.
 8. **The docs example is not the checked-in asset.** `docs/concepts/assets.md` shows `semantics=` on `Estate` and no `@asset_contract`; the real `assets.py` has `@asset_contract` and no semantics. Docs snippets are illustrative, not generated.
 9. **Root `build/` is not reference output.** It contains only an empty `_workdir`, is gitignored, and is consistent with tests that use `Path("build")` directly. The real artifacts are in `reference_project/build/`.
 10. **Reference artifacts are untracked.** `reference_project/build/` is gitignored; a fresh clone has no plan/report/graph/Neo4j bundle until the build runs.
 11. **No CI at all.** All checks are manual. The repository has a lockfile and a full test suite but no workflow file to run them.
 12. **No ruff.** Generated files carry `# ruff: noqa: F401` headers, but `ruff` is neither a dependency nor configured. The headers are inert in this checkout.
 13. **`legacy/` is untracked.** `git ls-files legacy` is empty; `.git/info/exclude` hides it. The same applies to `.opencode/plugins/design-notes/` and `.opencode/plugins/rule-promotion/`. These exist only in local snapshots, so a KB built from a clean clone may not see them.
-14. **`.vscode` “Generate” launch has no `cwd`.** It runs module `kg_build_system.cli` with arg `generate`; `--project` defaults to the process cwd, which is the workspace root. That scans the whole repository, including `reference_project` contracts, rather than a project subdirectory. Likely unintended.
+14. **`.vscode` “Generate” launch has no `cwd`.** It runs module `ekatlas.cli` with arg `generate`; `--project` defaults to the process cwd, which is the workspace root. That scans the whole repository, including `reference_project` contracts, rather than a project subdirectory. Likely unintended.
 15. **`--debounce` is parsed but not validated at parse time.** One-shot mode ignores it; watch mode rejects `<= 0` only when `watch()` runs, which surfaces as an argparse-style exit 2 via `ValueError`.
 16. **`--check` success is silent.** A `CURRENT` check prints nothing. CI or scripts must rely on the exit code, not output.
 17. **Watch-mode failure exit semantics are weak.** An initial pass can fail, the watcher continues, and Ctrl+C returns 0. Only one-shot passes return 1 for generation failure/STALE.

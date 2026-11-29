@@ -2,7 +2,7 @@
 
 ## The book is the primary object
 
-- Write for a competent Python developer who has never seen kg-build-system.
+- Write for a competent Python developer who has never seen Easpel Knowledge Atlas.
   Start from the problem the author has, then the model, then the API.
 - The book is read in order. Each chapter carries one movement of the argument
   and assumes the previous chapter, but it restates a rule when the reader needs

@@ -38,7 +38,7 @@ Reads `project.manifest` and the framework DTOs. No network.
 
 ## Gate
 
-`uv run pytest` and `uv run pyright`; `uv run kbs check --project project`
+`uv run pytest` and `uv run pyright`; `uv run ekatlas check --project project`
 prints the authored argument for review. A failure is a model change; if a check
 is wrong, change the check and say why.
 

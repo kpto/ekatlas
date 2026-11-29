@@ -9,7 +9,7 @@ from pathlib import Path
 
 import duckdb
 
-from kg_build_system import (
+from ekatlas import (
     Array,
     Claim,
     Contract,
@@ -26,50 +26,50 @@ from kg_build_system import (
     create_blueprint,
     field,
 )
-from kg_build_system.distribution.interpreter.service.internal import (
+from ekatlas.distribution.interpreter.service.internal import (
     blueprint_to_document,
     blueprint_to_source,
 )
-from kg_build_system.distribution.languages.data import DerivedRelation
-from kg_build_system.distribution.languages.data.model.internal import (
+from ekatlas.distribution.languages.data import DerivedRelation
+from ekatlas.distribution.languages.data.model.internal import (
     DataPartDTO,
     DefinitionDTO,
     DerivedRelationDTO,
     RowScanDTO,
     RowUnnestDTO,
 )
-from kg_build_system.distribution.languages.data.model.public import (
+from ekatlas.distribution.languages.data.model.public import (
     ShapeField,
 )
-from kg_build_system.distribution.languages.data.service.internal import (
+from ekatlas.distribution.languages.data.service.internal import (
     data_from_document,
     data_to_document,
     row_source_key,
     row_source_plan_dto,
 )
-from kg_build_system.distribution.languages.expressions.model.internal import (
+from ekatlas.distribution.languages.expressions.model.internal import (
     ExpressionDTO,
     LookupExpressionDTO,
     OperationExpressionDTO,
 )
-from kg_build_system.distribution.languages.expressions.model.public import (
+from ekatlas.distribution.languages.expressions.model.public import (
     Selection,
 )
-from kg_build_system.distribution.languages.expressions.service.internal import (
+from ekatlas.distribution.languages.expressions.service.internal import (
     as_expression,
     expression_dto,
     expression_from_document,
     expression_to_document,
 )
-from kg_build_system.distribution.modules.duckdb.service._private.emitters import (
+from ekatlas.distribution.modules.duckdb.service._private.emitters import (
     DEFAULT_EMITTER,
 )
-from kg_build_system.distribution.service.internal.emission import (
+from ekatlas.distribution.service.internal.emission import (
     RelationPlan,
     Scan,
 )
-from kg_build_system.kernel import ArrayType, NullableType, StructType
-from kg_build_system.kernel.model.internal.types.dto import UnitTypeDTO
+from ekatlas.kernel import ArrayType, NullableType, StructType
+from ekatlas.kernel.model.internal.types.dto import UnitTypeDTO
 from tests.distribution.support import TestEstate
 
 
@@ -339,7 +339,7 @@ class UnnestTests(unittest.TestCase):
 class BlueprintSourceRoundTripTests(unittest.TestCase):
     def test_lookup_zip_and_unnest_survive_source_round_trip(self) -> None:
         source = '''
-from kg_build_system import (
+from ekatlas import (
     Array, Asset, AssetAuthority, AssetOptions, AssetProfile, Claim, Contract,
     Definition, Field, DerivedRelation, DerivedRelationOptions, Meaning,
     Nullable, Omitted, Purpose, Selection, Shape, SourceRelation,

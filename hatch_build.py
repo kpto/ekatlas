@@ -5,12 +5,12 @@ Their static exports are committed under ``viewer/design/out`` and
 ``viewer/console/out``; a wheel packages both by default and needs no Node. Rebuilding the exports is opt-in because it requires npm and a compile.
 
 Environment:
-    KBS_BUILD_VIEWER=1         rebuild ``viewer/design/out`` before packaging
-    KBS_BUILD_CONSOLE=1        rebuild ``viewer/console/out`` before packaging
-    KBS_SKIP_VIEWER_BUILD=1    force the existing ``viewer/design/out``
-    KBS_SKIP_CONSOLE_BUILD=1   force the existing ``viewer/console/out``
-    KBS_SKIP_VIEWER_INSTALL=1  reuse existing ``viewer/node_modules``
-    KBS_NPM=/path/to/npm       alternate npm executable
+    EKATLAS_BUILD_VIEWER=1         rebuild ``viewer/design/out`` before packaging
+    EKATLAS_BUILD_CONSOLE=1        rebuild ``viewer/console/out`` before packaging
+    EKATLAS_SKIP_VIEWER_BUILD=1    force the existing ``viewer/design/out``
+    EKATLAS_SKIP_CONSOLE_BUILD=1   force the existing ``viewer/console/out``
+    EKATLAS_SKIP_VIEWER_INSTALL=1  reuse existing ``viewer/node_modules``
+    EKATLAS_NPM=/path/to/npm       alternate npm executable
 """
 from __future__ import annotations
 
@@ -40,12 +40,12 @@ class ViewerBuildHook(BuildHookInterface):
         console_out = console / "out"
 
         build_viewer = (
-            os.environ.get("KBS_BUILD_VIEWER") == "1"
-            and os.environ.get("KBS_SKIP_VIEWER_BUILD") != "1"
+            os.environ.get("EKATLAS_BUILD_VIEWER") == "1"
+            and os.environ.get("EKATLAS_SKIP_VIEWER_BUILD") != "1"
         )
         build_console = (
-            os.environ.get("KBS_BUILD_CONSOLE") == "1"
-            and os.environ.get("KBS_SKIP_CONSOLE_BUILD") != "1"
+            os.environ.get("EKATLAS_BUILD_CONSOLE") == "1"
+            and os.environ.get("EKATLAS_SKIP_CONSOLE_BUILD") != "1"
         )
         if build_viewer or build_console:
             for required in (workspace, design, console):
@@ -53,14 +53,14 @@ class ViewerBuildHook(BuildHookInterface):
                     raise RuntimeError(
                         f"{required.relative_to(root)}/package.json is missing"
                     )
-            npm = os.environ.get("KBS_NPM") or shutil.which("npm")
+            npm = os.environ.get("EKATLAS_NPM") or shutil.which("npm")
             if not npm:
                 raise RuntimeError(
                     "npm is required to rebuild the bundled frontends; install Node "
-                    "or set KBS_NPM, or omit KBS_BUILD_VIEWER/KBS_BUILD_CONSOLE "
+                    "or set EKATLAS_NPM, or omit EKATLAS_BUILD_VIEWER/EKATLAS_BUILD_CONSOLE "
                     "to package the committed exports"
                 )
-            if os.environ.get("KBS_SKIP_VIEWER_INSTALL") != "1":
+            if os.environ.get("EKATLAS_SKIP_VIEWER_INSTALL") != "1":
                 subprocess.run([npm, "ci"], cwd=workspace, check=True)
             environment = {
                 **os.environ,
@@ -89,17 +89,17 @@ class ViewerBuildHook(BuildHookInterface):
             if not (out / "index.html").exists():
                 raise RuntimeError(
                     f"{name} export is missing at {out}; run its static build or set "
-                    "KBS_BUILD_VIEWER=1/KBS_BUILD_CONSOLE=1"
+                    "EKATLAS_BUILD_VIEWER=1/EKATLAS_BUILD_CONSOLE=1"
                 )
 
-        self._temp = tempfile.TemporaryDirectory(prefix="kbs-frontends-")
+        self._temp = tempfile.TemporaryDirectory(prefix="ekatlas-frontends-")
         temporary = Path(self._temp.name)
         for name, out in (("viewer_dist", design_out), ("console_dist", console_out)):
             target = temporary / name
             # Project snapshots are served by the Python servers; demo data is
             # not part of the package.
             shutil.copytree(out, target, ignore=shutil.ignore_patterns("data"))
-            build_data["force_include"][str(target)] = f"kg_build_system/{name}"
+            build_data["force_include"][str(target)] = f"ekatlas/{name}"
 
     def finalize(
         self,

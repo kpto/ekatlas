@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Declaration,
     Key,
     Language,

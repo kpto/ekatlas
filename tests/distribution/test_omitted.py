@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     Asset,
     AssetAuthority,
     AssetOptions,
@@ -27,8 +27,8 @@ from kg_build_system import (
     is_omitted,
     property,
 )
-from kg_build_system import create_blueprint
-from kg_build_system.distribution.languages.topology.service.internal import (
+from ekatlas import create_blueprint
+from ekatlas.distribution.languages.topology.service.internal import (
     render_graph_source,
 )
 
@@ -99,7 +99,7 @@ class OmittedApiTests(unittest.TestCase):
             root.mkdir()
             (root / "__init__.py").write_text("")
             (root / "graph.py").write_text(
-                "from kg_build_system import (\n"
+                "from ekatlas import (\n"
                 "    Asset, AssetAuthority, AssetOptions, AssetProfile, Field,\n"
                 "    Node, NodeOptions, Omitted, PropertySlot, SourceRelation,\n"
                 "    SourceRelationOptions, field, property,\n"

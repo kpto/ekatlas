@@ -7,8 +7,8 @@ handle is the typed authoring form, so both calls are valid:
     row.item_label.default_to("Untitled item").custom_op(hello)
 """
 
-from kg_build_system import STR, Selection
-from kg_build_system.distribution.languages.expressions import (
+from ekatlas import STR, Selection
+from ekatlas.distribution.languages.expressions import (
     ArgumentSpec,
     Operation,
     OperationSpec,

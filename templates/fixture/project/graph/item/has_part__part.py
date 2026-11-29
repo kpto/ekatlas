@@ -1,6 +1,6 @@
 """The fixture edge from an item to its part."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim,
     Edge,
     EdgeLabel,

@@ -35,12 +35,12 @@ import {
   Panel,
   PanelHeader,
   Row,
-} from "@kbs/design";
+} from "@ekatlas/design";
 import { PropertyPill } from "@/detail/view/ConceptPill";
 import {
   FulfilmentMap,
 } from "@/detail/view/FulfilmentMap";
-import { cx, groupPalette, theme } from "@kbs/design";
+import { cx, groupPalette, theme } from "@ekatlas/design";
 import {
   ViewportAction,
   ViewportChip,

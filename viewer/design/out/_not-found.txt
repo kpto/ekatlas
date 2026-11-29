@@ -18,4 +18,4 @@ f:I[97367,["$2"],"$e"]
 6:C
 d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#1d1d1d"}],["$","meta","3",{"name":"color-scheme","content":"dark"}]]
 a:null
-10:[["$","title","0",{"children":"KG design viewer"}],["$","meta","1",{"name":"description","content":"Visualise the topology and detail of a kg-build-system graph design."}]]
+10:[["$","title","0",{"children":"Easpel Knowledge Atlas viewer"}],["$","meta","1",{"name":"description","content":"Visualise the topology and detail of an Easpel Knowledge Atlas graph design."}]]

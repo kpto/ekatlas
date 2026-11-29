@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 from sqlglot import exp
 
-from kg_build_system.distribution.modules.duckdb import (
+from ekatlas.distribution.modules.duckdb import (
     EmissionContext,
     Operand,
 )

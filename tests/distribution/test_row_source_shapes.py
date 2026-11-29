@@ -3,19 +3,19 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system import Omitted
-from kg_build_system.distribution.languages.data.model.public import (
+from ekatlas import Omitted
+from ekatlas.distribution.languages.data.model.public import (
     Field,
     SourceRelation,
 )
-from kg_build_system.distribution.languages.data.service._private.shapes import (
+from ekatlas.distribution.languages.data.service._private.shapes import (
     shape_fields,
 )
-from kg_build_system.distribution.languages.data.service.public import field
-from kg_build_system.distribution.languages.expressions.model.public import (
+from ekatlas.distribution.languages.data.service.public import field
+from ekatlas.distribution.languages.expressions.model.public import (
     Selection,
 )
-from kg_build_system.kernel.model.public.types import (
+from ekatlas.kernel.model.public.types import (
     STR, Array, ArrayType, Nullable, NullableType, Shape, StructType,
 )
 from tests.distribution.support import TestEstate

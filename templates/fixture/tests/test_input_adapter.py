@@ -6,10 +6,10 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
-from kg_build_system.distribution import DuckDbResourceProvider
-from kg_build_system.distribution.modules.duckdb import DuckDbService
-from kg_build_system.distribution.modules.runtime import skipped, succeeded
-from kg_build_system.kernel import (
+from ekatlas.distribution import DuckDbResourceProvider
+from ekatlas.distribution.modules.duckdb import DuckDbService
+from ekatlas.distribution.modules.runtime import skipped, succeeded
+from ekatlas.kernel import (
     ArtifactPattern,
     ArtifactType,
     DisruptedExecutionContext,

@@ -55,7 +55,7 @@ A `DerivedRelation` always states a contract. A `SourceRelation` may omit it; di
 ## Example
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     BindingOptions, Claim, Contract, Definition, Field, Graph, GraphOptions,
     Limitation, Meaning, Node, NodeOptions, NodeValues, Omitted,
     PropertySlot, Purpose, SourceRelation, SourceRelationOptions, field,

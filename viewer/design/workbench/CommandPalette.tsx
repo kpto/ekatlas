@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { CircleDot, FileText, Search, X } from "lucide-react";
 
 import { searchIndex } from "@/lib/search";
-import { Kbd } from "@kbs/design";
+import { Kbd } from "@ekatlas/design";
 import { subjectKindLabel } from "@/lib/summary";
-import { cx } from "@kbs/design";
+import { cx } from "@ekatlas/design";
 import {
   SEARCH_SUBJECT_KINDS,
   selectionForSearchRecord,

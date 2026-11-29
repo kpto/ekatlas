@@ -7,11 +7,11 @@ order: 160
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/kernel/service/public/pipeline.py
-  - kg_build_system/distribution/modules/core/service/public/functions.py
-  - kg_build_system/distribution/modules/duckdb/service/public/planner.py
-  - kg_build_system/distribution/modules/file/service/_private/planner.py
-  - kg_build_system/distribution/modules/neo4j/service/_private/planner.py
+  - ekatlas/kernel/service/public/pipeline.py
+  - ekatlas/distribution/modules/core/service/public/functions.py
+  - ekatlas/distribution/modules/duckdb/service/public/planner.py
+  - ekatlas/distribution/modules/file/service/_private/planner.py
+  - ekatlas/distribution/modules/neo4j/service/_private/planner.py
 ---
 
 A planner emits workflow steps; an executor owns one exact instruction kind. The supplied planners deduplicate, merge, validate, or produce graph records; the supplied executors run DuckDB, Python, file, meta-graph and Neo4j instructions.
@@ -27,8 +27,8 @@ A planner emits workflow steps; an executor owns one exact instruction kind. The
 A step declares artifact ports, not producer identities or a dependency edge. A consumer's input is an `ArtifactPattern`; it matches every compatible producer, and assembly derives the connection. `assembly_preference` is `eager` or `deferred`; it orders the assembly scan, not the run. Two producers of one artifact type are refused as ambiguous unless the declaration distinguishes them. The contract is [A workflow is a chain of reactions](/book/part-2/07-composition).
 
 ```python
-from kg_build_system import compile, execute
-from kg_build_system.distribution import (
+from ekatlas import compile, execute
+from ekatlas.distribution import (
     DeduplicationPlanner,
     FileConfiguration,
     FilePlanner,
@@ -47,7 +47,7 @@ report = execute(plan, output_directory="build")
 
 ## Details
 
-**Kernel protocols.** A planner implements:
+**Easpel protocols.** A planner implements:
 
 ```python
 class Planner(Protocol[ModelT]):
@@ -73,7 +73,7 @@ class StepExecutor(Protocol):
 
 `component_id` is the planner's identity in the plan. Several planners may share one `component_id`; they must agree on `version` and `runtime_fields`, which are published once in the component's `Component`. `kinds` is the set of exact `InstructionKind` values the executor handles, and `resources` names the exact resource types it reads from its `ResourceView`.
 
-The kernel refuses `planners for component '<id>' disagree on version: <a> and <b>`, `planners for component '<id>' disagree on runtime_fields`, `duplicate step id <id>`, `duplicate executor for instruction kind <kind>`, `resource <module.qualname> was not provided to this executor`, and `no executor for instruction kind(s): <kinds>` before any step runs.
+Easpel refuses `planners for component '<id>' disagree on version: <a> and <b>`, `planners for component '<id>' disagree on runtime_fields`, `duplicate step id <id>`, `duplicate executor for instruction kind <kind>`, `resource <module.qualname> was not provided to this executor`, and `no executor for instruction kind(s): <kinds>` before any step runs.
 
 **Supplied planners.**
 
@@ -154,7 +154,7 @@ Emits one findings step per property and one deferred report step. For every pro
 With `fail_on_error=True` (the default), any finding fails the run with `validation found <n> conflicting non-null value(s)`. With `fail_on_error=False`, the build continues, forwards the records to later planners, and publishes a report:
 
 ```python
-from kg_build_system import execute
+from ekatlas import execute
 
 report = execute(plan, output_directory="build")
 for artifact in report.published_artifacts:
@@ -177,7 +177,7 @@ Each record contains `build_key`, `type` (the component's logical name), `kind` 
 The planner declares one optional runtime field, `relative_path`. Replace it without replanning:
 
 ```python
-from kg_build_system import BuildRuntime
+from ekatlas import BuildRuntime
 
 runtime = BuildRuntime(
     component_configuration={
@@ -277,7 +277,7 @@ The planner tuple is the composition order. The DuckDB source planner is added f
 | Output planners last | They consume the final rewriting result |
 
 ```python
-from kg_build_system.distribution import (
+from ekatlas.distribution import (
     ConflictValidationPlanner,
     ConflictValidationConfiguration,
     DeduplicationPlanner,
@@ -312,7 +312,7 @@ Output executors publish summaries, not the graph itself. A composition may incl
 **Runtime configuration.** A planner may declare runtime fields. `BuildRuntime.component_configuration` supplies them by component id:
 
 ```python
-from kg_build_system import BuildRuntime
+from ekatlas import BuildRuntime
 
 runtime = BuildRuntime(
     component_configuration={
@@ -324,10 +324,10 @@ runtime = BuildRuntime(
 
 Runtime configuration is validated before any step runs. It is not part of the plan. The top-level keys are plan component ids, not planner class names. Resource-provider settings live in `BuildRuntime.provider_configuration`; the `duckdb` engine settings are a provider entry, not a component entry.
 
-**Adding a planner or executor.** A custom planner and executor are ordinary objects that satisfy the kernel protocols. Add the planner to the toolchain and the executor to its executor sequence:
+**Adding a planner or executor.** A custom planner and executor are ordinary objects that satisfy the Easpel protocols. Add the planner to the toolchain and the executor to its executor sequence:
 
 ```python
-from kg_build_system import default_toolchain
+from ekatlas import default_toolchain
 
 toolchain = default_toolchain(planners=(MyPlanner(),))
 toolchain = toolchain.with_executors((*toolchain.executors, MyExecutor()))

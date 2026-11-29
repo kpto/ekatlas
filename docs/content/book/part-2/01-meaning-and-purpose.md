@@ -128,7 +128,7 @@ A field carries a smaller version of the same idea. `field(...)` and `computed_f
 The graph declaration is not a special meaning type. It is the one declaration whose `Meaning` value must carry a purpose.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Graph, GraphOptions, Limitation, Meaning, Purpose,
 )
 
@@ -157,7 +157,7 @@ Two graph declarations are refused. The refusal is not a namespace convenience. 
 Every declaration attaches the same `Meaning` type. The graph declaration requires a purpose, and so does a derived relation, which carries its meaning inside a contract. A source relation may state claims only, and a stage states no meaning at all; every other declaration may carry a purpose.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Limitation, Meaning, Node, NodeLabel, NodeOptions, Purpose,
     PropertySlot, property,
 )
@@ -211,7 +211,7 @@ Meaning is required at every declaration site, so an author who has nothing to
 assert states that decision explicitly:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Field, Omitted, SourceRelation, SourceRelationOptions, field,
 )
 

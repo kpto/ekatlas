@@ -6,8 +6,8 @@ from pathlib import Path
 
 from rich.console import Console
 
-from kg_build_system.frontend import RichMonitor
-from kg_build_system.kernel import (
+from ekatlas.frontend import RichMonitor
+from ekatlas.kernel import (
     ArtifactType,
     Component,
     Instruction,

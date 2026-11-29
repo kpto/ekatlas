@@ -1,7 +1,7 @@
 """Contract tests: layer and blueprint source round-trip."""
 from __future__ import annotations
 
-from kg_build_system import Meaning, Purpose
+from ekatlas import Meaning, Purpose
 
 import json
 import tempfile
@@ -9,24 +9,24 @@ import uuid
 import unittest
 from pathlib import Path
 
-from kg_build_system.distribution.interpreter import GraphBlueprint, create_blueprint
-from kg_build_system.distribution.interpreter.service.internal import (
+from ekatlas.distribution.interpreter import GraphBlueprint, create_blueprint
+from ekatlas.distribution.interpreter.service.internal import (
     blueprint_to_document,
     blueprint_to_source,
 )
-from kg_build_system.distribution.languages.binding import node_binding
-from kg_build_system.distribution.languages.binding.service.internal import BindingLanguage
-from kg_build_system.distribution.languages.asset.service.internal import AssetLanguage
-from kg_build_system.distribution.languages.data import Field, SourceRelation, field
-from kg_build_system.distribution.languages.data.service.internal.adapters.kernel_language import DataLanguage
-from kg_build_system.distribution.languages.topology import (
+from ekatlas.distribution.languages.binding import node_binding
+from ekatlas.distribution.languages.binding.service.internal import BindingLanguage
+from ekatlas.distribution.languages.asset.service.internal import AssetLanguage
+from ekatlas.distribution.languages.data import Field, SourceRelation, field
+from ekatlas.distribution.languages.data.service.internal.adapters.kernel_language import DataLanguage
+from ekatlas.distribution.languages.topology import (
     Node,
     PropertySlot,
     property,
 )
-from kg_build_system.distribution.languages.topology.service.internal import TopologyLanguage
+from ekatlas.distribution.languages.topology.service.internal import TopologyLanguage
 from .support import TestEstate
-from kg_build_system import Omitted
+from ekatlas import Omitted
 
 
 class SiteSourceRelation(SourceRelation[TestEstate]):
@@ -42,7 +42,7 @@ def _fixture() -> GraphBlueprint:
         target=SiteNode,
         rows=SiteSourceRelation.row_source(),
         bind=lambda row: __import__(
-            "kg_build_system", fromlist=["NodeValues"]
+            "ekatlas", fromlist=["NodeValues"]
         ).NodeValues(
             build_key=row.site_id.alter_rows().drop_null(),
             properties=SiteNode(site_id=row.site_id),
@@ -57,7 +57,7 @@ def _canonical(document: object) -> str:
 
 
 def _source_from_layers(blueprint: GraphBlueprint) -> str:
-    from kg_build_system.distribution.service.internal.rendering import class_name
+    from ekatlas.distribution.service.internal.rendering import class_name
 
     asset_class_names = {
         asset.name: class_name(asset.name, "Asset")

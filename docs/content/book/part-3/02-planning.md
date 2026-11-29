@@ -9,10 +9,10 @@ order: 32
 status: normative
 verified: 2026-11-11
 sources:
-  - kg_build_system/kernel/service/_private/pipeline.py
-  - kg_build_system/kernel/service/_private/assembly.py
-  - kg_build_system/kernel/model/public/workflow.py
-  - kg_build_system/api.py
+  - ekatlas/kernel/service/_private/pipeline.py
+  - ekatlas/kernel/service/_private/assembly.py
+  - ekatlas/kernel/model/public/workflow.py
+  - ekatlas/api.py
   - docs/content/appendix/reference/compile.md
 ---
 
@@ -24,7 +24,7 @@ The contract this chapter implements is [A workflow is a chain of reactions](/bo
 
 ## A blueprint is meaning; a plan is work
 
-The planner boundary is deliberately narrow. A planner receives one opaque model and a `PlanContext`. The kernel does not inspect the model or tell the planner what it contains; the distribution's planners happen to receive a `GraphBlueprint`, but the contract would be the same for any other model. This is what lets a custom planner read its own model without teaching the kernel about nodes and relations.
+The planner boundary is deliberately narrow. A planner receives one opaque model and a `PlanContext`. Easpel does not inspect the model or tell the planner what it contains; the distribution's planners happen to receive a `GraphBlueprint`, but the contract would be the same for any other model. This is what lets a custom planner read its own model without teaching Easpel about nodes and relations.
 
 `PlanContext` carries two things. `runtime_configuration` holds per-component values known at plan time. `shared` is a mutable scratch space for one compile, so several planners that share a component can publish and read the same plan state.
 
@@ -60,7 +60,7 @@ A planner has one identity, one version, the runtime fields its component needs,
 
 `BindingPlanner` answers how one binding's rows are produced. It emits one SQL step per binding, with the identity, property and row expressions compiled into payload. `RecordsPlanner` answers how several bindings for one component become one stream. It emits a deferred aggregate step per component, with one input per contributing binding. `FilePlanner` answers where the final records go. It emits one deferred write step that reads the graph-record pattern and publishes a result.
 
-Each planner can be replaced without changing the others. A custom planner can produce a step with any exact instruction kind, as long as an executor for that kind is present at execution. That is the extension surface: the planner composition is a tuple, and the kernel does not maintain a registry of permitted planners.
+Each planner can be replaced without changing the others. A custom planner can produce a step with any exact instruction kind, as long as an executor for that kind is present at execution. That is the extension surface: the planner composition is a tuple, and Easpel does not maintain a registry of permitted planners.
 
 ## The component is the planner's identity
 
@@ -97,7 +97,7 @@ A duplicate identity is refused. Two planners in one component cannot both emit 
 
 A step owns exactly one instruction. The instruction's kind is an `InstructionKind(operation, engine)`: two non-empty segments compared exactly, with no prefix matching and no shared `"sql"` family. `sql/duckdb` is one kind. A future SQL engine is a different kind, not a member of a family that a `sql` executor can claim.
 
-The payload is opaque to the kernel. It is JSON-compatible and is read only by the executor registered for the exact kind. SQL is payload under one instruction kind, not a plan field. That is why the plan promises no particular engine: the kind names the engine that must execute the step, and the payload states what that engine should do.
+The payload is opaque to Easpel. It is JSON-compatible and is read only by the executor registered for the exact kind. SQL is payload under one instruction kind, not a plan field. That is why the plan promises no particular engine: the kind names the engine that must execute the step, and the payload states what that engine should do.
 
 The site chain uses four kinds: `source_relation/duckdb`, `sql/duckdb`, `aggregate/duckdb` and `file/default`. Each kind is resolved independently at execution. There is no rule that a `core` component's steps must use one engine, and no rule that an engine owns a component.
 
@@ -157,15 +157,15 @@ Assembly validates structure, not executor availability. A plan can be assembled
 
 ## Provenance makes the plan self-contained
 
-`api.compile` records the source blueprint document under `plan.provenance["blueprint"]`. The kernel treats provenance as opaque; the composition root adds the document after the plan is assembled and returns a replaced plan. A plan serialised with `workflow_plan_to_document` therefore carries the model that produced it and can be read without a second artifact.
+`api.compile` records the source blueprint document under `plan.provenance["blueprint"]`. Easpel treats provenance as opaque; the composition root adds the document after the plan is assembled and returns a replaced plan. A plan serialised with `workflow_plan_to_document` therefore carries the model that produced it and can be read without a second artifact.
 
 The plan document has four top-level members: `components`, `steps`, `connections` and `provenance`. Every identity is written as its key array. A component is `{id, version, runtime_fields}`; a step carries `id`, `inputs`, `outputs`, `instruction` and `assembly_preference`; a connection carries an input opening and an output opening. A reader can reconstruct the dependency graph, the engine required for each step and the component configuration surface without importing the distribution.
 
 ```python
 from pathlib import Path
 
-from kg_build_system import compile, create_blueprint
-from kg_build_system.distribution import FileConfiguration, FilePlanner
+from ekatlas import compile, create_blueprint
+from ekatlas.distribution import FileConfiguration, FilePlanner
 
 blueprint = create_blueprint(namespace_path=Path("reference_project"))
 plan = compile(
@@ -188,7 +188,7 @@ binding_input = site.inputs[0].type
 assert binding_input.key.segments[:3] == ("core", "binding", "site")
 ```
 
-Provenance is not a schema. The kernel does not read it, merge it or validate it. `api.compile` preserves an existing mapping and adds the blueprint under one key; a plan compiled through the kernel directly may have no provenance at all. A consumer that needs the blueprint document should read `provenance["blueprint"]` only when the plan came through the canonical facade.
+Provenance is not a schema. Easpel does not read it, merge it or validate it. `api.compile` preserves an existing mapping and adds the blueprint under one key; a plan compiled through Easpel directly may have no provenance at all. A consumer that needs the blueprint document should read `provenance["blueprint"]` only when the plan came through the canonical facade.
 
 What the plan cannot know is whether the data exists, whether a source file is readable, whether a property is null, or whether a DuckDB query will succeed. Those are runtime facts. The plan states the work and the wiring; execution discovers the rows. That separation is the reason the next chapter begins with an exact-kind map rather than a data read.
 

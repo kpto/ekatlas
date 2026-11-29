@@ -6,7 +6,7 @@ section: subjects
 perspective: meta
 order: 0
 status: normative
-verified: '2026-11-17'
+verified: '2026-11-29'
 sources:
 - README.md
 generated: true
@@ -28,8 +28,8 @@ A subject is an index entry, not the primary reading unit. Each entry links to t
 - **[Workflow plan](/appendix/subjects/plan)** — [SPEC-010](/appendix/spec/plan) · [14. Planning the work](/book/part-3/02-planning) · [API](/appendix/reference/documents) · [Contracts](/appendix/review/contracts)
 - **[Runtime and execution](/appendix/subjects/execution)** — [SPEC-011](/appendix/spec/execution) · [15. Executing and publishing](/book/part-3/03-execution-and-outputs) · [API](/appendix/reference/documents) · [Verification](/appendix/review/verification)
 - **[Modules, outputs and quality](/appendix/subjects/modules)** — [SPEC-012](/appendix/spec/modules) · [15. Executing and publishing](/book/part-3/03-execution-and-outputs), [16. Quality, failures and debugging](/book/part-3/04-quality-and-failure) · [API](/appendix/reference/api) · [Limits](/appendix/review/limits)
-- **[Extending the toolchain](/appendix/subjects/extension)** — [SPEC-013](/appendix/spec/extension) · [9. Extending the meaning model](/book/part-2/06-extension), [18. The kernel and the extension surface](/book/part-4/01-the-kernel-and-extension) · [API](/appendix/reference/api) · [Architecture](/appendix/review/architecture), [Limits](/appendix/review/limits)
-- **[Kernel, distribution and contracts](/appendix/subjects/architecture)** — [SPEC-014](/appendix/spec/architecture) · [20. Architecture and tests](/book/part-4/03-architecture-and-tests) · [API](/appendix/reference/api) · [Architecture](/appendix/review/architecture), [Contracts](/appendix/review/contracts), [Limits](/appendix/review/limits)
+- **[Extending the toolchain](/appendix/subjects/extension)** — [SPEC-013](/appendix/spec/extension) · [9. Extending the meaning model](/book/part-2/06-extension), [18. Easpel and the extension surface](/book/part-4/01-the-kernel-and-extension) · [API](/appendix/reference/api) · [Architecture](/appendix/review/architecture), [Limits](/appendix/review/limits)
+- **[Easpel, distribution and contracts](/appendix/subjects/architecture)** — [SPEC-014](/appendix/spec/architecture) · [20. Architecture and tests](/book/part-4/03-architecture-and-tests) · [API](/appendix/reference/api) · [Architecture](/appendix/review/architecture), [Contracts](/appendix/review/contracts), [Limits](/appendix/review/limits)
 - **[Identity, references and documents](/appendix/subjects/identity)** — [SPEC-015](/appendix/spec/identity) · [13. Linking and the blueprint](/book/part-3/01-linking-and-blueprint) · [API](/appendix/reference/documents) · [Contracts](/appendix/review/contracts)
 - **[Verification, limits and debugging](/appendix/subjects/verification)** — [SPEC-016](/appendix/spec/verification) · [21. Limits and evidence](/book/part-4/04-limits-and-evidence), [Verification](/appendix/review/verification), [Limits](/appendix/review/limits), [Drift](/appendix/review/drift), [Failures](/appendix/reference/failures) · [API](/appendix/reference/failures) · [Decisions](/appendix/review/decisions)
 

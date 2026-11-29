@@ -30,11 +30,11 @@ The request is a class decorator on an `Asset` subclass:
 ```python
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetLayout, AssetOptions, AssetProfile, Omitted,
 )
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig, InferDataContractProvider,
 )
 
@@ -86,7 +86,7 @@ The decorator belongs on a module-level `Asset` subclass with exactly one base. 
 
 ## Discovery reads source text, not modules
 
-`kbs generate` finds requests with a static scan. Discovery parses Python with LibCST; it does not import the author project. It scans every `.py` file beneath the project root but parses only files whose text contains `asset_generation`, and it skips directories beginning with `.` and `__pycache__`.
+`ekatlas generate` finds requests with a static scan. Discovery parses Python with LibCST; it does not import the author project. It scans every `.py` file beneath the project root but parses only files whose text contains `asset_generation`, and it skips directories beginning with `.` and `__pycache__`.
 
 Static discovery is what makes the decorator's inertness useful. The tool finds a request without executing the module that holds it, so the scan is not blocked by a module that fails to import. The observation pass that follows still loads the provider and the asset; the static scan is what makes the request set knowable before that pass. It also means the accepted request shape is deliberately narrow:
 
@@ -118,7 +118,7 @@ The override map is a declaration-time value, not a runtime option. An entry nam
 
 ## Ownership is what makes generated code ordinary
 
-Every generated product contains `.kbs-generation.json`, the ownership record. It records the request identity, provider identity and version, request fingerprint, optional source digest, owned files and directories, and the hash of every owned file.
+Every generated product contains `.ekatlas-generation.json`, the ownership record. It records the request identity, provider identity and version, request fingerprint, optional source digest, owned files and directories, and the hash of every owned file.
 
 Ownership changes the status of generated code. The files are not a cache and not a build artifact; they are project source with a recorded producer. The product is current when its record matches the request fingerprint and its file hashes. A product whose record does not match is stale, and the next pass regenerates it.
 
@@ -134,14 +134,14 @@ Generated files carry a header naming the request and the fingerprint and saying
 
 ## Check, regenerate and watch answer different questions
 
-`kbs generate` writes declarations before a build. `kbs workflow` compiles a plan, and `kbs run` compiles and executes it. Their Python counterparts are `compile` and `execute`.
+`ekatlas generate` writes declarations before a build. `ekatlas workflow` compiles a plan, and `ekatlas run` compiles and executes it. Their Python counterparts are `compile` and `execute`.
 
 ```console
-kbs generate --project .
-kbs generate --project . --check
-kbs generate --project . --regenerate
-kbs generate --project . --check --regenerate
-kbs generate --project . --watch --debounce 500
+ekatlas generate --project .
+ekatlas generate --project . --check
+ekatlas generate --project . --regenerate
+ekatlas generate --project . --check --regenerate
+ekatlas generate --project . --watch --debounce 500
 ```
 
 | Flag | Question it answers |
@@ -198,7 +198,7 @@ not, the skeleton is reported and the author decides whether to state it.
 Generated declarations use only the public authoring surface: `Field`, `field`, `SourceRelation`, `Struct`, `SourceRelationGroup`, `SourceRelationOptions` and `SourceRelationGroupOptions`. A generated relation names its asset with `SourceRelation[Asset]` and imports the authored asset module. The renderer emits canonical scalar names as their public types: `Date`, `Time`, `Timestamp`, `Uuid`, and the builtin scalars as their Python names.
 
 ```python
-from kg_build_system import Field, Omitted, SourceRelation, SourceRelationOptions, field
+from ekatlas import Field, Omitted, SourceRelation, SourceRelationOptions, field
 
 from reference_project.asset.estate import Estate
 
@@ -237,7 +237,7 @@ Return to the estate asset. The request says: observe the JSON directory as a re
 
 Generation produces `reference_project/relation/source/estate/` with one module per relation, a relation group where the layout calls for one, structs for nested members, and the ownership record. Every relation names `Estate` with `SourceRelation[Estate]`. The survey date is a `Timestamp` because the override declared it, and a value that does not fit the checked cast aborts the scan.
 
-A later schema change adds a column. `kbs generate --check` still reports the product as current, because the declaration and its ownership record match; the check does not observe the source. `kbs generate --check --regenerate` observes the source, sees the new column, and reports `STALE` without writing. `kbs generate --regenerate` writes the re-observed field. A plain `kbs generate` leaves a current product alone, because a source change is not a declaration change. The build was never involved.
+A later schema change adds a column. `ekatlas generate --check` still reports the product as current, because the declaration and its ownership record match; the check does not observe the source. `ekatlas generate --check --regenerate` observes the source, sees the new column, and reports `STALE` without writing. `ekatlas generate --regenerate` writes the re-observed field. A plain `ekatlas generate` leaves a current product alone, because a source change is not a declaration change. The build was never involved.
 
 The sequence is the point. Observation produces declarations. Declarations produce a blueprint. The blueprint produces work. Generation sits before the first step and does not reach into the others.
 

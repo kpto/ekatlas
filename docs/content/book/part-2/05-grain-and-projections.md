@@ -125,7 +125,7 @@ identifiers, unique within the group, and exactly the members of `keys`; keys
 must be scalar:
 
 ```python
-from kg_build_system import Selection, Shape
+from ekatlas import Selection, Shape
 
 
 class SiteKey(Shape):
@@ -181,7 +181,7 @@ nullability. A union never renames, casts or reorders members. `all=False` remov
 duplicate rows; `all=True` keeps them.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Field, Omitted, SourceRelation, SourceRelationOptions, field,
 )
 
@@ -237,7 +237,7 @@ item. It keeps every other field and narrows the selected member to the item.
 The output shape is declared because one named member changes type:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Array, Field, Nullable, Omitted, Selection, Shape, SourceRelation, field,
 )
 
@@ -288,7 +288,7 @@ pins exactly one row source at class creation, publishes typed outputs with
 `computed_field`, and becomes a row-source provider itself:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, DerivedRelation, DerivedRelationOptions,
     FieldDefinition, Limitation, Meaning, Omitted, Purpose, computed_field,
 )
@@ -419,7 +419,7 @@ real declaration with a grain and typed outputs, and it is not a published
 relation.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Contract, Definition, DerivedRelation, DerivedRelationOptions,
     FieldDefinition, Meaning, Omitted, Purpose, Stage, StageOptions,
     computed_field,

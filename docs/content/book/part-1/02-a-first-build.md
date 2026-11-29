@@ -20,10 +20,10 @@ The previous chapter described a chain: declarations become a blueprint, the blu
 
 ## Start from a checkout that passes its own tests
 
-The framework is a Python package plus a `kbs` console script. It requires Python 3.12 or newer. DuckDB, `sqlglot`, `libcst`, `pydantic`, `fsspec`, `watchfiles` and `rich` are runtime dependencies. The documented development path uses `uv`; any PEP 517 installer works.
+The framework is a Python package plus a `ekatlas` console script. It requires Python 3.12 or newer. DuckDB, `sqlglot`, `libcst`, `pydantic`, `fsspec`, `watchfiles` and `rich` are runtime dependencies. The documented development path uses `uv`; any PEP 517 installer works.
 
 ```console
-cd kg-build-system
+cd ekatlas
 uv sync
 ```
 
@@ -48,7 +48,7 @@ Five source relations sit over the asset. `SitesSourceRelation` exposes a site i
 
 Two derived relations sit beside the source relations. `Defects` unnests the defects inside each survey's areas, and `Observations` unnests the observations inside each defect. They change the grain: one survey row can produce several defect rows, and one defect row can produce several observation rows. Each is a contract: a definition with a grain and identity, and a meaning with its own purpose. Its outputs are computed fields, so downstream bindings can read them exactly like source relations.
 
-The source-relation packages are generated and checked in. `kbs generate` is not part of the reference build: the build reads declarations, not source schemas. The generated files use the same public authoring surface as handwritten source relations, so the build cannot tell which were generated and which were typed by hand. Chapter 3 covers the generation step and its ownership record.
+The source-relation packages are generated and checked in. `ekatlas generate` is not part of the reference build: the build reads declarations, not source schemas. The generated files use the same public authoring surface as handwritten source relations, so the build cannot tell which were generated and which were typed by hand. Chapter 3 covers the generation step and its ownership record.
 
 The graph declares six concrete node types: `SiteNode`, `UnitNode`, `SurveyVisitNode`, `DefectNode`, `ObservationNode` and `ReadingNode`. It also declares one abstract node category, `DocumentedAbstractNode`, which carries a summary property and gives the concrete nodes a shared parent. Six concrete edge types connect them: `HasUnitEdge` runs from site to unit, `SurveyedAtEdge` from survey visit to site, `HasDefectEdge` from unit to defect, `MeasuresEdge` from unit to reading, `HasObservationEdge` from defect to observation and `ObservedDuringEdge` from defect to survey visit. One abstract edge category, `MonitoredRelationAbstractEdge`, gives every relation a shared parent, and the recorded-relation and timestamped-relation templates supply the `as_at` and `stage` properties they share.
 
@@ -75,8 +75,8 @@ is compiled and where it writes. Importing the module builds nothing.
 ```python
 from pathlib import Path
 
-from kg_build_system import Blueprint, Workflow
-from kg_build_system.distribution import (
+from ekatlas import Blueprint, Workflow
+from ekatlas.distribution import (
     DeduplicationPlanner, FileConfiguration, FilePlanner,
     MetaGraphPlanner, Neo4jPlanner,
 )
@@ -101,9 +101,9 @@ The CLI finds the values by type, not by variable name, and performs the step
 named on the command line:
 
 ```console
-uv run kbs blueprint --project reference_project   # build and print the blueprint
-uv run kbs workflow --project reference_project    # compile and print the plan
-uv run kbs run --project reference_project         # compile and execute
+uv run ekatlas blueprint --project reference_project   # build and print the blueprint
+uv run ekatlas workflow --project reference_project    # compile and print the plan
+uv run ekatlas run --project reference_project         # compile and execute
 ```
 
 Each verb stops at its boundary. `blueprint` runs `create_blueprint` and never

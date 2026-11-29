@@ -8,11 +8,11 @@ import { promisify } from "node:util"
 import { Plugin, Skill } from "@opencode/plugin"
 
 /**
- * The entry point for a kg-build-system project.
+ * The entry point for a ekatlas project.
  *
  * It teaches four things the source cannot say by itself: the design skill is
  * attached when design work starts, five invariants ride every request, generated artifacts
- * are protected by the project's permissions, and a failed `kbs check` or test
+ * are protected by the project's permissions, and a failed `ekatlas check` or test
  * run is fed back to the session that caused it.
  */
 
@@ -22,23 +22,23 @@ type Options = {
   projectDirectory?: string
 }
 
-const DEFAULT_URL = "https://github.com/your-org/kg-build-system"
-const DEFAULT_FRAMEWORK_DIRECTORY = "kg-build-system"
+const DEFAULT_URL = "https://github.com/your-org/ekatlas"
+const DEFAULT_FRAMEWORK_DIRECTORY = "ekatlas"
 const DEFAULT_PROJECT_DIRECTORY = "graph"
 const REQUEST_POLL_MS = 1000
 const CHECK_COOLDOWN_MS = 30_000
-const SKILL_ID = "kg-design"
+const SKILL_ID = "ekatlas-design"
 
-const INVARIANTS = `This is a kg-build-system project. Change declarations, never generated build artifacts.
+const INVARIANTS = `This is a ekatlas project. Change declarations, never generated build artifacts.
 Every declaration states a Meaning: a purpose with a user, claims and limitations.
 An adapter decodes only; every transformation is a declared relation, stage or step.
 A target is a consumer: add it only when the graph's purpose names who consumes it.
 Read only this workspace and the sources the user names; use the framework checkout inside it.
-Run \`kbs check\` and the project tests before reporting done.`
+Run \`ekatlas check\` and the project tests before reporting done.`
 
 const AUTONOMY = `AUTONOMOUS MODE. Work the user's request to completion without asking for approval between layers.
 - Read the data and make the semantic decisions yourself; state an assumption instead of asking, unless a missing fact blocks you.
-- Declare sources, records, edges, derived relations and the target; run \`kbs check\`, \`kbs workflow\`, \`kbs run --project project\` and \`pytest\`; reconcile the outputs.
+- Declare sources, records, edges, derived relations and the target; run \`ekatlas check\`, \`ekatlas workflow\`, \`ekatlas run --project project\` and \`pytest\`; reconcile the outputs.
 - Do not ask for approval to edit, declare, or continue. Finish the task.
 - Fix a failure by changing the declaration, never the test or a built artifact; rerun until the gates pass.
 - Record findings and proposals as you go.
@@ -58,9 +58,9 @@ type CommandResult = { code: number; output: string }
 
 const execFileAsync = promisify(execFile)
 
-type KbsProject = { root: string; package: string }
+type EkatlasProject = { root: string; package: string }
 
-function findProject(directory: string): KbsProject | undefined {
+function findProject(directory: string): EkatlasProject | undefined {
   for (const root of [join(directory, "graph"), directory]) {
     if (!existsSync(join(root, "journal", "events"))) continue
     let entries: string[]
@@ -130,13 +130,13 @@ async function projectFailure(
 ): Promise<string | undefined> {
   const check = await runCommand(root, [
     "run",
-    "kbs",
+    "ekatlas",
     "check",
     "--project",
     packageName,
   ])
   if (check.code !== 0) {
-    return `kbs check failed\n${tail(check.output)}`
+    return `ekatlas check failed\n${tail(check.output)}`
   }
   const tests = await runCommand(root, ["run", "pytest", "-q"])
   if (tests.code !== 0) {
@@ -198,7 +198,7 @@ async function scan(ctx: any, directory: string, requests: string): Promise<void
       await rename(claimed, done(claimed))
     } catch (error) {
       await rename(claimed, failed(claimed)).catch(() => undefined)
-      console.error(`[kbs] request failed: ${String(error)}`)
+      console.error(`[ekatlas] request failed: ${String(error)}`)
     }
   }
 }
@@ -223,7 +223,7 @@ is "who is this for, and what would they do with it?" - ask it only when the
 data cannot answer it; otherwise propose and let them correct you. Put the
 framework's words in the declarations and the plan, not in the chat.`
   const opening = stated
-    ? `Initialise a kg-build-system project in this workspace.
+    ? `Initialise a ekatlas project in this workspace.
 
 The user states what they want:
 
@@ -236,7 +236,7 @@ a missing fact blocks you - the data, the scope, or who reads it. Otherwise stat
 the assumption and proceed. If no data is present and the request names no
 source, propose two or three public sources, say what each covers and its
 licence, and fetch only after the user agrees.`
-    : `Initialise a kg-build-system project in this workspace.
+    : `Initialise a ekatlas project in this workspace.
 
 A graph is an argument, so start with the argument. Read before you ask.
 
@@ -262,11 +262,11 @@ ${audience}
 
 This is a declaration-first framework. The declaration is the product and the
 build is replaceable. Read its philosophy after step 1 with
-\`uv run --project ${frameworkDirectory} kbs guide\`.
+\`uv run --project ${frameworkDirectory} ekatlas guide\`.
 
 Preconditions:
-1. If this is already a kg-build-system project (\`${projectDirectory}/\`,
-   \`.kbs/\`, or a \`pyproject.toml\` declaring \`kg-build-system\`), stop and say
+1. If this is already a ekatlas project (\`${projectDirectory}/\`,
+   \`.ekatlas/\`, or a \`pyproject.toml\` declaring \`ekatlas\`), stop and say
    so. Other files are input; do not delete or move them.
 2. If \`uv\` is not on PATH, stop and say so.
 
@@ -277,7 +277,7 @@ Steps, in order:
    \`git clone ${frameworkUrl} ${frameworkDirectory}\`
    Use that checkout for all framework reading; do not read another copy of
    the framework on the host.
-2. \`uv run --project ${frameworkDirectory} kbs init ${projectDirectory}\`
+2. \`uv run --project ${frameworkDirectory} ekatlas init ${projectDirectory}\`
 3. Write \`opencode.json\` in this directory (the workspace root) with edit-deny
    rules for \`${projectDirectory}/build/*\` and
    \`${projectDirectory}/exports/*\`, copying the shape from
@@ -285,22 +285,22 @@ Steps, in order:
    artifacts become read-only for the rest of the session.
 4. \`cd ${projectDirectory} && uv sync\`
 4b. Start the decision console in the background and give the user its URL:
-   \`cd ${projectDirectory} && mkdir -p .kbs && setsid uv run kbs console --project . --host 127.0.0.1 --port 8787 --no-open > .kbs/console.log 2>&1 < /dev/null &\`
+   \`cd ${projectDirectory} && mkdir -p .ekatlas && setsid uv run ekatlas console --project . --host 127.0.0.1 --port 8787 --no-open > .ekatlas/console.log 2>&1 < /dev/null &\`
    The iteration ledger is at \`http://127.0.0.1:8787/console/\` (Findings,
    Proposals, Revisions and Evaluations). It is for decision review, not for
    reading the graph. Keep it running for the session; the user watches it while
    you work. If 8787 is taken, pick the next free port and report it. Use
    \`--host 0.0.0.0\` only when the user needs to reach it from another machine.
-5. \`uv run kbs check --project project\`
-6. \`uv run kbs workflow --project project\`
+5. \`uv run ekatlas check --project project\`
+6. \`uv run ekatlas workflow --project project\`
 6b. Start the design viewer in the background and give the user its URL:
-   \`cd ${projectDirectory} && mkdir -p .kbs && setsid uv run kbs view --snapshot build/workflow_plan.json --host 127.0.0.1 --port 8786 --no-open > .kbs/view.log 2>&1 < /dev/null &\`
+   \`cd ${projectDirectory} && mkdir -p .ekatlas && setsid uv run ekatlas view --snapshot build/workflow_plan.json --host 127.0.0.1 --port 8786 --no-open > .ekatlas/view.log 2>&1 < /dev/null &\`
    The graph is at \`http://127.0.0.1:8786/\`. Keep it running beside the
    console; the console is for decisions and the viewer is for the graph. If
    8786 is taken, pick the next free port and report it. After a design change,
-   rerun \`uv run kbs workflow --project project\` and tell the user to refresh
+   rerun \`uv run ekatlas workflow --project project\` and tell the user to refresh
    the viewer.
-6c. When the project has a target, \`uv run kbs run --project project\` executes
+6c. When the project has a target, \`uv run ekatlas run --project project\` executes
    the declared plan and writes the artifact the target names. On a fresh
    scaffold with no target there is nothing to write. Read the report; if it
    fails, fix the declaration it names.
@@ -325,11 +325,11 @@ Then write the purpose into the project:
 
 Record decisions as you take them; chat is not the record. From
 \`${projectDirectory}/\`:
-- \`uv run kbs finding add --observation "<what you found>" --evidence "<what you saw>" --metric "<the gate it must move>"\`
-- \`uv run kbs proposal create --subject "<the declaration>" --rationale "<what changes and why>"\`
-- \`uv run kbs revision record --based-proposal P-1 --message "<what changed>"\` when the change is made
-- \`uv run kbs evaluation run --revision B-1 --result '{"status": "passed"}'\` after the gates run
-- \`uv run kbs revision list\` or \`uv run kbs finding list\` to read what is recorded
+- \`uv run ekatlas finding add --observation "<what you found>" --evidence "<what you saw>" --metric "<the gate it must move>"\`
+- \`uv run ekatlas proposal create --subject "<the declaration>" --rationale "<what changes and why>"\`
+- \`uv run ekatlas revision record --based-proposal P-1 --message "<what changed>"\` when the change is made
+- \`uv run ekatlas evaluation run --revision B-1 --result '{"status": "passed"}'\` after the gates run
+- \`uv run ekatlas revision list\` or \`uv run ekatlas finding list\` to read what is recorded
 A proposal is adopted by the revision that names it, or withdrawn; there is no
 separate accept step. Record the proposal before you build on it. Record the
 user's correction as a new event, never as a silent edit.
@@ -349,19 +349,19 @@ Rules:
 - Leave the console running for the whole session. Do not stop it at the end of a
   turn; it is how the user watches the decisions arrive.
 - A plan that is not run is not a graph. Once a target exists,
-  \`uv run kbs run --project project\` must produce the artifact it names.
+  \`uv run ekatlas run --project project\` must produce the artifact it names.
 - End each turn with: what the user can now see or decide, what you recorded in
   one line, what you assumed, both URLs if they are running (decisions and
   graph), and the one question or next command. Keep it short; it is a report to
   the user, not a changelog. Then wait. Do not report the work as finished while
   a decision is still theirs.
 - At the first stage boundary, tell the user they can say
-  \`/kbs_auto <task>\` to let you finish the remaining work autonomously; it
+  \`/ekatlas_auto <task>\` to let you finish the remaining work autonomously; it
   leaves the revision for them to record.`
 }
 
 export default Plugin.define({
-  id: "kbs",
+  id: "ekatlas",
   async setup(ctx) {
     const options = (ctx.options ?? {}) as Options
     const frameworkUrl = options.frameworkUrl ?? DEFAULT_URL
@@ -372,13 +372,13 @@ export default Plugin.define({
     const directory = ctx.location.directory
 
     const skillFile = fileURLToPath(
-      new URL("../skills/kg-design/SKILL.md", import.meta.url),
+      new URL("../skills/ekatlas-design/SKILL.md", import.meta.url),
     )
     let skillContent = ""
     try {
       skillContent = await readFile(skillFile, "utf8")
     } catch (error) {
-      console.error(`[kbs] skill not found: ${String(error)}`)
+      console.error(`[ekatlas] skill not found: ${String(error)}`)
     }
     if (skillContent && (ctx as any).skill?.transform) {
       await (ctx as any).skill.transform((editor: any) => {
@@ -386,7 +386,7 @@ export default Plugin.define({
           id: Skill.ID.make(SKILL_ID),
           name: Skill.Name.make("KG design"),
           description:
-            "How to change a kg-build-system graph: declarations, meanings, workflow steps, adapters and targets",
+            "How to change a ekatlas graph: declarations, meanings, workflow steps, adapters and targets",
           path: Skill.Info.fields.path.make(skillFile),
           content: skillContent,
         })
@@ -424,26 +424,26 @@ export default Plugin.define({
 
     await ctx.command.transform((editor) => {
       editor.add({
-        name: "kbs_init",
+        name: "ekatlas_init",
         description:
-          "Initialise a kg-build-system project; with a request, start from the purpose the user states",
+          "Initialise a ekatlas project; with a request, start from the purpose the user states",
         execute: async ({ sessionID, prompt, delivery }) => {
           const projectPath = join(directory, projectDirectory)
           let declaredProject = false
           try {
             declaredProject = (
               await readFile(join(directory, "pyproject.toml"), "utf8")
-            ).includes("kg-build-system")
+            ).includes("ekatlas")
           } catch {
             declaredProject = false
           }
           if (
             existsSync(projectPath) ||
-            existsSync(join(directory, ".kbs")) ||
+            existsSync(join(directory, ".ekatlas")) ||
             declaredProject
           ) {
             throw new Error(
-              `/kbs_init expects a workspace without a kg-build-system project; ${projectPath} is already in use`,
+              `/ekatlas_init expects a workspace without a ekatlas project; ${projectPath} is already in use`,
             )
           }
           const input: any = {
@@ -462,14 +462,14 @@ export default Plugin.define({
       })
 
       editor.add({
-        name: "kbs_auto",
+        name: "ekatlas_auto",
         description:
           "Finish the current task without asking for approval; do not create a revision",
         execute: async ({ sessionID, prompt, delivery }) => {
           const project = findProject(directory)
           if (!project) {
             throw new Error(
-              "/kbs_auto expects a kg-build-system project; run /kbs_init first",
+              "/ekatlas_auto expects a ekatlas project; run /ekatlas_init first",
             )
           }
           const key = String(sessionID)
@@ -479,7 +479,7 @@ export default Plugin.define({
           if (text.toLowerCase() === "off") {
             autonomous.delete(key)
             await ctx.session.instructions.entry
-              .remove({ sessionID, key: "kbs-autonomy" })
+              .remove({ sessionID, key: "ekatlas-autonomy" })
               .catch(() => undefined)
             await ctx.session.prompt({
               sessionID,
@@ -492,7 +492,7 @@ export default Plugin.define({
           autonomous.add(key)
           await ctx.session.instructions.entry.put({
             sessionID,
-            key: "kbs-autonomy",
+            key: "ekatlas-autonomy",
             value: AUTONOMY,
           })
 
@@ -511,7 +511,7 @@ export default Plugin.define({
 
     const timer = setInterval(() => {
       const root = projectRoot(directory) ?? directory
-      void scan(ctx, root, join(root, ".kbs", "requests"))
+      void scan(ctx, root, join(root, ".ekatlas", "requests"))
     }, REQUEST_POLL_MS)
 
     const lastFailure = new Map<string, string>()
@@ -543,7 +543,7 @@ export default Plugin.define({
           if (!failure) {
             lastFailure.delete(sessionID)
             await ctx.session.instructions.entry
-              .remove({ sessionID, key: "kbs-check" })
+              .remove({ sessionID, key: "ekatlas-check" })
               .catch(() => undefined)
             continue
           }
@@ -551,7 +551,7 @@ export default Plugin.define({
           lastFailure.set(sessionID, failure)
           await ctx.session.instructions.entry.put({
             sessionID,
-            key: "kbs-check",
+            key: "ekatlas-check",
             value: failure,
           })
         }

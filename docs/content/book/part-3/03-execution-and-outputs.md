@@ -9,9 +9,9 @@ order: 33
 status: normative
 verified: 2026-11-11
 sources:
-  - kg_build_system/kernel/service/_private/runtime.py
-  - kg_build_system/kernel/model/public/runtime.py
-  - kg_build_system/api.py
+  - ekatlas/kernel/service/_private/runtime.py
+  - ekatlas/kernel/model/public/runtime.py
+  - ekatlas/api.py
   - docs/content/book/part-3/03-execution-and-outputs.md
   - docs/content/appendix/spec/execution.md
 ---
@@ -150,13 +150,13 @@ For the reference build, the file publication's value is a small summary rather 
 
 The count is exact for the records that reached the executor. It is not a count of source rows and it is not a promise about what a consumer will parse. The graph rows themselves are in `graph.jsonl`, one JSON object per line, each carrying `build_key`, `type`, `kind` and the component's properties. An edge also carries `source_build_key` and `target_build_key`, and a record that has not passed through a merging step carries `_kg_binding_symbol`.
 
-Provenance is copied from the plan. When the plan came through `api.compile`, it contains the source blueprint document under `blueprint`; a plan compiled directly through the kernel may carry different provenance or none. The report does not edit it. A report can therefore be read beside the plan and the blueprint without a fourth artifact that explains where the work came from.
+Provenance is copied from the plan. When the plan came through `api.compile`, it contains the source blueprint document under `blueprint`; a plan compiled directly through Easpel may carry different provenance or none. The report does not edit it. A report can therefore be read beside the plan and the blueprint without a fourth artifact that explains where the work came from.
 
 ```python
 from pathlib import Path
 
-from kg_build_system import compile, execute
-from kg_build_system.distribution import FileConfiguration, FilePlanner
+from ekatlas import compile, execute
+from ekatlas.distribution import FileConfiguration, FilePlanner
 
 plan = compile(
     namespace_path=Path("reference_project"),
@@ -179,7 +179,7 @@ A runtime override changes where a target writes without changing the plan. The 
 ```python
 from pathlib import Path
 
-from kg_build_system import BuildRuntime
+from ekatlas import BuildRuntime
 
 runtime = BuildRuntime(
     component_configuration={

@@ -36,7 +36,7 @@ A **current algorithm** is the default implementation's method, replaced by anot
 
 **Not implemented** means the capability is absent from the current objects, and a new object carries it. There is no semicolon-list decoder, no per-step timeout, retry, cancellation or memory quota, no schema version or migration path, no network acquisition step, no built-in licence filter and no incremental update. These are not refusals of the concept. They are absences that a source planner, an executor, a runtime, a provider or a versioned codec can fill.
 
-An **interface limit** means the public surface does not carry the concept. Public blueprint fields reference internal language DTOs that are not exported public names. The CLI offers `kbs generate` and no build subcommand. A public view, an opaque token, a new frontend or an interface change carries the concept; a new private helper does not.
+An **interface limit** means the public surface does not carry the concept. Public blueprint fields reference internal language DTOs that are not exported public names. The CLI offers `ekatlas generate` and no build subcommand. A public view, an opaque token, a new frontend or an interface change carries the concept; a new private helper does not.
 
 An **empirical** limit is an unmeasured question, not an expressive boundary. A graph with 5.9 million annotations is unproven at scale. The repository has no CI configuration. The first is a benchmark question; the second is a delivery gap. Neither says what the framework can express, and neither is fixed by adding a protocol.
 
@@ -73,7 +73,7 @@ The canonical table collects the boundaries a consumer meets. Every row is one o
 
 The table is a review instrument, not a bug list. The first step in reading a row is to find its kind. A model rule ends the search: the next move is a developer proposal and a specification change, not a new planner. A replaceable default, a current algorithm or a not-implemented row names the object that carries the work, so the review asks whether that object is correctly composed and tested. An interface limit asks for a public surface. An empirical row asks for a measurement, not a feature.
 
-The second step is to check the direction of the claim. A missing default is not a missing framework capability. A model rule is not an arbitrary restriction. An empirical gap is not a refusal. A reviewer who collapses the kinds will either demand a kernel change for a missing planner or accept a model change as a harmless module. Both mistakes are expensive because they move the decision to the wrong place.
+The second step is to check the direction of the claim. A missing default is not a missing framework capability. A model rule is not an arbitrary restriction. An empirical gap is not a refusal. A reviewer who collapses the kinds will either demand an Easpel change for a missing planner or accept a model change as a harmless module. Both mistakes are expensive because they move the decision to the wrong place.
 
 The table also has a maintenance rule. A limit is removed only with the documentation change in the same change. Code that drops a limit while the documentation keeps it is a review defect. The reverse is also true: a page that states a limit the code no longer enforces sends a consumer down a path that does not exist.
 
@@ -83,7 +83,7 @@ The decision register records the rules the project follows. Each row carries an
 
 A decision is not a vote or a formal ADR status. The repository has no ADR directory and no status field beyond `accepted`. `accepted` records survival in the history window: the rule was adopted, it still matches the pages that own it, and the evidence still exists. A decision can be underspecified at its origin; the current documentation is often the clearer statement than the commit that introduced it.
 
-The register matters to Part IV because it explains why a model rule is not arbitrary. `D-001` separates the domain-agnostic kernel from the graph distribution. `D-005` makes the workflow contract step-centric and instruction-based with exact instruction kinds. `D-030` makes core consume an engine-neutral relation plan and an injected `SqlEmitter`. `D-031` builds the blueprint from symbols and typed refs and groups feature code into modules. Those decisions are the reasons the ladder has the rungs it has.
+The register matters to Part IV because it explains why a model rule is not arbitrary. `D-001` separates the domain-agnostic Easpel from the graph distribution. `D-005` makes the workflow contract step-centric and instruction-based with exact instruction kinds. `D-030` makes core consume an engine-neutral relation plan and an injected `SqlEmitter`. `D-031` builds the blueprint from symbols and typed refs and groups feature code into modules. Those decisions are the reasons the ladder has the rungs it has.
 
 A decision is not a compatibility promise. No plan or blueprint migration follows from it. A decision that no longer matches its sources is a drift candidate, not a permanent law. The register is a record of accepted model choices with evidence, which is exactly what a reviewer needs in order to challenge one without starting from a blank page.
 
@@ -93,7 +93,7 @@ Verification is a measurement, not an approval. The verification page carries ge
 
 The numbers belong to the checkout. Test duration and counts vary with the machine and dependency versions; the pass/fail result and the measured pyright error count are the stable claims. The reference counts depend on the reference project and the selected planners; they are not a scale benchmark. Pyright analyses the package and two authoring fixtures, not all of `tests/`, not `reference_project/` and not `legacy/`. The Open Targets suite belongs to another checkout and is not evidence about this one.
 
-A doc/code disagreement is evidence to record, not to smooth over. If a page claims zero pyright errors and the same run reports one error in `kg_build_system/api.py`, the measured count is the claim and the page is a drift candidate. If a page states 259 tests and the checkout reports 354, the difference is a measurement, not a rounding error. A reader should quote the source commit beside every count and rerun the command before repeating it.
+A doc/code disagreement is evidence to record, not to smooth over. If a page claims zero pyright errors and the same run reports one error in `ekatlas/api.py`, the measured count is the claim and the page is a drift candidate. If a page states 259 tests and the checkout reports 354, the difference is a measurement, not a rounding error. A reader should quote the source commit beside every count and rerun the command before repeating it.
 
 The same discipline applies to the documentation build. A broken link, a page outside the navigation or a malformed front matter field is a documentation defect. A green documentation build proves that the links resolve and the structure validates; it does not prove that a sentence is true.
 
@@ -119,12 +119,12 @@ The consensus module shows the split. Its tests can prove that a supported objec
 
 ## Where the argument continues
 
-Part IV ends with the same claim it started with: the kernel defines jobs, the distribution supplies one set of workers, and the evidence states what that set does and does not do. The appendices carry the exact material behind the argument.
+Part IV ends with the same claim it started with: Easpel defines jobs, the distribution supplies one set of workers, and the evidence states what that set does and does not do. The appendices carry the exact material behind the argument.
 
 - Requirements and their evidence: [extension specification](/appendix/spec/extension) and [architecture specification](/appendix/spec/architecture).
 - Exact public names, documents, failures and the glossary: [API reference](/appendix/reference/api).
 - Internal interfaces, package tree and contract tests: [system design](/appendix/developer/system-design) and [testing](/appendix/developer/testing).
-- Protocols, model values and boundaries: [kernel protocols](/appendix/kernel/protocols), [kernel model](/appendix/kernel/model) and [kernel boundaries](/appendix/kernel/boundaries).
+- Protocols, model values and boundaries: [Easpel protocols](/appendix/kernel/protocols), [Easpel model](/appendix/kernel/model) and [Easpel boundaries](/appendix/kernel/boundaries).
 - Architecture, contracts, limits, decisions, verification and drift: [architecture review](/appendix/review/architecture), [contracts](/appendix/review/contracts), [limits](/appendix/review/limits), [decisions](/appendix/review/decisions), [verification](/appendix/review/verification) and [drift](/appendix/review/drift).
 - The distribution as a whole and the design rationale: [framework](/appendix/framework/index) and [design in semantics](/appendix/philosophy/design-in-meaning).
 

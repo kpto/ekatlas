@@ -9,9 +9,9 @@ verified: 2026-11-10
 sources:
   - docs/content/appendix/developer/philosophy.md
   - AGENTS.md
-  - kg_build_system/kernel/model/public/symbol.py
-  - kg_build_system/kernel/service/public/pipeline.py
-  - kg_build_system/distribution/languages/expressions/model/public/selection.py
+  - ekatlas/kernel/model/public/symbol.py
+  - ekatlas/kernel/service/public/pipeline.py
+  - ekatlas/distribution/languages/expressions/model/public/selection.py
 ---
 
 ## Interface
@@ -46,7 +46,7 @@ Boundaries make local change possible. A join-semantics change belongs to the ro
 
 ### The toolchain
 
-The framework has one kernel and one distribution. The kernel is a toolchain with three non-overlapping verbs:
+The framework has one Easpel and one distribution. Easpel is a toolchain with three non-overlapping verbs:
 
 | Verb | Input | Output |
 | --- | --- | --- |
@@ -54,9 +54,9 @@ The framework has one kernel and one distribution. The kernel is a toolchain wit
 | `compile` | the linked model | `WorkflowPlan` |
 | `execute` | the workflow plan and an output directory | `WorkflowReport` |
 
-`build` discovers declarations, derives a key for each, transcribes symbols, resolves references and assembles the model. The linker owns language order and root selection; the kernel never orders languages itself. `compile` groups planners by `component_id` and assembles one checkable plan. `execute` maps exact instruction kinds to executors and runs the plan through the runtime and its resources.
+`build` discovers declarations, derives a key for each, transcribes symbols, resolves references and assembles the model. The linker owns language order and root selection; Easpel never orders languages itself. `compile` groups planners by `component_id` and assembles one checkable plan. `execute` maps exact instruction kinds to executors and runs the plan through the runtime and its resources.
 
-The kernel holds the protocols, canonical types, workflow values, runtime values, resource view and scheduler that cannot be omitted or replaced. Generation is upstream: it produces declarations from typed requests before `build` runs, and `build`, `compile` and `execute` never invoke it. The distribution supplies the graph domain. Custom languages, linkers, planners and executors run without the default distribution.
+Easpel holds the protocols, canonical types, workflow values, runtime values, resource view and scheduler that cannot be omitted or replaced. Generation is upstream: it produces declarations from typed requests before `build` runs, and `build`, `compile` and `execute` never invoke it. The distribution supplies the graph domain. Custom languages, linkers, planners and executors run without the default distribution.
 
 A custom toolchain is one `Toolchain` value. Extensions contribute languages, planners and executors; a new linked model supplies its own `Linker`.
 
@@ -67,12 +67,12 @@ A DTO is a member of the blueprint or the workflow plan. A value outside those t
 | Kind | Example | Serialised | Owner |
 | --- | --- | --- | --- |
 | Blueprint DTO | `GraphBlueprint`, `DataPartDTO`, `RowJoinDTO` | yes | the interpreter and the graph languages |
-| Plan DTO | `WorkflowPlan`, `Step`, `Instruction` | yes | `kg_build_system/kernel/model/public/workflow.py` |
+| Plan DTO | `WorkflowPlan`, `Step`, `Instruction` | yes | `ekatlas/kernel/model/public/workflow.py` |
 | In-memory model | a linked blueprint, a symbol value, a render input | no | the consuming service |
 | In-memory plan | a relation plan, an engine-neutral join plan | no | a planner |
 | In-memory result | a workflow report, an executor outcome | no | the runtime |
 
-Naming follows the artifact. A serialisable model is a DTO and its module names the artifact; a DTO type carries the `DTO` suffix, while kernel workflow values keep toolchain names. A value that is not serialised is an in-memory model, plan or result. `IR` is not an internal-data synonym or a suffix; the symbol graph is linker IR in prose only.
+Naming follows the artifact. A serialisable model is a DTO and its module names the artifact; a DTO type carries the `DTO` suffix, while Easpel workflow values keep toolchain names. A value that is not serialised is an in-memory model, plan or result. `IR` is not an internal-data synonym or a suffix; the symbol graph is linker IR in prose only.
 
 A language transcribes declarations into symbols and renders a symbol value back to authoring source. Each language renders its own DTO; the blueprint source service delegates and assembles the fragments. The round trip `blueprint -> generated source -> blueprint` is a contract test, not a convenience. The blueprint is a semantic model, not a snapshot: two declaration spellings that mean the same thing produce the same blueprint, and the renderer emits one equivalent form. [Document shapes](/appendix/reference/documents) owns the canonical wire form.
 
@@ -91,7 +91,7 @@ Each transformation has one name.
 | transcribe | declarations and symbol context | symbols | language |
 | link | languages and namespace | opaque model | linker |
 | plan | model | `Step`s | planner |
-| assemble | planned steps | `WorkflowPlan` | kernel |
+| assemble | planned steps | `WorkflowPlan` | Easpel |
 | emit | plan | instruction payload | instruction emitter |
 | render | symbol value | authoring source | language |
 | execute | workflow plan | artifacts and `WorkflowReport` | runtime and executors |

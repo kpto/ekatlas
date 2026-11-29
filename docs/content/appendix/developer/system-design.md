@@ -1,31 +1,31 @@
 ---
 title: System design
-summary: The kernel protocols, linker closure, blueprint, plan, runtime, zones and dependency spine.
+summary: The Easpel protocols, linker closure, blueprint, plan, runtime, zones and dependency spine.
 section: developer
 perspective: developer
 order: 30
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/kernel/
-  - kg_build_system/distribution/
-  - kg_build_system/kernel/service/public/pipeline.py
-  - kg_build_system/kernel/model/public/events.py
-  - kg_build_system/api.py
+  - ekatlas/kernel/
+  - ekatlas/distribution/
+  - ekatlas/kernel/service/public/pipeline.py
+  - ekatlas/kernel/model/public/events.py
+  - ekatlas/api.py
 ---
 
 ## Interface
 
-The framework has a domain-agnostic kernel and one distribution. The kernel is a toolchain: it links language declarations into an opaque model, compiles that model into a workflow plan and executes the plan through exact instruction-kind executors. The distribution supplies the graph domain: the blueprint, its planning and execution modules, and their resources.
+The framework has a domain-agnostic Easpel and one distribution. Easpel is a toolchain: it links language declarations into an opaque model, compiles that model into a workflow plan and executes the plan through exact instruction-kind executors. The distribution supplies the graph domain: the blueprint, its planning and execution modules, and their resources.
 
 The canonical extension surface is [/appendix/kernel/protocols](/appendix/kernel/protocols).
 
-The kernel model is opaque `ModelT`; it never reads an instruction payload or artifact value.
+The Easpel model is opaque `ModelT`; it never reads an instruction payload or artifact value.
 
 ### Package tree
 
 ```text
-kg_build_system/
+ekatlas/
   kernel/
     model/public/{key,language,symbol,workflow,runtime,events}.py, types/
     model/internal/{json.py,types/dto.py}, model/_private/types/
@@ -55,7 +55,7 @@ kg_build_system/
 
 A **module** is a feature package under `distribution/modules/` grouping one feature's planners, executors, resources and configuration; it is not a protocol or registry entry.
 
-### Kernel interface
+### Easpel interface
 
 | Name | Kind | Contract |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Public annotations name the narrowest type true of the value: `object` for an
 opaque value, `JsonValue` for an open payload, a named root or variance decision
 for an invariant generic top, and no `Any`.
 
-`SqlEmitter` is a neutral distribution service protocol under `distribution/service/internal`, not a kernel protocol. Core planners consume it; the kernel never imports it.
+`SqlEmitter` is a neutral distribution service protocol under `distribution/service/internal`, not an Easpel protocol. Core planners consume it; Easpel never imports it.
 
 ```python
 class Language(Protocol):
@@ -174,7 +174,7 @@ class Toolchain(Generic[ModelT]):
 
 ### What the framework does not decide
 
-The kernel defines protocols; a composition chooses acquisition, identifier translation, orthology, the storage engine, scheduling policy, licence enforcement and incremental strategy. Acquisition is a `ResourceProvider` plus an executor, or a frontend script kept outside for reproducibility. Identifier translation and orthology are modules or graph facts. The storage engine is a `SqlEmitter` plus an executor; scheduling policy is a `Runtime` or `Linker`; licence enforcement is a filter module over `Resource` facts; incremental strategy is a runtime or planner extension. None is a kernel decision.
+Easpel defines protocols; a composition chooses acquisition, identifier translation, orthology, the storage engine, scheduling policy, licence enforcement and incremental strategy. Acquisition is a `ResourceProvider` plus an executor, or a frontend script kept outside for reproducibility. Identifier translation and orthology are modules or graph facts. The storage engine is a `SqlEmitter` plus an executor; scheduling policy is a `Runtime` or `Linker`; licence enforcement is a filter module over `Resource` facts; incremental strategy is a runtime or planner extension. None is an Easpel decision.
 
 ### Declarations, symbols and references
 
@@ -192,11 +192,11 @@ A **declaration** is an authoring object a language offers. It carries only the 
 | `compile` | linked model | `WorkflowPlan` | Calls planners in order, groups by `component_id`, publishes one `Component` per group, assigns ids, assembles wiring. It does not build or read data. |
 | `execute` | plan and output directory | `WorkflowReport` | Builds the exact-kind map, refuses a missing or duplicate kind before any step, opens resources and dispatches. |
 
-`compile` does not call `build`; the composition root `api.compile` may create a blueprint first, but the kernel method does not. A serialised plan is self-contained because `api.compile` encodes the source blueprint document under `plan.provenance["blueprint"]`. [Plan specification](/appendix/spec/plan) states the assembly contract.
+`compile` does not call `build`; the composition root `api.compile` may create a blueprint first, but the Easpel method does not. A serialised plan is self-contained because `api.compile` encodes the source blueprint document under `plan.provenance["blueprint"]`. [Plan specification](/appendix/spec/plan) states the assembly contract.
 
 ### Linker closure
 
-The linker owns what the kernel cannot: roots, language order, the reference walk and model assembly. `BlueprintLinker` indexes languages in the fixed order `expressions`, `asset`, `data`, `topology`, `binding`, `graph`; the first five are required and `graph` is optional.
+The linker owns what Easpel cannot: roots, language order, the reference walk and model assembly. `BlueprintLinker` indexes languages in the fixed order `expressions`, `asset`, `data`, `topology`, `binding`, `graph`; the first five are required and `graph` is optional.
 
 The linker indexes every declaration before roots apply, refuses a duplicate language name or key, selects roots by language, and walks the closure from authoring declaration values through `get_references`. Only reachable declarations become symbols; `transcribe` runs once per reachable declaration, dependencies first, and its key must equal the indexed key. An unknown reference or a reference cycle is refused. `get_identity` lets the resolver name the symbol an authoring value denotes. The symbol graph is assembled dependencies-first. [Linking specification](/appendix/spec/linking) owns the per-requirement contract.
 
@@ -276,7 +276,7 @@ Every leaf uses the zones it needs; an empty zone is deleted.
 | `service.internal` | model data; `service._private` with function-local imports | `service.public` |
 | `service._private` | model data and other private service code | `service.public` |
 
-Another package imports `public` or `internal`, never `_private`. A protocol implementation is a separate file under `service/internal/adapters/<protocol>.py`; it names the protocol and delegates to `service._private`. `BlueprintLinker` is implemented this way for the kernel `Linker` protocol.
+Another package imports `public` or `internal`, never `_private`. A protocol implementation is a separate file under `service/internal/adapters/<protocol>.py`; it names the protocol and delegates to `service._private`. `BlueprintLinker` is implemented this way for the Easpel `Linker` protocol.
 
 ### Dependency spine
 
@@ -298,7 +298,7 @@ Another package imports `public` or `internal`, never `_private`. A protocol imp
 | `api.py` | `kernel`, distribution |
 | `cli` | generation, `api.py` |
 
-Two rules apply to every row: the kernel imports no graph, data, topology, binding, SQL, DuckDB, Python or generation package; no package imports another package's private zones. The spine is a tree for reading, not a complete graph, and the dependency tests enforce the exact edge set. A new edge is a model decision proposed with its reason.
+Two rules apply to every row: Easpel imports no graph, data, topology, binding, SQL, DuckDB, Python or generation package; no package imports another package's private zones. The spine is a tree for reading, not a complete graph, and the dependency tests enforce the exact edge set. A new edge is a model decision proposed with its reason.
 
 ### Generation
 
@@ -309,7 +309,7 @@ Generation and the toolchain are separate lanes. `build` imports the resulting d
 ## Limits
 
 - A toolchain is the composition unit: languages, planners and executors are explicit values, and providers are owned by the runtime.
-- `SqlEmitter` is a distribution-neutral service protocol, not a kernel protocol. DuckDB is the default emitter; `DuckDbSqlEmitter` implements that protocol, and another engine supplies another emitter and executor. [Extend the toolchain](/book/part-4/01-the-kernel-and-extension) names the composition.
+- `SqlEmitter` is a distribution-neutral service protocol, not an Easpel protocol. DuckDB is the default emitter; `DuckDbSqlEmitter` implements that protocol, and another engine supplies another emitter and executor. [Extend the toolchain](/book/part-4/01-the-kernel-and-extension) names the composition.
 - A Python instruction is a reference: `("python", "cpython")` carries `{module, qualname}`, not a live callable.
 - Public `GraphBlueprint` fields reference internal language DTOs that are not exported public names.
 - A repeated struct graph name takes its qualified Python name as an extra key segment.

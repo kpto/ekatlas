@@ -9,10 +9,10 @@ assumptions, grain and identity; it decodes and casts only.
 
 from collections.abc import Sequence
 
-from kg_build_system.distribution.model.public.artifacts import CoreArtifactTypes
-from kg_build_system.distribution.modules.duckdb import DuckDbService
-from kg_build_system.distribution.modules.runtime import skipped, succeeded
-from kg_build_system.kernel import (
+from ekatlas.distribution.model.public.artifacts import CoreArtifactTypes
+from ekatlas.distribution.modules.duckdb import DuckDbService
+from ekatlas.distribution.modules.runtime import skipped, succeeded
+from ekatlas.kernel import (
     DisruptedExecutionContext,
     ExecutionContext,
     Instruction,

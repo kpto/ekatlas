@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from kg_build_system import Meaning, Purpose
+from ekatlas import Meaning, Purpose
 import unittest
 
-from kg_build_system import (
+from ekatlas import (
     Field,
     Node,
     NodeValues,
@@ -15,38 +15,38 @@ from kg_build_system import (
     node_binding,
     property,
 )
-from kg_build_system.distribution.interpreter import GraphBlueprint, create_blueprint
-from kg_build_system.distribution.interpreter.service.internal import (
+from ekatlas.distribution.interpreter import GraphBlueprint, create_blueprint
+from ekatlas.distribution.interpreter.service.internal import (
     blueprint_from_document,
     blueprint_to_document,
 )
-from kg_build_system.distribution.languages.binding.model.internal import (
+from ekatlas.distribution.languages.binding.model.internal import (
     NodeBindingDTO,
 )
-from kg_build_system.distribution.languages.binding.service.internal import (
+from ekatlas.distribution.languages.binding.service.internal import (
     BindingLanguage,
 )
-from kg_build_system.distribution.languages.data.model.internal import (
+from ekatlas.distribution.languages.data.model.internal import (
     ColumnDTO,
     DataPartDTO,
     SourceRelationDTO,
 )
-from kg_build_system.distribution.languages.expressions.model.internal import (
+from ekatlas.distribution.languages.expressions.model.internal import (
     FieldReferenceDTO,
     LiteralExpressionDTO,
     OperationExpressionDTO,
 )
-from kg_build_system.distribution.languages.expressions.service.internal import (
+from ekatlas.distribution.languages.expressions.service.internal import (
     expression_from_document,
     expression_to_document,
 )
-from kg_build_system.distribution.languages.topology.model.internal import (
+from ekatlas.distribution.languages.topology.model.internal import (
     EdgeDTO,
     GraphPartDTO,
     NodeDTO,
     PropertyDTO,
 )
-from kg_build_system.distribution.model.public.refs import (
+from ekatlas.distribution.model.public.refs import (
     AssetRef,
     EdgeRef,
     FieldRef,
@@ -56,14 +56,14 @@ from kg_build_system.distribution.model.public.refs import (
     RelationRef,
     ref_from_document,
 )
-from kg_build_system.distribution.languages.asset.model.internal import (
+from ekatlas.distribution.languages.asset.model.internal import (
     AssetDTO,
     AssetPartDTO,
     AssetProfileDTO,
 )
-from kg_build_system.distribution.languages.asset.model.public import AssetAuthority
-from kg_build_system.kernel import Key, SymbolRef
-from kg_build_system.kernel.model.internal.types.dto import UnitTypeDTO
+from ekatlas.distribution.languages.asset.model.public import AssetAuthority
+from ekatlas.kernel import Key, SymbolRef
+from ekatlas.kernel.model.internal.types.dto import UnitTypeDTO
 from .support import TestEstate
 
 

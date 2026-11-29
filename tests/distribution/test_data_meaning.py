@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system.distribution.languages.data import (
+from ekatlas.distribution.languages.data import (
     Contract,
     Definition,
     Field,
@@ -16,20 +16,20 @@ from kg_build_system.distribution.languages.data import (
     computed_field,
     field,
 )
-from kg_build_system.distribution.languages.data.service.internal import (
+from ekatlas.distribution.languages.data.service.internal import (
     data_from_document,
     data_to_document,
     render_data,
     transcribe_data,
 )
-from kg_build_system.distribution.languages.meaning.model.public import (
+from ekatlas.distribution.languages.meaning.model.public import (
     Claim,
     Limitation,
     Purpose,
     Meaning,
 )
 from .support import TestEstate
-from kg_build_system import Omitted
+from ekatlas import Omitted
 
 
 def _meaning(label: str) -> Meaning:

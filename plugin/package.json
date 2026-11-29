@@ -1,8 +1,8 @@
 {
-  "name": "opencode-kbs",
+  "name": "opencode-ekatlas",
   "version": "0.1.0",
   "type": "module",
-  "description": "OpenCode entry point for a kg-build-system project",
+  "description": "OpenCode entry point for an Easpel Knowledge Atlas project",
   "exports": {
     ".": "./src/index.ts"
   },

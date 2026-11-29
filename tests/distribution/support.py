@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from kg_build_system import (
+from ekatlas import (
     Asset,
     AssetAuthority,
     AssetOptions,

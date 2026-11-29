@@ -7,10 +7,10 @@ order: 140
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/languages/annotations/model/public/base.py
-  - kg_build_system/distribution/languages/annotations/model/public/labels.py
-  - kg_build_system/distribution/languages/annotations/service/_private/validation.py
-  - kg_build_system/distribution/languages/topology/service/_private/class_creation.py
+  - ekatlas/distribution/languages/annotations/model/public/base.py
+  - ekatlas/distribution/languages/annotations/model/public/labels.py
+  - ekatlas/distribution/languages/annotations/service/_private/validation.py
+  - ekatlas/distribution/languages/topology/service/_private/class_creation.py
   - docs/content/appendix/reference/annotations.md
 ---
 
@@ -36,7 +36,7 @@ This page covers annotations, labels and the text a display surface reads. Meani
 ```python
 from dataclasses import dataclass
 
-from kg_build_system import Annotation, Node, NodeLabel, NodeOptions, Omitted
+from ekatlas import Annotation, Node, NodeLabel, NodeOptions, Omitted
 
 @dataclass(frozen=True)
 class Provenance(Annotation):
@@ -59,7 +59,7 @@ An annotation is a frozen dataclass with a stable namespace, a stable identifier
 from dataclasses import dataclass
 from typing import ClassVar
 
-from kg_build_system import Annotation
+from ekatlas import Annotation
 
 @dataclass(frozen=True)
 class MyAnnotation(Annotation):
@@ -81,7 +81,7 @@ Keep the payload JSON-compatible and stable. Do not encode the owner, the compon
 ```python
 from dataclasses import dataclass
 
-from kg_build_system import Annotation, NodeLabel, NodeOptions, Omitted
+from ekatlas import Annotation, NodeLabel, NodeOptions, Omitted
 
 @dataclass(frozen=True)
 class SourceSystem(Annotation):
@@ -115,13 +115,13 @@ A label is an annotation with a framework-defined namespace and identifier:
 
 | Name | Namespace | Identifier | Applies to |
 | --- | --- | --- | --- |
-| `NodeLabel` | `kg_build_system.topology` | `node_label` | Node components |
-| `EdgeLabel` | `kg_build_system.topology` | `edge_label` | Edge components |
+| `NodeLabel` | `ekatlas.topology` | `node_label` | Node components |
+| `EdgeLabel` | `ekatlas.topology` | `edge_label` | Edge components |
 
 A node label becomes the target's node label and an edge label its relationship type. Neo4j writes a node label as `:LABEL` and an edge label as `:TYPE`.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Edge, EdgeLabel, EdgeOptions, Node, NodeLabel, NodeOptions, Omitted,
 )
 
@@ -177,7 +177,7 @@ followed by the host's own options.annotations
 ```python
 from dataclasses import dataclass
 
-from kg_build_system import (
+from ekatlas import (
     AbstractNode, Annotation, Node, NodeLabel, NodeOptions,
     NodeOptionsTemplate, NodeTemplate, Omitted, PropertySlot, property,
 )

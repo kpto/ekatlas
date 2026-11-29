@@ -20,7 +20,7 @@ docs/public/
 docs/.quartz-cache/
 
 # Viewer discovery file
-.kbs/
+.ekatlas/
 
-# Developer-local kbs dev commands
+# Developer-local ekatlas dev commands
 .env

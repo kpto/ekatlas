@@ -1,14 +1,14 @@
 {
-  "name": "kg-build-system-console",
+  "name": "ekatlas-console",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "The project notebook console for kg-build-system.",
+  "description": "The project notebook console for Easpel Knowledge Atlas.",
   "scripts": {
     "build:static": "next build"
   },
   "dependencies": {
-    "@kbs/design": "*",
+    "@ekatlas/design": "*",
     "elkjs": "^0.12.1",
     "next": "^16.4.5",
     "react": "^19.3.1",

@@ -1,7 +1,7 @@
 "use client";
 
 import { DetailEditor } from "@/detail/DetailFeature";
-import { cx } from "@kbs/design";
+import { cx } from "@ekatlas/design";
 import { TutorialEditor } from "@/tutorial/TutorialFeature";
 import { WorkflowStepEditor } from "@/workflow/WorkflowFeature";
 import { EditorTabs } from "./EditorTabs";

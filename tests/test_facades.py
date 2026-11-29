@@ -4,9 +4,9 @@ import ast
 import unittest
 from pathlib import Path
 
-import kg_build_system
+import ekatlas
 
-ROOT = Path(kg_build_system.__file__).parent
+ROOT = Path(ekatlas.__file__).parent
 
 
 def _is_all_assignment(node: ast.stmt) -> bool:
@@ -107,17 +107,17 @@ class FacadeTests(unittest.TestCase):
 
 
     def test_the_literal_export_table_matches_the_lazy_groups(self) -> None:
-        groups = kg_build_system._GROUPS
+        groups = ekatlas._GROUPS
         expected = {
             name for names in groups.values() for name in names
         }
-        self.assertEqual(set(kg_build_system.__all__), expected)
-        self.assertEqual(len(kg_build_system.__all__), len(expected))
+        self.assertEqual(set(ekatlas.__all__), expected)
+        self.assertEqual(len(ekatlas.__all__), len(expected))
 
     def test_every_export_is_resolvable(self) -> None:
-        for name in kg_build_system.__all__:
+        for name in ekatlas.__all__:
             with self.subTest(name=name):
-                self.assertIsNotNone(getattr(kg_build_system, name))
+                self.assertIsNotNone(getattr(ekatlas, name))
 
 
 if __name__ == "__main__":

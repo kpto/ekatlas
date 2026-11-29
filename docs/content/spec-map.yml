@@ -4,89 +4,89 @@
 - spec: SPEC-001
   page: appendix/spec/asset
   sources:
-    - kg_build_system/distribution/languages/asset/
+    - ekatlas/distribution/languages/asset/
     - reference_project/asset/estate.py
 
 - spec: SPEC-002
   page: appendix/spec/data
   sources:
-    - kg_build_system/distribution/languages/data/
+    - ekatlas/distribution/languages/data/
 
 - spec: SPEC-003
   page: appendix/spec/selection
   sources:
-    - kg_build_system/distribution/languages/expressions/
+    - ekatlas/distribution/languages/expressions/
 
 - spec: SPEC-004
   page: appendix/spec/grain
   sources:
-    - kg_build_system/distribution/languages/data/model/public/row_sources.py
-    - kg_build_system/distribution/languages/data/service/_private/rows.py
+    - ekatlas/distribution/languages/data/model/public/row_sources.py
+    - ekatlas/distribution/languages/data/service/_private/rows.py
 
 - spec: SPEC-005
   page: appendix/spec/topology
   sources:
-    - kg_build_system/distribution/languages/topology/
+    - ekatlas/distribution/languages/topology/
 
 - spec: SPEC-006
   page: appendix/spec/binding
   sources:
-    - kg_build_system/distribution/languages/binding/
+    - ekatlas/distribution/languages/binding/
 
 - spec: SPEC-007
   page: appendix/spec/meaning
   sources:
-    - kg_build_system/distribution/languages/meaning/
-    - kg_build_system/distribution/languages/graph/
+    - ekatlas/distribution/languages/meaning/
+    - ekatlas/distribution/languages/graph/
 
 - spec: SPEC-008
   page: appendix/spec/generation
   sources:
-    - kg_build_system/generation/
-    - kg_build_system/cli/
+    - ekatlas/generation/
+    - ekatlas/cli/
 
 - spec: SPEC-009
   page: appendix/spec/linking
   sources:
-    - kg_build_system/distribution/interpreter/
+    - ekatlas/distribution/interpreter/
 
 - spec: SPEC-010
   page: appendix/spec/plan
   sources:
-    - kg_build_system/kernel/service/
-    - kg_build_system/distribution/modules/core/
+    - ekatlas/kernel/service/
+    - ekatlas/distribution/modules/core/
 
 - spec: SPEC-011
   page: appendix/spec/execution
   sources:
-    - kg_build_system/kernel/service/_private/runtime.py
-    - kg_build_system/distribution/modules/runtime/
-    - kg_build_system/distribution/modules/duckdb/
+    - ekatlas/kernel/service/_private/runtime.py
+    - ekatlas/distribution/modules/runtime/
+    - ekatlas/distribution/modules/duckdb/
 
 - spec: SPEC-012
   page: appendix/spec/modules
   sources:
-    - kg_build_system/distribution/modules/
+    - ekatlas/distribution/modules/
 
 - spec: SPEC-013
   page: appendix/spec/extension
   sources:
-    - kg_build_system/kernel/service/public/pipeline.py
-    - kg_build_system/kernel/model/public/language.py
-    - kg_build_system/distribution/service/internal/emission.py
+    - ekatlas/kernel/service/public/pipeline.py
+    - ekatlas/kernel/model/public/language.py
+    - ekatlas/distribution/service/internal/emission.py
 
 - spec: SPEC-014
   page: appendix/spec/architecture
   sources:
-    - kg_build_system/kernel/
-    - kg_build_system/distribution/
+    - ekatlas/kernel/
+    - ekatlas/distribution/
 
 - spec: SPEC-015
   page: appendix/spec/identity
   sources:
-    - kg_build_system/kernel/model/public/workflow.py
-    - kg_build_system/distribution/model/public/refs.py
-    - kg_build_system/distribution/interpreter/service/_private/codec.py
+    - ekatlas/kernel/model/public/workflow.py
+    - ekatlas/distribution/model/public/refs.py
+    - ekatlas/distribution/interpreter/service/_private/codec.py
 
 - spec: SPEC-016
   page: appendix/spec/verification

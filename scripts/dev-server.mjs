@@ -1,14 +1,14 @@
 /**
- * Shared Next dev server for kbs dev mode.
+ * Shared Next dev server for ekatlas dev mode.
  *
- * One supervisor owns the `next dev` process for one app directory. Every kbs
+ * One supervisor owns the `next dev` process for one app directory. Every ekatlas
  * dev session opens a lease connection to the supervisor and keeps it open for
  * its lifetime. When the last lease closes, the supervisor stops Next and
  * removes its state, so a dev server never outlives its users.
  *
  * The command still prints the port on its first line. The supervisor, the
  * state file and the lease socket coordinate this command only; they are never
- * a serving path. kbs remains the public origin and proxies to the port.
+ * a serving path. ekatlas remains the public origin and proxies to the port.
  *
  * Manual cleanup:
  *   node scripts/dev-server.mjs stop [app-directory]
@@ -35,7 +35,7 @@ import { fileURLToPath } from "node:url";
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const ROOT = process.cwd();
-const STATE_DIR = path.join(ROOT, ".kbs", "dev");
+const STATE_DIR = path.join(ROOT, ".ekatlas", "dev");
 const GRACE_MS = 1000;
 const START_TIMEOUT_MS = 30000;
 const TAIL_MS = 200;

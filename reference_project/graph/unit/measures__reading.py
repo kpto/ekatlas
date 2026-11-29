@@ -1,6 +1,6 @@
 """Unit -[:MEASURES]-> Reading, from each telemetry partition."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim, Edge, EdgeLabel, EdgeOptions, Limitation, Meaning, Purpose,
 )
 

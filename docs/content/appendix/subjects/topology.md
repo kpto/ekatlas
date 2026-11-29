@@ -9,11 +9,11 @@ order: 50
 status: normative
 verified: '2026-11-15'
 sources:
-- kg_build_system/distribution/languages/topology/model/public/declarations.py
-- kg_build_system/distribution/languages/topology/service/_private/class_creation.py
-- kg_build_system/distribution/languages/topology/service/_private/transcription.py
-- kg_build_system/distribution/languages/topology/model/public/options.py
-- kg_build_system/distribution/languages/topology/model/public/values.py
+- ekatlas/distribution/languages/topology/model/public/declarations.py
+- ekatlas/distribution/languages/topology/service/_private/class_creation.py
+- ekatlas/distribution/languages/topology/service/_private/transcription.py
+- ekatlas/distribution/languages/topology/model/public/options.py
+- ekatlas/distribution/languages/topology/model/public/values.py
 generated: true
 ---
 

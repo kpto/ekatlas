@@ -1,6 +1,6 @@
 """Bind the fixture item-part rows to the HAS_PART edge."""
 
-from kg_build_system import (
+from ekatlas import (
     BindingOptions,
     Claim,
     EdgeValues,

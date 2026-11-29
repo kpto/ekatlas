@@ -60,7 +60,7 @@ The same estate relation, named two ways:
 The design name is not cosmetic. It changes the key, the binding identity and the label a consumer sees.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Edge, EdgeLabel, EdgeOptions, Graph, GraphOptions, Meaning, Node,
     NodeOptions, Omitted, PropertySlot, Purpose, property,
 )

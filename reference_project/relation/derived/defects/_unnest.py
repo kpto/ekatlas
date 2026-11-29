@@ -5,7 +5,7 @@ takes three correlated expansions in one row plan. The stage keeps the grain
 private; the published relation is ``Defects``.
 """
 
-from kg_build_system import (
+from ekatlas import (
     Definition,
     Omitted,
     Stage,

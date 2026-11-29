@@ -10,11 +10,11 @@ order: 150
 status: normative
 verified: '2026-11-15'
 sources:
-- kg_build_system/kernel/model/public/key.py
-- kg_build_system/kernel/model/public/symbol.py
-- kg_build_system/kernel/model/public/workflow.py
-- kg_build_system/distribution/model/public/refs.py
-- kg_build_system/distribution/interpreter/service/_private/codec.py
+- ekatlas/kernel/model/public/key.py
+- ekatlas/kernel/model/public/symbol.py
+- ekatlas/kernel/model/public/workflow.py
+- ekatlas/distribution/model/public/refs.py
+- ekatlas/distribution/interpreter/service/_private/codec.py
 generated: true
 ---
 

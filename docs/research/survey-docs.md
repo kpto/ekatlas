@@ -1,6 +1,6 @@
-# Documentation survey: kg-build-system
+# Documentation survey: ekatlas
 
-Source: `/home/paul/Repos/kg-build-system` (read-only review).
+Source: `/home/paul/Repos/ekatlas` (read-only review).
 HEAD at survey time: `68b569e` "Add the semantics and graph languages", 2026-11-06.
 Scope: `docs/**`, `specs/**`, `README.md`, `AGENTS.md`, `ARCHITECTURE.md`,
 `FRAMEWORK_STATE.md`, `DESIGN_ISSUES.md`, `STYLE.md`, `mkdocs.yml`, and
@@ -20,9 +20,9 @@ claims" are the 2-4 statements a reader is meant to retain.
 
 | # | Path | H1 | Purpose | Key claims |
 | --- | --- | --- | --- | --- |
-| 1 | `docs/index.md` | kg-build-system documentation | Landing page and audience router. | Declarations become an inspectable knowledge graph; a build has data contracts, expressions, row sources and projections; `compile()` checks declarations and returns a `WorkflowPlan`; `execute()` runs it and writes planner-selected outputs. |
+| 1 | `docs/index.md` | ekatlas documentation | Landing page and audience router. | Declarations become an inspectable knowledge graph; a build has data contracts, expressions, row sources and projections; `compile()` checks declarations and returns a `WorkflowPlan`; `execute()` runs it and writes planner-selected outputs. |
 | 2 | `docs/philosophy.md` | Philosophy | Why the framework exists and the values behind it. | Meaning must be written down and published, not left in loaders or comments; nullability, grain, keys, joins and expansions are explicit; declarations are typed Python and checked before data is read; the plan is immutable and reproducible but not a compatibility promise; limits are stated honestly. |
-| 3 | `docs/get-started/install.md` | Install kg-build-system | Install and verify a checkout. | Requires Python 3.12+; install with `pip install /path` or `uv add --editable`; verify the public import and `kbs --help`; the CLI only runs `generate`, while compile/execute are Python calls; the framework is experimental, so match the checkout to the guide. |
+| 3 | `docs/get-started/install.md` | Install ekatlas | Install and verify a checkout. | Requires Python 3.12+; install with `pip install /path` or `uv add --editable`; verify the public import and `ekatlas --help`; the CLI only runs `generate`, while compile/execute are Python calls; the framework is experimental, so match the checkout to the guide. |
 | 4 | `docs/get-started/first-graph.md` | Build your first graph | End-to-end tutorial on two CSVs. | Build `people_graph` in eight steps: tables, asset, topology, node binding, edge binding, compile, execute, inspect; `rows=` takes `Table.row_source()`, never a class; keys narrow with `alter_rows().drop_null()`; `compile()` scans the package and needs a `__main__` guard; output is `graph.jsonl` plus `workflow_plan.json` and `build_report.json`. |
 | 5 | `docs/get-started/project-layout.md` | Project layout | Recommended package layout. | One importable package; `table/`, `topology/`, `bindings/` and `data/` are siblings; `assets.py` and `build.py` sit at the package root; dependencies point data → assets → table and topology, with no table/topology import either way; `build.py` is composition only; generated contract directories are owned by the generator; inputs live in `data/`, artifacts in `build/`. |
 | 6 | `docs/concepts/index.md` | How a build works | Narrative tour of the whole pipeline. | A row becomes a record and its meaning is stated before the build; nine stages run from data contract through asset, expressions, grain, topology, bindings, semantics, planners and compile/execute; each part has one job; the declaration is the schema, with no separate mapping document. |
@@ -56,7 +56,7 @@ claims" are the 2-4 statements a reader is meant to retain.
 | 34 | `docs/reference/semantics.md` | Semantics | Annotation/label/description API. | An annotation is a frozen dataclass with stable namespace, id and JSON payload; the blueprint stores only those three; labels are framework annotations and at most one matching kind applies; descriptions are prose, own-only for components and declaring-class-owned for properties; template annotations flow in C3 order; only reached declarations are published. |
 | 35 | `docs/reference/compile.md` | Compile and execute | create/compile/execute API. | `create_blueprint` takes no planners and has three declaration modes; `compile` accepts a blueprint or declaration mode, planners/toolchain and an optional `SqlEmitter`; `execute` needs an output directory, dispatches exact kinds and writes plan then report; `BuildRuntime` carries credentials, component overrides and DuckDB settings; `WorkflowReport` separates unresolved and recovered failures. |
 | 36 | `docs/reference/planners-and-executors.md` | Planners and executors | Planner/executor API. | Planner and executor protocols have `component_id`/`version`/`runtime_fields` and exact `kinds`; core planners consume the neutral `SqlEmitter`; supplied planners cover dedup, merge, conflict validation, file, meta-graph and Neo4j; merge keeps the minimum per property and is not aggregation; executors return continuable or disrupting outcomes; the planner tuple is priority order; runtime configuration is validated before steps run. |
-| 37 | `docs/reference/generation.md` | Generation | Code-generation contract. | `kbs generate` is a desired-state pass with exit 0 for CURRENT/CHANGED and 1 for STALE/failure; `@asset_contract` is inert and requires provider/configuration/package; discovery uses LibCST and does not import the project; providers return declarations and must be deterministic; `.kbs-generation.json` proves ownership/content; check/regenerate/watch have distinct source-observation rules; the built-in inference provider has a strict config and override contract. |
+| 37 | `docs/reference/generation.md` | Generation | Code-generation contract. | `ekatlas generate` is a desired-state pass with exit 0 for CURRENT/CHANGED and 1 for STALE/failure; `@asset_contract` is inert and requires provider/configuration/package; discovery uses LibCST and does not import the project; providers return declarations and must be deterministic; `.ekatlas-generation.json` proves ownership/content; check/regenerate/watch have distinct source-observation rules; the built-in inference provider has a strict config and override contract. |
 | 38 | `docs/reference/glossary.md` | Glossary | Vocabulary index. | Groups terms by data, types, assets, rows/graph meaning, compile/execute and generation; every entry links to the owning page; distinguishes look-alike terms and authoring names; defines blueprint, DTO, planner, executor, resource, instruction kind, trust tier and generation terms. |
 | 39 | `docs/how-to/relations.md` | Join, group and union relations | Task guide for combining grains. | Choose join/group/union by the intended grain; a join has one equality and the key-pair form handles all scalar types while `equals` is present-text-only; group keys are scalar, non-null and unique; `union` accepts only identical shapes and never renames/casts/reorders; publish a shared derived grain as a projection; verify counts and nulls after the build. |
 | 40 | `docs/how-to/custom-extensions.md` | Write an extension | One-file planner + executor tutorial. | An extension adds a language, linker, planner, executor or combination, not one monolithic interface; a planner needs `component_id`, `version`, `runtime_fields` and `plan`; an executor needs `kinds`, `resources` and `execute`; `ArtifactPattern` can consume all `core/graph/**` records; add objects with `default_toolchain` and `with_executors`; instruction kinds are exact; a custom language also needs a linker and `render`. |
@@ -154,11 +154,11 @@ Measured code fences: 265 `python`, 39 `text`, 12 `bash`, 5 `json`, 2 `csv`,
 1 `console`, 1 `powershell`. The 325 bare backtick-fence lines are closing
 fences, not unlabelled code blocks.
 
-- Python examples import from `kg_build_system` (107 top-level imports) and use
+- Python examples import from `ekatlas` (107 top-level imports) and use
   a small running example: `estate` (`estate.assets`, `estate.table`) in
   concepts/reference, `people_graph` in get-started/how-to.
 - `estate` is the reference project's package, not a package shipped inside
-  `kg_build_system`; a reader cannot run those snippets without the reference
+  `ekatlas`; a reader cannot run those snippets without the reference
   project. This is a reproducibility gap in the examples, not a broken API.
 - Examples are written as declarations plus one composition call, not as
   standalone scripts; the tutorial is the only place with full file paths and
@@ -323,12 +323,12 @@ Gap 9 is an information-architecture problem more than missing knowledge.
 
 | Finding | Evidence | Impact |
 | --- | --- | --- |
-| `GraphBlueprint` is described as having four fields, but HEAD has five (`graph_declaration` was added). | `docs/concepts/build-and-outputs.md:53`, `docs/reference/compile.md:76`; `kg_build_system/distribution/interpreter/model/public/graph_blueprint.py` | Author and reference both omit the project meaning root added by `68b569e`; a reader cannot discover `graph_declaration` from the API reference. |
-| `frontend/` is omitted from the root package trees but exists and is documented in `docs/developer/`. | `README.md` package groups, `ARCHITECTURE.md` tree, `FRAMEWORK_STATE.md` tree; `docs/developer/index.md`, `docs/developer/system-design.md`; `kg_build_system/frontend/` | Reviewer-facing maps disagree about the implemented tree; the monitor layer is invisible in the short map. |
+| `GraphBlueprint` is described as having four fields, but HEAD has five (`graph_declaration` was added). | `docs/concepts/build-and-outputs.md:53`, `docs/reference/compile.md:76`; `ekatlas/distribution/interpreter/model/public/graph_blueprint.py` | Author and reference both omit the project meaning root added by `68b569e`; a reader cannot discover `graph_declaration` from the API reference. |
+| `frontend/` is omitted from the root package trees but exists and is documented in `docs/developer/`. | `README.md` package groups, `ARCHITECTURE.md` tree, `FRAMEWORK_STATE.md` tree; `docs/developer/index.md`, `docs/developer/system-design.md`; `ekatlas/frontend/` | Reviewer-facing maps disagree about the implemented tree; the monitor layer is invisible in the short map. |
 | Verification numbers are repeated in three places and were not re-run in this read-only survey. | `README.md`, `FRAMEWORK_STATE.md`, `docs/developer/philosophy.md` ("259 tests, 1858 subtests") | Treat as a claim from the last doc pass, not a live measurement. |
 | `specs/semantics-and-graph.md` describes the same language as `docs/concepts/semantics-language.md` but is not in the nav. | `specs/semantics-and-graph.md`; `mkdocs.yml` nav | Site readers see the author version only; implementers must know the spec exists. |
 | `STYLE.md` mandates a closing "What to remember" list, but only 27 of 42 pages have one. | `STYLE.md`; section counts | A consistency defect, concentrated in concepts and how-to pages. |
-| Examples import `estate`, a reference-project package not shipped in `kg_build_system`. | 25 `from estate...` imports in concepts/reference; `reference_project/` | Snippets are valid against the repo but not copy-runnable from a fresh install. |
+| Examples import `estate`, a reference-project package not shipped in `ekatlas`. | 25 `from estate...` imports in concepts/reference; `reference_project/` | Snippets are valid against the repo but not copy-runnable from a fresh install. |
 
 ### 5.4 What the documentation model gets right
 

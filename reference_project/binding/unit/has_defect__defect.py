@@ -1,4 +1,4 @@
-from kg_build_system import (
+from ekatlas import (
     BindingOptions, EdgeValues, Limitation, Meaning, Purpose, edge_binding,
 )
 

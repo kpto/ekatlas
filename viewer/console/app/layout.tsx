@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "kbs console",
-  description: "The kg-build-system project notebook console.",
+  title: "Easpel Knowledge Atlas console",
+  description: "The Easpel Knowledge Atlas project notebook console.",
 };
 
 export default function RootLayout({

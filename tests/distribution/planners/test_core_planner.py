@@ -5,16 +5,16 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from kg_build_system.api import default_toolchain
-from kg_build_system.distribution import (
+from ekatlas.api import default_toolchain
+from ekatlas.distribution import (
     DuckDbSourcePlanner,
     FileConfiguration,
     FilePlanner,
     create_blueprint,
 )
-from kg_build_system.distribution.modules.core import RowSourcePlanner, core_planners
-from kg_build_system.distribution.modules.duckdb import DuckDbSqlEmitter
-from kg_build_system.kernel import (
+from ekatlas.distribution.modules.core import RowSourcePlanner, core_planners
+from ekatlas.distribution.modules.duckdb import DuckDbSqlEmitter
+from ekatlas.kernel import (
     InstructionKind, PlanContext, Step, Toolchain,
 )
 

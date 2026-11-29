@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from kg_build_system import Meaning, Purpose
+from ekatlas import Meaning, Purpose
 import tempfile
 import unittest
 from pathlib import Path
 
 from sqlglot import exp
 
-from kg_build_system import (
+from ekatlas import (
     Asset,
     AssetAuthority,
     AssetLayout,
@@ -25,26 +25,26 @@ from kg_build_system import (
     node_binding,
     property,
 )
-from kg_build_system.distribution.modules.duckdb import (
+from ekatlas.distribution.modules.duckdb import (
     DuckDbInstructionEmitter,
     DuckDbSqlEmitter,
 )
-from kg_build_system.distribution.interpreter import create_blueprint
-from kg_build_system.distribution.languages.expressions import (
+from ekatlas.distribution.interpreter import create_blueprint
+from ekatlas.distribution.languages.expressions import (
     DEFAULT_OPERATIONS,
 )
-from kg_build_system.distribution.languages.expressions.service.internal import (
+from ekatlas.distribution.languages.expressions.service.internal import (
     ArgumentSpec,
     ExpressionsLanguage,
     OperationSpec,
     is_unit,
 )
-from kg_build_system.distribution.modules.core import core_planners
-from kg_build_system.distribution.service.internal.emission import (
+from ekatlas.distribution.modules.core import core_planners
+from ekatlas.distribution.service.internal.emission import (
     RelationSqlEmitter,
     SqlEmitter,
 )
-from kg_build_system.kernel import INT, PlanContext
+from ekatlas.kernel import INT, PlanContext
 
 
 DOUBLE = OperationSpec(

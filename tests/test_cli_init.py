@@ -6,7 +6,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from kg_build_system.cli import main
+from ekatlas.cli import main
 
 
 class InitCommandTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class InitCommandTests(unittest.TestCase):
             self.assertIn("empty project", stream.getvalue())
             self.assertIn("Records:", stream.getvalue())
             pyproject = (target / "pyproject.toml").read_text()
-            self.assertIn("kg-build-system = { path = ", pyproject)
+            self.assertIn("ekatlas = { path = ", pyproject)
             self.assertIn("project", stream.getvalue())
 
     def test_init_fixture_copies_the_conformance_example(self) -> None:

@@ -67,7 +67,7 @@ The reference project has three grain situations:
 The third case is the rule: the expansions belong to `Defect`, not to the binding. The binding offers a published relation to the record; it does not decide the grain.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     BindingOptions, Claim, Limitation, Meaning, NodeValues, Purpose,
     node_binding,
 )

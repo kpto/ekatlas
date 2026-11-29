@@ -4,24 +4,24 @@ import unittest
 from dataclasses import dataclass
 from typing import Any
 
-from kg_build_system.distribution.interpreter import GraphBlueprint
-from kg_build_system.distribution.interpreter.service.internal import (
+from ekatlas.distribution.interpreter import GraphBlueprint
+from ekatlas.distribution.interpreter.service.internal import (
     BlueprintLinker,
 )
-from kg_build_system.distribution.languages.asset.service.internal import (
+from ekatlas.distribution.languages.asset.service.internal import (
     AssetLanguage,
 )
-from kg_build_system.distribution.languages.binding.service.internal import (
+from ekatlas.distribution.languages.binding.service.internal import (
     BindingLanguage,
 )
-from kg_build_system.distribution.languages.data.model.internal import (
+from ekatlas.distribution.languages.data.model.internal import (
     DataPartDTO,
     StructDTO,
 )
-from kg_build_system.distribution.languages.data.service.internal import (
+from ekatlas.distribution.languages.data.service.internal import (
     DataLanguage,
 )
-from kg_build_system.distribution.languages.data import (
+from ekatlas.distribution.languages.data import (
     Field,
     Struct,
     StructOptions,
@@ -29,16 +29,16 @@ from kg_build_system.distribution.languages.data import (
     SourceRelationOptions,
     field,
 )
-from kg_build_system.distribution.languages.topology.model.internal import (
+from ekatlas.distribution.languages.topology.model.internal import (
     GraphPartDTO,
 )
-from kg_build_system.distribution.languages.expressions.service.internal import (
+from ekatlas.distribution.languages.expressions.service.internal import (
     ExpressionsLanguage,
 )
-from kg_build_system.distribution.languages.topology.service.internal import (
+from ekatlas.distribution.languages.topology.service.internal import (
     TopologyLanguage,
 )
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Declaration,
     Key,
     SourceFragment,
@@ -47,7 +47,7 @@ from kg_build_system.kernel import (
     SymbolRef,
 )
 from .support import TestEstate
-from kg_build_system import Omitted
+from ekatlas import Omitted
 
 
 class Namespace:

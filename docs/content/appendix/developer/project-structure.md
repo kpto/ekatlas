@@ -59,7 +59,7 @@ project/
 
 A binding directory mirrors the graph node it binds. `graph/site/has_unit__unit.py` declares the edge from `Site` to `Unit`; `binding/site/has_unit__unit.py` binds that edge. The node's own binding is `binding/site/binding.py`. A reader can move between the record and its fulfilment without searching the project.
 
-`expression/` and `modules/` are the project-local extension lanes. Project-local extension is expected before a kernel change: a value operation in `expression/`, a relation operation, source adapter or planner/executor module in `modules/`, and the composition in `manifest.py`. The exact surfaces are in the [Extension reference](/appendix/reference/extension).
+`expression/` and `modules/` are the project-local extension lanes. Project-local extension is expected before an Easpel change: a value operation in `expression/`, a relation operation, source adapter or planner/executor module in `modules/`, and the composition in `manifest.py`. The exact surfaces are in the [Extension reference](/appendix/reference/extension).
 
 ### Composition: `manifest.py`
 
@@ -69,8 +69,8 @@ are declarations, not results:
 ```python
 from pathlib import Path
 
-from kg_build_system import Blueprint, Workflow
-from kg_build_system.distribution import FileConfiguration, FilePlanner
+from ekatlas import Blueprint, Workflow
+from ekatlas.distribution import FileConfiguration, FilePlanner
 
 ROOT = Path(__file__).parent
 
@@ -85,7 +85,7 @@ workflow = Workflow(
 `Blueprint` states the namespace or the explicit bindings to link; it links
 nothing on construction. `Workflow` requires a blueprint and states its planners
 or an explicit toolchain, never both, plus the default output directory.
-`kbs blueprint`, `kbs workflow` and `kbs run` read the values by type, not by
+`ekatlas blueprint`, `ekatlas workflow` and `ekatlas run` read the values by type, not by
 variable name, and stop at their named boundary. Discovery skips `manifest.py`,
 so composition never enters the graph namespace. Python functions
 (`create_blueprint`, `compile`, `execute`) remain the embedding path.
@@ -96,7 +96,7 @@ A concrete public declaration owns one file. That is a `Graph`, a concrete `Node
 
 ```python
 # graph/site/node.py
-from kg_build_system import Meaning, Node, NodeOptions, Omitted, PropertySlot, Purpose, property
+from ekatlas import Meaning, Node, NodeOptions, Omitted, PropertySlot, Purpose, property
 
 
 class Site(Node):
@@ -110,7 +110,7 @@ class Site(Node):
 
 ```python
 # graph/site/has_unit__unit.py
-from kg_build_system import Claim, Edge, EdgeLabel, EdgeOptions, Meaning
+from ekatlas import Claim, Edge, EdgeLabel, EdgeOptions, Meaning
 
 from project.graph.site.node import Site
 from project.graph.unit.node import Unit
@@ -129,7 +129,7 @@ A source relation is a file because it is one published relation; a binding that
 
 ```python
 # relation/source/sites.py
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, Field, Meaning, Omitted, Purpose,
     SourceRelation, SourceRelationOptions, field,
 )
@@ -159,7 +159,7 @@ A derived relation declaration lives in `relation.py` inside a package; the pack
 
 ```python
 # relation/derived/defect/_stage_flatten.py
-from kg_build_system import Definition, Omitted, Stage, StageOptions, computed_field
+from ekatlas import Definition, Omitted, Stage, StageOptions, computed_field
 
 from project.relation.source.surveys import Surveys
 
@@ -185,7 +185,7 @@ class DefectRows(Stage(survey_rows)):
 
 ```python
 # relation/derived/defect/relation.py
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, DerivedRelation, DerivedRelationOptions,
     Meaning, Omitted, Purpose, computed_field,
 )

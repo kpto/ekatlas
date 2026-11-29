@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system.kernel import NullableType, STR
-from kg_build_system.kernel.model.public.types import Nullable
-from kg_build_system.kernel.service.internal.types import normalize_type
+from ekatlas.kernel import NullableType, STR
+from ekatlas.kernel.model.public.types import Nullable
+from ekatlas.kernel.service.internal.types import normalize_type
 
 
 class NullableAliasTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class NullableAliasTests(unittest.TestCase):
         )
 
     def test_an_array_item_keeps_its_nullability(self) -> None:
-        from kg_build_system.kernel import Array, ArrayType
+        from ekatlas.kernel import Array, ArrayType
 
         self.assertEqual(
             normalize_type(Array[Nullable[str]]),

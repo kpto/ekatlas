@@ -7,10 +7,10 @@ order: 130
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/languages/binding/service/public/builders.py
-  - kg_build_system/distribution/languages/binding/service/_private/factories.py
-  - kg_build_system/distribution/languages/binding/model/public/values.py
-  - kg_build_system/distribution/languages/binding/service/_private/symbols.py
+  - ekatlas/distribution/languages/binding/service/public/builders.py
+  - ekatlas/distribution/languages/binding/service/_private/factories.py
+  - ekatlas/distribution/languages/binding/model/public/values.py
+  - ekatlas/distribution/languages/binding/service/_private/symbols.py
   - docs/content/appendix/reference/bindings.md
 ---
 
@@ -34,7 +34,7 @@ Read [Bind records](/book/part-2/08-binding) for the authoring path, [Binding sp
 A binding is the only place data shape and graph meaning meet. The declaration stays in [Topology reference](/appendix/reference/topology); the rows come from a source relation or derived relation. See [Declare topology](/book/part-2/02-topology) for the declaration model and [Declare meaning](/book/part-2/01-meaning-and-purpose) for the meaning fragment. A stage is not a published relation and is never bindable.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, Edge, Field, Meaning, Node, Omitted,
     PropertySlot, SourceRelation, SourceRelationOptions, field, property,
 )
@@ -72,7 +72,7 @@ class HasUnitEdge(Edge[SiteNode, UnitNode]):
 A binding states the fulfilment in its own meaning. The examples use these two:
 
 ```python
-from kg_build_system import Meaning, Purpose
+from ekatlas import Meaning, Purpose
 
 unit_fulfilment = Meaning(
     purpose=Purpose(
@@ -173,7 +173,7 @@ Both factories return a frozen binding value:
 A node binding assigns the key and every declared property directly:
 
 ```python
-from kg_build_system import node_binding
+from ekatlas import node_binding
 
 unit_binding = node_binding(
     target=UnitNode,
@@ -189,7 +189,7 @@ unit_binding = node_binding(
 An edge binding adds the two endpoint keys:
 
 ```python
-from kg_build_system import edge_binding, endpoint
+from ekatlas import edge_binding, endpoint
 
 has_unit_binding = edge_binding(
     target=HasUnitEdge,
@@ -212,7 +212,7 @@ The direct form still evaluates per row: a class-level selection is a symbolic r
 The callable receives a typed row proxy, not data and not a dictionary. Access fields as selections and return the matching values object.
 
 ```python
-from kg_build_system import NodeValues, node_binding
+from ekatlas import NodeValues, node_binding
 
 unit_binding = node_binding(
     target=UnitNode,
@@ -229,7 +229,7 @@ unit_binding = node_binding(
 ```
 
 ```python
-from kg_build_system import EdgeValues, edge_binding
+from ekatlas import EdgeValues, edge_binding
 
 has_unit_binding = edge_binding(
     target=HasUnitEdge,
@@ -329,7 +329,7 @@ endpoint(target: type[N]) -> Endpoint[N]
 `source_node` names the declared source side and `target_node` the declared target side.
 
 ```python
-from kg_build_system import endpoint
+from ekatlas import endpoint
 
 source_node=endpoint(SiteNode)
 target_node=endpoint(UnitNode)
@@ -343,7 +343,7 @@ target_node=endpoint(UnitNode)
 A token must name a concrete node that equals or descends from the declared endpoint. Endpoint identity is the component, not a producer, so two bindings may name different concrete endpoints.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     AbstractNode, Edge, Meaning, Node, Omitted, PropertySlot, Purpose,
     endpoint, property,
 )
@@ -391,7 +391,7 @@ A binding must supply the meaning here or as `meaning=` on the factory. A missin
 
 ```python
 from dataclasses import dataclass
-from kg_build_system import Annotation, BindingOptions
+from ekatlas import Annotation, BindingOptions
 
 @dataclass(frozen=True)
 class Tracked(Annotation):

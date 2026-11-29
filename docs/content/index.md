@@ -1,5 +1,5 @@
 ---
-title: kg-build-system
+title: Easpel Knowledge Atlas
 summary: A book about declaring, compiling and running a knowledge-graph build whose meaning survives it.
 section: meta
 order: 0
@@ -12,7 +12,7 @@ sources:
 ---
 
 <div class="kb-hero">
-  <p class="kb-kicker">kg-build-system · a book</p>
+  <p class="kb-kicker">Easpel Knowledge Atlas · a book</p>
   <div class="kb-display">Build a graph whose meaning survives the build.</div>
   <p class="kb-lede">Before the machinery, the mentality: describe what exists, what it is for, what it asserts and what it excludes. Then the build is one way to make that description executable.</p>
   <div class="kb-actions">
@@ -23,7 +23,7 @@ sources:
 </div>
 
 <!-- BEGIN GENERATED:status-strip -->
-<div class="kb-stats"><span><b>455</b> tests</span><span><b>2065</b> subtests</span><span><b>0 errors</b> pyright</span><span><b>65778ec</b> source</span><span><b>2026-11-17</b> checked</span></div>
+<div class="kb-stats"><span><b>not measured</b> tests</span><span><b>not measured</b> subtests</span><span><b>0 errors</b> pyright</span><span><b>c84f0332</b> source</span><span><b>2026-11-29</b> checked</span></div>
 <!-- END GENERATED:status-strip -->
 
 ## The mentality comes first
@@ -48,7 +48,7 @@ book assumes.
 
 ## Extension is expected
 
-The supplied graph system is one composition of the kernel, not the framework's
+The supplied graph system is one composition of Easpel, not the framework's
 boundary. A project is expected to extend it:
 
 - a **value operation** in `expression/` for one value per row;
@@ -56,7 +56,7 @@ boundary. A project is expected to extend it:
 - a **source adapter** for a physical input format;
 - a **planner and executor module** for a new pass over records.
 
-The six kernel protocols are for a different composition. Read the
+The six Easpel protocols are for a different composition. Read the
 [Extension reference](/appendix/reference/extension) for the exact surfaces and
 the current limits.
 
@@ -92,7 +92,7 @@ Exact signatures, requirement tables and refusal messages live in the **appendic
 | [I — The build](/book/part-1/index) | What does a build produce, and what does it mean to run one? | 1–3 |
 | [II — Authoring a graph](/book/part-2/index) | How do meaning, topology, extension and reaction compose the relations and binding that implement them? | 4–12 |
 | [III — From declarations to records](/book/part-3/index) | How does a declaration become a checked plan and a published result? | 13–17 |
-| [IV — Extending and reviewing](/book/part-4/index) | How does the kernel carry a new capability, and how is a change judged? | 18–21 |
+| [IV — Extending and reviewing](/book/part-4/index) | How does Easpel carry a new capability, and how is a change judged? | 18–21 |
 
 ## How to read it
 

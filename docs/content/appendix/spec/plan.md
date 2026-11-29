@@ -9,10 +9,10 @@ order: 100
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/kernel/service/_private/pipeline.py
-  - kg_build_system/kernel/service/_private/assembly.py
-  - kg_build_system/kernel/model/public/workflow.py
-  - kg_build_system/api.py
+  - ekatlas/kernel/service/_private/pipeline.py
+  - ekatlas/kernel/service/_private/assembly.py
+  - ekatlas/kernel/model/public/workflow.py
+  - ekatlas/api.py
   - docs/content/appendix/reference/compile.md
 evidence:
   - tests/kernel/test_toolchain_flow.py
@@ -57,11 +57,11 @@ evidence:
 | Public name | Role |
 | --- | --- |
 | `compile` | Canonical facade: prepares a blueprint, compiles it, and attaches the blueprint document. |
-| `Toolchain.compile` | Kernel seam: groups planners, validates components, and calls plan assembly. |
+| `Toolchain.compile` | Easpel seam: groups planners, validates components, and calls plan assembly. |
 | `Component` | One value per planner group, carrying the agreed version and runtime fields. |
 | `Step` / `StepId` | Step facts and derived identity; each step carries one `Instruction`. |
 | `InstructionKind` | Exact two-segment key with no prefix or family matching. |
-| `WorkflowPlan` | The checked plan document; provenance is opaque to the kernel. |
+| `WorkflowPlan` | The checked plan document; provenance is opaque to Easpel. |
 | `assemble_plan` | Turns component contributions into the wired plan or raises an assembly error. |
 
 ## Limits

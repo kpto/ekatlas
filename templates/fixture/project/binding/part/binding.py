@@ -1,6 +1,6 @@
 """Bind the fixture part rows to the part record."""
 
-from kg_build_system import (
+from ekatlas import (
     BindingOptions,
     Claim,
     Limitation,

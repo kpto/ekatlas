@@ -7,11 +7,11 @@ order: 170
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/languages/asset/model/public/options.py
-  - kg_build_system/distribution/modules/duckdb/service/_private/planner.py
-  - kg_build_system/generation/code_generation/service/_private/builtins/formats.py
-  - kg_build_system/generation/code_generation/service/_private/builtins/mapping.py
-  - kg_build_system/generation/code_generation/service/_private/builtins/overrides.py
+  - ekatlas/distribution/languages/asset/model/public/options.py
+  - ekatlas/distribution/modules/duckdb/service/_private/planner.py
+  - ekatlas/generation/code_generation/service/_private/builtins/formats.py
+  - ekatlas/generation/code_generation/service/_private/builtins/mapping.py
+  - ekatlas/generation/code_generation/service/_private/builtins/overrides.py
 ---
 
 An asset declares one logical unit of source data. A source relation names that asset, and a module planner turns a compatible layout into typed rows. The build checks the source before reading rows.
@@ -27,7 +27,7 @@ An asset declares one logical unit of source data. A source relation names that 
 | Build checks | digest gate, widening cast, Parquet statistics pre-flight, delivery guard |
 
 ```python
-from kg_build_system import AssetLayout
+from ekatlas import AssetLayout
 
 layout = AssetLayout(
     kind="json",
@@ -132,7 +132,7 @@ A layout that names no supported format produces no source step. If the graph re
 **Source relation groups.** A `SourceRelationGroup` is a catalog of final source relations and nested groups. It binds nothing. Each member source relation names its own asset:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetOptions, AssetProfile, Field, Omitted,
     SourceRelation, SourceRelationGroup, SourceRelationGroupOptions,
     SourceRelationOptions, field,
@@ -226,16 +226,16 @@ The built-in provider refuses database inputs because no supported asset layout 
 | Declared | `nullability: declared by <file> (required/optional)` |
 | Defaulted | `nullability: not declared by <file> - all members nullable` |
 
-The source digest in `.kbs-generation.json` is provenance only. It is not a tracked input, and a change to it alone does not make a generated product stale.
+The source digest in `.ekatlas-generation.json` is provenance only. It is not a tracked input, and a change to it alone does not make a generated product stale.
 
 *Overrides.* An override settles a source's claim or type for one whole top-level column. It is a `DataContractInferenceConfig` value inside the asset's `@asset_generation(AssetGenerationOptions(...))` decorator, not a generated declaration and not a runtime option in the compiled workflow plan.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetOptions, AssetProfile, Omitted,
 )
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig, InferDataContractProvider,
 )
 
@@ -351,7 +351,7 @@ Only after those checks does a binding read rows. A null that reaches a non-null
 - One asset may back many source relations; a source relation names exactly one asset.
 - A group is a catalog. It does not bind, join, merge, widen or change rows.
 - The generic planner follows `format` or `kind`, not the suffix. Values are matched exactly against `parquet`, `json` and `csv`.
-- Generation classifies a source by suffix; a schema change enters a generated package only through `kbs generate --regenerate` or a request edit.
+- Generation classifies a source by suffix; a schema change enters a generated package only through `ekatlas generate --regenerate` or a request edit.
 - A database input has an enforced tier in the model, but the built-in provider refuses it because no supported layout format can select a database reader. Export it to a supported format, contribute a module planner, or handwrite the declaration.
 
 Continue with the [Generation reference](/appendix/reference/generation), [Generation specification](/appendix/spec/generation), [Generation subject](/appendix/subjects/generation), [Guard quality](/book/part-3/04-quality-and-failure), [Modules specification](/appendix/spec/modules), [Modules subject](/appendix/subjects/modules) and [Failures](/appendix/reference/failures).

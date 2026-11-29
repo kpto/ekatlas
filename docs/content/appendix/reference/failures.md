@@ -7,10 +7,10 @@ status: normative
 verified: 2026-11-10
 sources:
   - docs/content/book/part-3/04-quality-and-failure.md
-  - kg_build_system/distribution/interpreter/
-  - kg_build_system/distribution/languages/
-  - kg_build_system/distribution/modules/
-  - kg_build_system/kernel/service/_private/
+  - ekatlas/distribution/interpreter/
+  - ekatlas/distribution/languages/
+  - ekatlas/distribution/modules/
+  - ekatlas/kernel/service/_private/
 subject: verification
 perspective: reference
 ---

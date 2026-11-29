@@ -8,19 +8,19 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system.distribution.languages.meaning.model.internal import (
+from ekatlas.distribution.languages.meaning.model.internal import (
     ClaimDTO,
     LimitationDTO,
     PurposeDTO,
     MeaningDTO,
 )
-from kg_build_system.distribution.languages.meaning.model.public import (
+from ekatlas.distribution.languages.meaning.model.public import (
     Claim,
     Limitation,
     Purpose,
     Meaning,
 )
-from kg_build_system.distribution.languages.topology import (
+from ekatlas.distribution.languages.topology import (
     AbstractNode,
     Edge,
     EdgeOptions,
@@ -33,13 +33,13 @@ from kg_build_system.distribution.languages.topology import (
     PropertySlot,
     property,
 )
-from kg_build_system.distribution.languages.topology.service.internal import (
+from ekatlas.distribution.languages.topology.service.internal import (
     graph_from_document,
     graph_to_document,
     render_graph_source,
     transcribe_graph_part,
 )
-from kg_build_system import Omitted
+from ekatlas import Omitted
 
 
 def _meaning() -> Meaning:
@@ -247,7 +247,7 @@ class MeaningSourceTests(unittest.TestCase):
         self.assertIn("            purpose=Purpose(", fragment.body)
         self.assertIn("                    Limitation(", fragment.body)
         self.assertIn(
-            "from kg_build_system import Claim, Limitation, Purpose, Meaning",
+            "from ekatlas import Claim, Limitation, Purpose, Meaning",
             fragment.imports,
         )
         compile(

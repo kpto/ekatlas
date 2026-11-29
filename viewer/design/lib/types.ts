@@ -1,7 +1,7 @@
 /**
  * Public data model for the viewer.
  *
- * These types mirror the JSON artifacts produced by kg-build-system. They are
+ * These types mirror the JSON artifacts produced by Easpel Knowledge Atlas. They are
  * deliberately structural: unknown payload fields survive round trips and the
  * data/index layer never mutates a loaded artifact.
  */

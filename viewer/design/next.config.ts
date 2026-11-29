@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   turbopack: { root: path.resolve(process.cwd(), "..") },
-  transpilePackages: ["@kbs/design"],
+  transpilePackages: ["@ekatlas/design"],
   agentRules: false,
   output: process.env.NODE_ENV === "development" ? undefined : "export",
   images: { unoptimized: true },

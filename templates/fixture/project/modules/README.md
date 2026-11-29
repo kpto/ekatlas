@@ -67,8 +67,8 @@ declarations, record shapes or domain relations.
 workflow's planners and its executor to the workflow's toolchain:
 
 ```python
-from kg_build_system import DEFAULT_TOOLCHAIN, default_toolchain
-from kg_build_system.distribution import FileConfiguration, FilePlanner
+from ekatlas import DEFAULT_TOOLCHAIN, default_toolchain
+from ekatlas.distribution import FileConfiguration, FilePlanner
 from project.modules.hello_world import HelloWorldExecutor, HelloWorldPlanner
 
 toolchain = default_toolchain(
@@ -91,9 +91,9 @@ The hello example has one fixed relation. A real adapter reads the relations the
 graph declares and emits one step for each asset it can decode:
 
 ```python
-from kg_build_system.distribution.model.public.artifacts import CoreArtifactTypes
-from kg_build_system.distribution.service.internal import asset_tables
-from kg_build_system.kernel import Instruction, Output, PlanContext, Step
+from ekatlas.distribution.model.public.artifacts import CoreArtifactTypes
+from ekatlas.distribution.service.internal import asset_tables
+from ekatlas.kernel import Instruction, Output, PlanContext, Step
 
 
 class MyFormatPlanner:

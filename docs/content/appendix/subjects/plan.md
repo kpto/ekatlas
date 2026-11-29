@@ -9,10 +9,10 @@ order: 100
 status: normative
 verified: '2026-11-10'
 sources:
-- kg_build_system/kernel/service/_private/pipeline.py
-- kg_build_system/kernel/service/_private/assembly.py
-- kg_build_system/kernel/model/public/workflow.py
-- kg_build_system/api.py
+- ekatlas/kernel/service/_private/pipeline.py
+- ekatlas/kernel/service/_private/assembly.py
+- ekatlas/kernel/model/public/workflow.py
+- ekatlas/api.py
 - docs/content/appendix/reference/compile.md
 generated: true
 ---

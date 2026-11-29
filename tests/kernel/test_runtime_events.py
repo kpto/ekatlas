@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from kg_build_system.api import execute as api_execute
-from kg_build_system.kernel import (
+from ekatlas.api import execute as api_execute
+from ekatlas.kernel import (
     Artifact,
     ArtifactType,
     Component,

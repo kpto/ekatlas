@@ -1,4 +1,4 @@
-from kg_build_system import (
+from ekatlas import (
     Claim, Limitation, Meaning, Node, NodeLabel, NodeOptions, PropertySlot,
     Purpose, property,
 )

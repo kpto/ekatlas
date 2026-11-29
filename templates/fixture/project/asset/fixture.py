@@ -7,7 +7,7 @@ with the project's own asset.
 
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     Asset,
     AssetAuthority,
     AssetLayout,

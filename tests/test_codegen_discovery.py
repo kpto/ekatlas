@@ -8,18 +8,18 @@ import textwrap
 import unittest
 from pathlib import Path, PurePosixPath
 
-from kg_build_system.generation import (
+from ekatlas.generation import (
     GenerationError,
     GenerationStatus,
     discover,
     discover_file,
     generate,
 )
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig,
     InferDataContractProvider,
 )
-from kg_build_system.generation.code_generation.model._private.generated import (
+from ekatlas.generation.code_generation.model._private.generated import (
     GeneratedArrayType,
     GeneratedAsset,
     GeneratedClass,
@@ -30,18 +30,18 @@ from kg_build_system.generation.code_generation.model._private.generated import 
     GeneratedScalarType,
     Nullability,
 )
-from kg_build_system.generation.code_generation.model.internal import (
+from ekatlas.generation.code_generation.model.internal import (
     DiscoveredGeneration,
     GenerationLocation,
     ProviderContext,
 )
-from kg_build_system.generation.code_generation.model.public.requests import (
+from ekatlas.generation.code_generation.model.public.requests import (
     GenerationRequest,
 )
-from kg_build_system.generation.code_generation.service._private.builtins.overrides import (
+from ekatlas.generation.code_generation.service._private.builtins.overrides import (
     overridden_field,
 )
-from kg_build_system.generation.code_generation.service._private.rendering import (
+from ekatlas.generation.code_generation.service._private.rendering import (
     render_package,
 )
 
@@ -66,12 +66,12 @@ def _asset_source(
         if guard else ""
     )
     return f'''
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetLayout, AssetOptions, AssetProfile, Omitted,
     Omitted,
 )
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig, InferDataContractProvider,
 )
 
@@ -135,7 +135,7 @@ class CodegenDiscoveryTests(unittest.TestCase):
             self.assertEqual(request.request.asset_qualname, "Estate")
             self.assertEqual(len(request.request.asset_digest), 64)
             self.assertEqual(request.request.provider_module, (
-                "kg_build_system.generation.code_generation.builtins"
+                "ekatlas.generation.code_generation.builtins"
             ))
             self.assertEqual(request.request.provider_qualname, "InferDataContractProvider")
             self.assertEqual(request.request.configuration, {
@@ -252,8 +252,8 @@ class Plain(Asset):
 
     def test_a_decorated_class_must_be_an_asset(self) -> None:
         source = '''
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig, InferDataContractProvider,
 )
 

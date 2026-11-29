@@ -1,6 +1,6 @@
 ---
 title: Architecture specification
-summary: A domain-agnostic kernel and graph distribution meet through zones and a one-way dependency spine.
+summary: A domain-agnostic Easpel and graph distribution meet through zones and a one-way dependency spine.
 section: spec
 perspective: spec
 subject: architecture
@@ -11,8 +11,8 @@ verified: 2026-11-15
 sources:
   - AGENTS.md
   - docs/content/appendix/developer/system-design.md
-  - kg_build_system/kernel/
-  - kg_build_system/distribution/
+  - ekatlas/kernel/
+  - ekatlas/distribution/
   - tests/test_architecture.py
 evidence:
   - tests/kernel/test_import_isolation.py
@@ -22,25 +22,25 @@ evidence:
 ---
 
 <!-- BEGIN GENERATED:views -->
-<div class="kb-views"><span class="kb-views-subject">Kernel, distribution and contracts</span><a href="/appendix/subjects/architecture">Overview</a><a href="/book/part-4/03-architecture-and-tests">Guide</a><a href="/appendix/spec/architecture" class="active">Spec</a><a href="/appendix/reference/api">API</a><a href="/appendix/philosophy/review-top-down">Philosophy</a><a href="/appendix/review/architecture">Review</a></div>
+<div class="kb-views"><span class="kb-views-subject">Easpel, distribution and contracts</span><a href="/appendix/subjects/architecture">Overview</a><a href="/book/part-4/03-architecture-and-tests">Guide</a><a href="/appendix/spec/architecture" class="active">Spec</a><a href="/appendix/reference/api">API</a><a href="/appendix/philosophy/review-top-down">Philosophy</a><a href="/appendix/review/architecture">Review</a></div>
 <!-- END GENERATED:views -->
 
 ## Requirement
 
-- **R1.** The kernel MUST remain domain-agnostic: it MUST use toolchain vocabulary and MUST NOT import `distribution`, SQL, DuckDB, or `generation`.
-- **R2.** The distribution MUST own the graph domain. Graph, blueprint, node, edge, binding, source relation, derived relation, asset and meaning vocabulary belongs there, not in the kernel.
+- **R1.** Easpel MUST remain domain-agnostic: it MUST use toolchain vocabulary and MUST NOT import `distribution`, SQL, DuckDB, or `generation`.
+- **R2.** The distribution MUST own the graph domain. Graph, blueprint, node, edge, binding, source relation, derived relation, asset and meaning vocabulary belongs there, not in Easpel.
 - **R3.** Every framework leaf MUST use the zones it needs under `model/{public,internal,_private}` and `service/{public,internal,_private}`. An empty zone MUST be deleted, not kept as a marker.
 - **R4.** A package `__init__.py` MUST be a facade: docstring, imports, `__all__` and import machinery such as lazy exports, without business logic.
 - **R5.** Cross-package imports use exposed facade or zone interfaces and MUST NOT import another package's `_private` zone. Architecture tests permit sibling facade imports on the edges they check.
 - **R6.** A `service.internal` wrapper SHOULD delegate to `service._private` through a function-local import. The guard checks direct eager imports from leaf `service/internal/__init__.py`; it does not rule out indirect eager imports. See [Open specification questions](/appendix/review/open-spec-questions#planning-execution-and-extensions).
-- **R7.** The inner dependency spine MUST hold: languages import the kernel; the interpreter imports languages and the kernel; modules import the interpreter, languages, `distribution.model`, `distribution.service`, and the kernel.
-- **R8.** The outer dependency spine MUST hold: generation imports the kernel and the asset language; `api` imports the distribution and the kernel; the CLI imports generation and `api`.
+- **R7.** The inner dependency spine MUST hold: languages import Easpel; the interpreter imports languages and Easpel; modules import the interpreter, languages, `distribution.model`, `distribution.service`, and Easpel.
+- **R8.** The outer dependency spine MUST hold: generation imports Easpel and the asset language; `api` imports the distribution and Easpel; the CLI imports generation and `api`.
 
 ## Evidence
 
 | Evidence | Proves |
 | --- | --- |
-| `tests/kernel/test_import_isolation.py` | Importing the kernel loads no distribution package or DuckDB. |
+| `tests/kernel/test_import_isolation.py` | Importing Easpel loads no distribution package or DuckDB. |
 | `tests/test_architecture.py` | Named boundary and visibility checks, including direct private imports in internal service initializers. |
 | `tests/test_layout.py` | Every leaf has a facade, visibility zones are not empty markers, and private code respects model and service direction. |
 | `tests/test_facades.py` | `__init__.py` contains import machinery only, and the export table resolves. |
@@ -64,14 +64,14 @@ evidence:
 
 - Zones are a source layout, not a runtime sandbox; they make an illegal import visible, not impossible.
 - The spine is a tree for reading, not a complete graph; cross-edges are enforced one by one.
-- The kernel boundary tests inspect imports and loaded modules; they do not prove that every kernel name is domain-neutral.
+- The Easpel boundary tests inspect imports and loaded modules; they do not prove that every Easpel name is domain-neutral.
 - A custom distribution inherits this layout and spine only by adopting the same leaves and contract tests.
-- The distribution is not optional for a graph build. A custom language can run on the kernel alone; nodes, edges, bindings, and the blueprint cannot.
+- The distribution is not optional for a graph build. A custom language can run on Easpel alone; nodes, edges, bindings, and the blueprint cannot.
 - A generated map aggregates by leaf and reports the strongest edges, not every file.
 
 ## Rationale
 
-The boundary is a design choice before it is a test: graph meaning lives with the distribution, and the kernel remains a reusable toolchain. Zones and the dependency spine make ownership readable top-down, so a reviewer can judge a package before reading its implementation. This is the structural form of [meaning first](/appendix/philosophy/meaning-first) and [review top-down](/appendix/philosophy/review-top-down).
+The boundary is a design choice before it is a test: graph meaning lives with the distribution, and Easpel remains a reusable toolchain. Zones and the dependency spine make ownership readable top-down, so a reviewer can judge a package before reading its implementation. This is the structural form of [meaning first](/appendix/philosophy/meaning-first) and [review top-down](/appendix/philosophy/review-top-down).
 
 ## Next
 

@@ -6,8 +6,8 @@ order: 0
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/__init__.py
-  - kg_build_system/cli/
+  - ekatlas/__init__.py
+  - ekatlas/cli/
   - docs/content/appendix/reference/
 ---
 
@@ -20,7 +20,7 @@ sources:
 
 | Page | Lookup |
 | --- | --- |
-| [API surface](/appendix/reference/api) | Every name exported by `kg_build_system`, grouped by import. |
+| [API surface](/appendix/reference/api) | Every name exported by `ekatlas`, grouped by import. |
 | [CLI](/appendix/reference/cli) | Commands for authoring, building, checking and serving a project. |
 | [Documents](/appendix/reference/documents) | Blueprint, plan and report shapes; omit versus null; provenance. |
 | [Declarations](/appendix/reference/declarations) | SourceRelation, DerivedRelation, Stage, Struct, Field and the constructors. |
@@ -28,9 +28,9 @@ sources:
 | [Types](/appendix/reference/types) | Canonical types, nullability, property shape and DuckDB dispositions. |
 | [Expressions](/appendix/reference/expressions) | The Selection surface, row effects, operations and errors. |
 | [Row sources](/appendix/reference/row-sources) | row_source, where, join, group_by, union, distinct, order_by and unnest. |
-| [Extension](/appendix/reference/extension) | Project-local value operations, relation operations, source adapters and the kernel protocols. |
+| [Extension](/appendix/reference/extension) | Project-local value operations, relation operations, source adapters and the Easpel protocols. |
 | [Iteration ledger](/appendix/reference/iteration) | The typed events for findings, proposals, revisions and evaluations, how links are stored, and the rules the ledger verifies. |
-| [OpenCode plugin](/appendix/reference/opencode-plugin) | Configure the plugin and use `/kbs_init` and `/kbs_auto`. |
+| [OpenCode plugin](/appendix/reference/opencode-plugin) | Configure the plugin and use `/ekatlas_init` and `/ekatlas_auto`. |
 | [Design viewer](/appendix/reference/design-viewer) | Inspect graph declarations, provenance, and the compiled workflow. |
 | [Iteration console](/appendix/reference/iteration-console) | Read revision lineage, focused dependencies and event details. |
 | [Serving the viewers](/appendix/reference/serving-viewers) | Run, develop, and package the two viewer apps. |

@@ -1,26 +1,26 @@
 ---
-title: Kernel model
-summary: Canonical types, keys, declarations, symbols, workflow values and runtime results the kernel owns.
+title: Easpel model
+summary: Canonical types, keys, declarations, symbols, workflow values and runtime results Easpel owns.
 section: kernel
 perspective: developer
 order: 20
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/kernel/model/public/key.py
-  - kg_build_system/kernel/model/public/symbol.py
-  - kg_build_system/kernel/model/public/workflow.py
-  - kg_build_system/kernel/model/public/runtime.py
-  - kg_build_system/kernel/model/public/events.py
+  - ekatlas/kernel/model/public/key.py
+  - ekatlas/kernel/model/public/symbol.py
+  - ekatlas/kernel/model/public/workflow.py
+  - ekatlas/kernel/model/public/runtime.py
+  - ekatlas/kernel/model/public/events.py
 ---
 
 ## Interface
 
-The kernel model is a set of frozen, anaemic values. It owns the shape of an identity, a symbol, a step, a plan and a result; it never reads an instruction payload, an artifact value or a distribution model. Behaviour that needs more than the facts a value owns is a function beside it.
+The Easpel model is a set of frozen, anaemic values. It owns the shape of an identity, a symbol, a step, a plan and a result; it never reads an instruction payload, an artifact value or a distribution model. Behaviour that needs more than the facts a value owns is a function beside it.
 
 ### Canonical types
 
-Every language, the blueprint and the workflow plan use one type ontology owned by the kernel.
+Every language, the blueprint and the workflow plan use one type ontology owned by Easpel.
 
 | Group | Names |
 | --- | --- |
@@ -72,7 +72,7 @@ class SymbolRef:
 
 ### Role references
 
-`SymbolRef(language, key)` is the kernel's reference type. The distribution adds role-typed wrappers; they are distribution types, not kernel types.
+`SymbolRef(language, key)` is Easpel's reference type. The distribution adds role-typed wrappers; they are distribution types, not Easpel types.
 
 | Role type | Names | Document |
 | --- | --- | --- |
@@ -106,10 +106,10 @@ class WorkflowPlan:
 | `ArtifactType` | a concrete artifact key of at least two segments; no wildcard. |
 | `ArtifactPattern` | the declared type an input accepts; `*` inside a segment, a final `**` for any remainder. |
 | `Connection` | one resolved input opening to one output opening. |
-| `Instruction` | `kind` and a JSON-compatible `payload`; the payload is opaque to the kernel. |
+| `Instruction` | `kind` and a JSON-compatible `payload`; the payload is opaque to Easpel. |
 | `InstructionKind` | exact `(operation, engine)` pair. |
 
-Assembly refuses a duplicate `StepId(component, name)`, a wiring with no producer and a wiring cycle. `compile` groups planners by `component_id` and publishes one component per group. `plan.provenance` is opaque to the kernel; `api.compile` records the source blueprint document under `provenance["blueprint"]`.
+Assembly refuses a duplicate `StepId(component, name)`, a wiring with no producer and a wiring cycle. `compile` groups planners by `component_id` and publishes one component per group. `plan.provenance` is opaque to Easpel; `api.compile` records the source blueprint document under `provenance["blueprint"]`.
 
 ### Runtime and report
 
@@ -129,7 +129,7 @@ The event values are `PipelineStarted`, `StepStarted`, `StepFinished`, `StepLogg
 
 ### Opaque model
 
-`ModelT` is opaque. `Toolchain[ModelT]` links to it, hands it to planners and never inspects it. The kernel never reads a `GraphBlueprint`, an instruction payload or an artifact value; the distribution implements the model and the executors that interpret those payloads.
+`ModelT` is opaque. `Toolchain[ModelT]` links to it, hands it to planners and never inspects it. Easpel never reads a `GraphBlueprint`, an instruction payload or an artifact value; the distribution implements the model and the executors that interpret those payloads.
 
 ## Rules
 
@@ -137,7 +137,7 @@ The event values are `PipelineStarted`, `StepStarted`, `StepFinished`, `StepLogg
 - A declaration has no key; a symbol carries key, kind, value and references.
 - A reference is `SymbolRef(language, key)`. Role types wrap it; a bare string never stands for a cross-symbol reference.
 - A field declares a value type, not absence. Source access is nullable and computed access follows the selection.
-- An instruction kind is exact. The kernel does not parse a payload or infer a kind from a name.
+- An instruction kind is exact. Easpel does not parse a payload or infer a kind from a name.
 - A `Step` owns one `Instruction`; a step id is `(component, name)` with no version segment.
 - An opening identity includes its direction. An input and an output with the same name on one step are distinct openings.
 - Plan wiring is resolved before execution. An unresolved input or output is refused rather than discovered by an executor.
@@ -146,13 +146,13 @@ The event values are `PipelineStarted`, `StepStarted`, `StepFinished`, `StepLogg
 
 ## Limits
 
-- The kernel model carries no graph, node, edge, binding, source relation, derived relation or asset meaning. Those are distribution types.
+- The Easpel model carries no graph, node, edge, binding, source relation, derived relation or asset meaning. Those are distribution types.
 - There is no schema version, migration path or compatibility negotiation. A change to a model value is a model change.
-- The kernel does not validate that a payload matches an engine's expectations; the executor that claims the kind does.
-- `WorkflowReport.provenance` is free-form. The kernel preserves it and assigns it no structure.
-- Role refs and their documents are distribution contracts; the kernel defines only `SymbolRef`.
-- The kernel model does not carry acquisition settings, storage layout or scheduling policy. A plan states structure, not how a deployment runs it.
+- Easpel does not validate that a payload matches an engine's expectations; the executor that claims the kind does.
+- `WorkflowReport.provenance` is free-form. Easpel preserves it and assigns it no structure.
+- Role refs and their documents are distribution contracts; Easpel defines only `SymbolRef`.
+- The Easpel model does not carry acquisition settings, storage layout or scheduling policy. A plan states structure, not how a deployment runs it.
 
 ## Next
 
-[Kernel boundaries](/appendix/kernel/boundaries) — the three verbs, the dependency spine and the tests that guard them.
+[Easpel boundaries](/appendix/kernel/boundaries) — the three verbs, the dependency spine and the tests that guard them.

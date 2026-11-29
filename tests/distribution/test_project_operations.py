@@ -10,7 +10,7 @@ from pathlib import Path
 import duckdb
 from sqlglot import exp
 
-from kg_build_system import (
+from ekatlas import (
     BOOL,
     Definition,
     Field,
@@ -24,27 +24,27 @@ from kg_build_system import (
     field,
     value_expression,
 )
-from kg_build_system.distribution.interpreter.service.internal import (
+from ekatlas.distribution.interpreter.service.internal import (
     BlueprintLinker, blueprint_from_document, blueprint_to_document,
     blueprint_to_source,
 )
-from kg_build_system.distribution.languages.expressions import (
+from ekatlas.distribution.languages.expressions import (
     DEFAULT_OPERATIONS,
     ArgumentSpec,
     Operation,
     OperationSpec,
     RowEffectSpec,
 )
-from kg_build_system.distribution.languages.expressions.model.internal import (
+from ekatlas.distribution.languages.expressions.model.internal import (
     OperationExpressionDTO,
 )
-from kg_build_system.distribution.languages.expressions.service.internal import (
+from ekatlas.distribution.languages.expressions.service.internal import (
     ExpressionsLanguage,
     as_expression,
     expression_dto,
 )
-from kg_build_system.distribution.modules.duckdb import DuckDbInstructionEmitter
-from kg_build_system.kernel import INT, Key, STR, SymbolContext
+from ekatlas.distribution.modules.duckdb import DuckDbInstructionEmitter
+from ekatlas.kernel import INT, Key, STR, SymbolContext
 from tests.distribution.support import TestEstate
 
 

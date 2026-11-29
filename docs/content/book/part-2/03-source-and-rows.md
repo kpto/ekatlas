@@ -39,7 +39,7 @@ concrete asset subclasses `Asset` and assigns `options = AssetOptions(...)`:
 ```python
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetLayout, AssetOptions, AssetProfile, Omitted,
 )
 
@@ -145,7 +145,7 @@ not in a build script.
 A `SourceRelationGroup` records the catalog of relations that belong together:
 
 ```python
-from kg_build_system import SourceRelationGroup, SourceRelationGroupOptions
+from ekatlas import SourceRelationGroup, SourceRelationGroupOptions
 
 from reference_project.relation.source.estate.equipment import EquipmentSourceRelation
 from reference_project.relation.source.estate.sites import SitesSourceRelation
@@ -187,7 +187,7 @@ absent: a definition without a meaning, or a meaning without a definition, is no
 contract this framework publishes.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, Field, Limitation, Meaning, Omitted,
     Purpose, SourceRelation, SourceRelationOptions, field,
 )
@@ -272,7 +272,7 @@ A relation contract describes the row. A `FieldDefinition` describes one value i
 it:
 
 ```python
-from kg_build_system import Field, FieldDefinition, Omitted, SourceRelation, field
+from ekatlas import Field, FieldDefinition, Omitted, SourceRelation, field
 
 from reference_project.asset.estate import Estate
 
@@ -336,7 +336,7 @@ separate mapping document, no column list in options, and no dictionary that map
 names to types: the class body is the row, and every field is a typed column.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Array, Field, Nullable, Omitted, SourceRelation, SourceRelationOptions,
     Struct, field,
 )

@@ -10,10 +10,10 @@ order: 10
 status: normative
 verified: '2026-11-15'
 sources:
-- kg_build_system/distribution/languages/asset/model/public/options.py
-- kg_build_system/distribution/languages/asset/model/public/declarations.py
-- kg_build_system/distribution/languages/asset/service/_private/declarations.py
-- kg_build_system/distribution/modules/duckdb/service/public/planner.py
+- ekatlas/distribution/languages/asset/model/public/options.py
+- ekatlas/distribution/languages/asset/model/public/declarations.py
+- ekatlas/distribution/languages/asset/service/_private/declarations.py
+- ekatlas/distribution/modules/duckdb/service/public/planner.py
 - docs/content/book/part-2/03-source-and-rows.md
 generated: true
 ---

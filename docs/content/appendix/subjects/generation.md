@@ -10,11 +10,11 @@ order: 80
 status: normative
 verified: '2026-11-10'
 sources:
-- kg_build_system/generation/code_generation/model/public/options.py
-- kg_build_system/generation/code_generation/service/_private/discovery.py
-- kg_build_system/generation/code_generation/service/_private/engine.py
-- kg_build_system/generation/code_generation/model/internal/providers.py
-- kg_build_system/generation/code_generation/service/_private/builtins/provider.py
+- ekatlas/generation/code_generation/model/public/options.py
+- ekatlas/generation/code_generation/service/_private/discovery.py
+- ekatlas/generation/code_generation/service/_private/engine.py
+- ekatlas/generation/code_generation/model/internal/providers.py
+- ekatlas/generation/code_generation/service/_private/builtins/provider.py
 generated: true
 ---
 

@@ -7,11 +7,11 @@ order: 90
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/languages/expressions/model/public/selection.py
-  - kg_build_system/distribution/languages/expressions/model/public/selections/effects.py
-  - kg_build_system/distribution/languages/expressions/service/public/expression.py
-  - kg_build_system/distribution/languages/expressions/service/public/boolean.py
-  - kg_build_system/distribution/languages/expressions/service/_private/selections.py
+  - ekatlas/distribution/languages/expressions/model/public/selection.py
+  - ekatlas/distribution/languages/expressions/model/public/selections/effects.py
+  - ekatlas/distribution/languages/expressions/service/public/expression.py
+  - ekatlas/distribution/languages/expressions/service/public/boolean.py
+  - ekatlas/distribution/languages/expressions/service/_private/selections.py
 ---
 
 ## Surface
@@ -39,7 +39,7 @@ Canonical types such as `STR`, `INT`, `NullableType` and `ArrayType` are on [Typ
 A project can add a value operation without editing the framework. The operation is one `OperationSpec` plus a typed `Operation` handle:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     INT, STR, ArgumentSpec, Operation, OperationSpec, Selection,
 )
 
@@ -64,8 +64,8 @@ row.condition_rating.alter_rows().drop_null().custom_op(severity_rank)
 The language publishes the spec and the engine supplies the emitter. Compose both in the project's manifest:
 
 ```python
-from kg_build_system import DEFAULT_OPERATIONS, default_languages, default_toolchain
-from kg_build_system.distribution import (
+from ekatlas import DEFAULT_OPERATIONS, default_languages, default_toolchain
+from ekatlas.distribution import (
     DuckDbInstructionEmitter, DuckDbSqlEmitter, ExpressionsLanguage,
 )
 
@@ -110,7 +110,7 @@ A field declaration names a value type, never `T | None`. Presence is decided by
 | `ComputedStruct` member | `computed_field(Selection[Nullable[T]])` | `Selection[Nullable[T]]`, composed with the carrier |
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Array, DerivedRelation, Field, Nullable, Omitted, SourceRelation,
     SourceRelationOptions, Struct, computed_field, field,
 )
@@ -390,8 +390,8 @@ def value_expression(
 | `None` | Refused unless `logical_type` is nullable |
 
 ```python
-from kg_build_system import value_expression
-from kg_build_system import ArrayType, INT, NullableType, STR
+from ekatlas import value_expression
+from ekatlas import ArrayType, INT, NullableType, STR
 
 prefix = value_expression("site::")
 nothing = value_expression(None, logical_type=NullableType(STR))
@@ -426,7 +426,7 @@ all_of(*predicates: Selection[bool]) -> Selection[bool]
 | `all_of()` | `True` | True only if every predicate is true |
 
 ```python
-from kg_build_system import any_of
+from ekatlas import any_of
 
 active_sites = SiteSourceRelation.row_source().where(
     lambda site: any_of(

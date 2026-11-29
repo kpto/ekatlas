@@ -12,7 +12,7 @@ import {
   Panel,
   PanelHeader,
   RowButton,
-} from "@kbs/design";
+} from "@ekatlas/design";
 
 import { ConceptMark, ConceptPill, CONCEPTS, conceptFor } from "./concepts";
 import { EventDetailDialog, type Detail } from "./EventDetail";
@@ -337,7 +337,7 @@ export default function ConsolePage() {
     <div className={styles.app}>
       <aside className={styles.rail}>
         <div className={styles.brand}>
-          <Label>kbs</Label>
+          <Label>ekatlas</Label>
           <strong>console</strong>
         </div>
         <nav className={styles.nav} aria-label="Console views">
@@ -405,7 +405,7 @@ export default function ConsolePage() {
               <div className={styles.notice}>
                 <Hint>{error}</Hint>
                 <Hint>
-                  Serve the console with <code>kbs console --project .</code>
+                  Serve the console with <code>Easpel Knowledge Atlas console --project .</code>
                 </Hint>
                 <Control type="button" onClick={() => window.location.reload()}>
                   Retry

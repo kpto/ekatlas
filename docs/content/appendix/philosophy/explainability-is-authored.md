@@ -45,7 +45,7 @@ The last row is the important one. A project can publish topology, relations and
 The reference project has topology, properties, templates, categories and annotations, but no `Graph`. It compiles and publishes records; its purpose is not in the artifact. Add the root:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Graph, GraphOptions, Limitation, Meaning, Purpose,
 )
 

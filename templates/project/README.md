@@ -1,4 +1,4 @@
-# A kg-build-system project
+# An Easpel Knowledge Atlas project
 
 **BLUF:** This project starts from an empty graph and an unanswered design
 record. `uv run pytest` is red on purpose: two tests name the answers you owe
@@ -35,10 +35,10 @@ run; answer them.
 4. Run `uv run pytest` and `uv run pyright`. Then read the model as a stranger:
 
    ```console
-   uv run kbs check --project project       # print the authored argument
-   uv run kbs blueprint --project project   # build the semantic model
-   uv run kbs workflow --project project    # compile the plan
-   uv run kbs run --project project         # compile and execute
+   uv run ekatlas check --project project       # print the authored argument
+   uv run ekatlas blueprint --project project   # build the semantic model
+   uv run ekatlas workflow --project project    # compile the plan
+   uv run ekatlas run --project project         # compile and execute
    ```
 
 A project with no derived relation, stage, adapter or operation is valid when
@@ -58,7 +58,7 @@ project/                 the package; the declaration tree
   modules/               project-local planners, executors, adapters and emitters
   manifest.py            the blueprint and workflow declarations
 tests/                   the philosophy gate and the build smoke test
-iteration/                  the event ledger written by the kbs nouns
+iteration/                  the event ledger written by the ekatlas nouns
 ```
 
 Each directory has a `README.md` directive. The key words MUST, MUST NOT, SHOULD,
@@ -66,12 +66,12 @@ SHOULD NOT and MAY in those directives are used as defined in RFC 2119.
 
 ## A worked example
 
-`kbs init --fixture <dir>` writes the conformance example: a complete small
+`ekatlas init --fixture <dir>` writes the conformance example: a complete small
 project with records, relations, bindings, an adapter, a value operation and a
 relation operation. Use it to see a worked shape:
 
 ```console
-kbs init --fixture ../example
+ekatlas init --fixture ../example
 cd ../example && uv run pytest
 ```
 
@@ -85,10 +85,10 @@ not to supply an answer.
 findings, proposals, revisions and evaluation runs with the iteration nouns:
 
 ```console
-kbs finding add --project . --observation "…"
-kbs proposal create --project . --subject edge:associated_with --rationale "…"
-kbs revision record --project . --based-proposal P-1 --message "…"
-kbs evaluation run --project . --revision B-1
+ekatlas finding add --project . --observation "…"
+ekatlas proposal create --project . --subject edge:associated_with --rationale "…"
+ekatlas revision record --project . --based-proposal P-1 --message "…"
+ekatlas evaluation run --project . --revision B-1
 ```
 
 A revision names the proposals it implements; a proposal names the revision it is

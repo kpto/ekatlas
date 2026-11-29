@@ -1,6 +1,6 @@
 ---
 title: Glossary
-summary: Terms that look alike in kg-build-system, and the distinction that changes a decision.
+summary: Terms that look alike in Easpel Knowledge Atlas, and the distinction that changes a decision.
 section: reference
 order: 50
 status: normative
@@ -8,9 +8,9 @@ verified: 2026-11-10
 sources:
   - docs/content/appendix/developer/system-design.md
   - docs/content/appendix/reference/glossary.md
-  - kg_build_system/kernel/model/public/workflow.py
-  - kg_build_system/distribution/languages/
-  - kg_build_system/distribution/modules/
+  - ekatlas/kernel/model/public/workflow.py
+  - ekatlas/distribution/languages/
+  - ekatlas/distribution/modules/
 ---
 
 Many names in the framework are adjacent, not synonymous. The table gives the one-line distinction; follow the links for the document shape or the stage where the term does its work.

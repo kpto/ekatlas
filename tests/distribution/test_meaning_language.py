@@ -4,33 +4,33 @@ import ast
 import dataclasses
 import unittest
 
-import kg_build_system.distribution.languages.meaning as meaning_language
-import kg_build_system.distribution.languages.meaning.model.internal.dto as meaning_dto_module
-from kg_build_system.distribution.languages.meaning import (
+import ekatlas.distribution.languages.meaning as meaning_language
+import ekatlas.distribution.languages.meaning.model.internal.dto as meaning_dto_module
+from ekatlas.distribution.languages.meaning import (
     Claim,
     Limitation,
     Purpose,
     Meaning,
 )
-from kg_build_system.distribution.languages.meaning.model.internal import (
+from ekatlas.distribution.languages.meaning.model.internal import (
     ClaimDTO,
     LimitationDTO,
     PurposeDTO,
     MeaningDTO,
 )
-from kg_build_system.distribution.languages.meaning.model.internal.dto import (
+from ekatlas.distribution.languages.meaning.model.internal.dto import (
     ClaimDTO as DirectClaimDTO,
 )
-from kg_build_system.distribution.languages.meaning.model.public import (
+from ekatlas.distribution.languages.meaning.model.public import (
     Claim as DirectClaim,
 )
-from kg_build_system.distribution.languages.meaning.service.internal import (
+from ekatlas.distribution.languages.meaning.service.internal import (
     render_meaning,
     render_meaning_expression,
     meaning_from_document,
     meaning_to_document,
 )
-from kg_build_system.kernel import SourceFragment
+from ekatlas.kernel import SourceFragment
 
 
 def _purpose() -> Purpose:
@@ -274,7 +274,7 @@ class SourceRenderingTests(unittest.TestCase):
         self.assertEqual(
             fragment.imports,
             (
-                "from kg_build_system import Claim, Limitation, Purpose, "
+                "from ekatlas import Claim, Limitation, Purpose, "
                 "Meaning",
             ),
         )
@@ -295,7 +295,7 @@ class SourceRenderingTests(unittest.TestCase):
             render_meaning(
                 Meaning(claims=(Claim("A claim."),)),
             ).imports,
-            ("from kg_build_system import Claim, Meaning",),
+            ("from ekatlas import Claim, Meaning",),
         )
 
     def test_a_dto_renders_to_the_same_source_as_its_model(self) -> None:

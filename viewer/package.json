@@ -1,5 +1,5 @@
 {
-  "name": "kg-build-system-viewer-workspace",
+  "name": "ekatlas-viewer-workspace",
   "private": true,
   "version": "0.1.0",
   "workspaces": [

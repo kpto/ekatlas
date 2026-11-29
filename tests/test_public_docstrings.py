@@ -4,35 +4,35 @@ import inspect
 import unittest
 from importlib import import_module
 
-import kg_build_system
+import ekatlas
 
 
 PACKAGES = (
-    "kg_build_system.kernel",
-    "kg_build_system.distribution",
-    "kg_build_system.distribution.languages.annotations",
-    "kg_build_system.distribution.languages.asset",
-    "kg_build_system.distribution.languages.expressions",
-    "kg_build_system.distribution.languages.data",
-    "kg_build_system.distribution.languages.topology",
-    "kg_build_system.distribution.languages.binding",
-    "kg_build_system.distribution.interpreter",
-    "kg_build_system.distribution.modules.core",
-    "kg_build_system.distribution.modules.core.row_source",
-    "kg_build_system.distribution.modules.core.derived_relation",
-    "kg_build_system.distribution.modules.core.binding",
-    "kg_build_system.distribution.modules.core.records",
-    "kg_build_system.distribution.modules.deduplication",
-    "kg_build_system.distribution.modules.merging",
-    "kg_build_system.distribution.modules.conflict_validation",
-    "kg_build_system.distribution.modules.runtime",
-    "kg_build_system.distribution.modules.duckdb",
-    "kg_build_system.distribution.modules.python",
-    "kg_build_system.distribution.modules.file",
-    "kg_build_system.distribution.modules.meta_graph",
-    "kg_build_system.distribution.modules.neo4j",
-    "kg_build_system.generation.code_generation",
-    "kg_build_system.cli",
+    "ekatlas.kernel",
+    "ekatlas.distribution",
+    "ekatlas.distribution.languages.annotations",
+    "ekatlas.distribution.languages.asset",
+    "ekatlas.distribution.languages.expressions",
+    "ekatlas.distribution.languages.data",
+    "ekatlas.distribution.languages.topology",
+    "ekatlas.distribution.languages.binding",
+    "ekatlas.distribution.interpreter",
+    "ekatlas.distribution.modules.core",
+    "ekatlas.distribution.modules.core.row_source",
+    "ekatlas.distribution.modules.core.derived_relation",
+    "ekatlas.distribution.modules.core.binding",
+    "ekatlas.distribution.modules.core.records",
+    "ekatlas.distribution.modules.deduplication",
+    "ekatlas.distribution.modules.merging",
+    "ekatlas.distribution.modules.conflict_validation",
+    "ekatlas.distribution.modules.runtime",
+    "ekatlas.distribution.modules.duckdb",
+    "ekatlas.distribution.modules.python",
+    "ekatlas.distribution.modules.file",
+    "ekatlas.distribution.modules.meta_graph",
+    "ekatlas.distribution.modules.neo4j",
+    "ekatlas.generation.code_generation",
+    "ekatlas.cli",
 )
 PUBLIC_SURFACES = ("model.public", "service.public")
 INTERNAL_SURFACES = ("model.internal", "service.internal")
@@ -41,11 +41,11 @@ INTERNAL_SURFACES = ("model.internal", "service.internal")
 # the check for every public function.
 KNOWN_MISSING_FUNCTION_EXAMPLES = {
     (
-        "kg_build_system.distribution.languages.data.model.public.declarations",
+        "ekatlas.distribution.languages.data.model.public.declarations",
         "is_concrete_source_relation",
     ),
     (
-        "kg_build_system.distribution.languages.data.model.public.declarations",
+        "ekatlas.distribution.languages.data.model.public.declarations",
         "is_source_relation_group",
     ),
 }
@@ -53,13 +53,13 @@ KNOWN_MISSING_FUNCTION_EXAMPLES = {
 # defects; the exception names the exact method rather than the whole class.
 KNOWN_MISSING_METHOD_EXAMPLES = {
     (
-        "kg_build_system.distribution.languages.expressions.model.public.selections.value",
+        "ekatlas.distribution.languages.expressions.model.public.selections.value",
         "ValueSelection",
         "require_expression",
     ),
     *{
         (
-            "kg_build_system.distribution.modules.duckdb.model.public.relations",
+            "ekatlas.distribution.modules.duckdb.model.public.relations",
             "RelationQueryResult",
             method,
         )
@@ -67,7 +67,7 @@ KNOWN_MISSING_METHOD_EXAMPLES = {
     },
     *{
         (
-            "kg_build_system.distribution.service.internal.relations",
+            "ekatlas.distribution.service.internal.relations",
             "RelationService",
             method,
         )
@@ -78,7 +78,7 @@ KNOWN_MISSING_METHOD_EXAMPLES = {
     },
     *{
         (
-            "kg_build_system.distribution.modules.duckdb.service._private.emitters.emitter",
+            "ekatlas.distribution.modules.duckdb.service._private.emitters.emitter",
             "DuckDbInstructionEmitter",
             method,
         )
@@ -89,13 +89,13 @@ KNOWN_MISSING_METHOD_EXAMPLES = {
         )
     },
     (
-        "kg_build_system.distribution.modules.duckdb.service._private.emitters.instruction",
+        "ekatlas.distribution.modules.duckdb.service._private.emitters.instruction",
         "DuckDbSqlEmitter",
         "emit",
     ),
     *{
         (
-            "kg_build_system.distribution.modules.duckdb.service._private.emitters.protocols",
+            "ekatlas.distribution.modules.duckdb.service._private.emitters.protocols",
             class_name,
             method,
         )
@@ -111,7 +111,7 @@ KNOWN_MISSING_METHOD_EXAMPLES = {
     },
     *{
         (
-            "kg_build_system.distribution.modules.runtime.model.public.services",
+            "ekatlas.distribution.modules.runtime.model.public.services",
             class_name,
             method,
         )
@@ -130,12 +130,12 @@ KNOWN_MISSING_METHOD_EXAMPLES = {
         for method in methods
     },
     (
-        "kg_build_system.distribution.modules.runtime.service._private.storage.credentials",
+        "ekatlas.distribution.modules.runtime.service._private.storage.credentials",
         "MappingCredentialResolver",
         "resolve",
     ),
     (
-        "kg_build_system.distribution.modules.runtime.service._private.storage.working",
+        "ekatlas.distribution.modules.runtime.service._private.storage.working",
         "LocalWorkingStorage",
         "child",
     ),
@@ -153,7 +153,7 @@ def _accepted_owner(value: object, package: str) -> bool:
     owner = getattr(value, "__module__", "")
     if not isinstance(owner, str):
         return False
-    if package == "kg_build_system.distribution":
+    if package == "ekatlas.distribution":
         return owner == package or (
             owner.startswith(f"{package}.")
             and "._private" not in owner
@@ -263,20 +263,20 @@ class PublicDocstringTests(unittest.TestCase):
                         )
 
     def test_top_level_functions_are_callable(self) -> None:
-        for name in kg_build_system.__all__:
-            value = getattr(kg_build_system, name)
+        for name in ekatlas.__all__:
+            value = getattr(ekatlas, name)
             if inspect.isfunction(value):
                 self.assertTrue(callable(value))
 
     def test_top_level_entry_points_are_wrappers(self) -> None:
         expected = {
-            "create_blueprint": "kg_build_system.api",
-            "compile": "kg_build_system.api",
-            "execute": "kg_build_system.api",
+            "create_blueprint": "ekatlas.api",
+            "compile": "ekatlas.api",
+            "execute": "ekatlas.api",
         }
         for name, module in expected.items():
             with self.subTest(name=name):
-                self.assertEqual(getattr(kg_build_system, name).__module__, module)
+                self.assertEqual(getattr(ekatlas, name).__module__, module)
 
 
 if __name__ == "__main__":

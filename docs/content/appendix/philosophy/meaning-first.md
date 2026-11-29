@@ -45,7 +45,7 @@ The order is not a workflow rule for the compiler; it is a rule for the author. 
 A source-shaped relation:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Field, Omitted, SourceRelation, SourceRelationOptions, field,
 )
 
@@ -62,7 +62,7 @@ class Row1(SourceRelation[Estate]):
 The same source, designed:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, Field, FieldDefinition, Graph, GraphOptions,
     Meaning, Node, NodeOptions, Omitted, PropertySlot, Purpose,
     SourceRelation, SourceRelationOptions, field, property,

@@ -10,11 +10,11 @@ order: 70
 status: normative
 verified: '2026-11-15'
 sources:
-- kg_build_system/distribution/languages/meaning/model/public/units.py
-- kg_build_system/distribution/languages/graph/model/public/options.py
-- kg_build_system/distribution/languages/graph/model/public/declarations.py
-- kg_build_system/distribution/languages/annotations/model/public/labels.py
-- kg_build_system/distribution/interpreter/model/public/graph_blueprint.py
+- ekatlas/distribution/languages/meaning/model/public/units.py
+- ekatlas/distribution/languages/graph/model/public/options.py
+- ekatlas/distribution/languages/graph/model/public/declarations.py
+- ekatlas/distribution/languages/annotations/model/public/labels.py
+- ekatlas/distribution/interpreter/model/public/graph_blueprint.py
 generated: true
 ---
 

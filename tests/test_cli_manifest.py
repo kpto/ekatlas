@@ -7,10 +7,10 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from kg_build_system import Blueprint, Workflow, default_toolchain
-from kg_build_system.cli import main
-from kg_build_system.cli.service._private.manifest_command import read_manifest
-from kg_build_system.distribution.interpreter.service._private.discovery import (
+from ekatlas import Blueprint, Workflow, default_toolchain
+from ekatlas.cli import main
+from ekatlas.cli.service._private.manifest_command import read_manifest
+from ekatlas.distribution.interpreter.service._private.discovery import (
     namespace_modules,
 )
 
@@ -45,7 +45,7 @@ class ManifestValueTests(unittest.TestCase):
             _write_manifest(
                 root,
                 "from pathlib import Path\n"
-                "from kg_build_system import Blueprint, Workflow\n"
+                "from ekatlas import Blueprint, Workflow\n"
                 "composition = Blueprint(namespace_path=Path(__file__).parent)\n"
                 "build = Workflow(blueprint=composition)\n",
             )
@@ -61,7 +61,7 @@ class ManifestValueTests(unittest.TestCase):
             _write_manifest(
                 root,
                 "from pathlib import Path\n"
-                "from kg_build_system import Blueprint\n"
+                "from ekatlas import Blueprint\n"
                 "first = Blueprint(namespace_path=Path(__file__).parent)\n"
                 "second = Blueprint(namespace_path=Path(__file__).parent)\n",
             )
@@ -75,7 +75,7 @@ class ManifestValueTests(unittest.TestCase):
             _write_manifest(
                 root,
                 "from pathlib import Path\n"
-                "from kg_build_system import Blueprint, Workflow\n"
+                "from ekatlas import Blueprint, Workflow\n"
                 "build = Workflow(\n"
                 "    blueprint=Blueprint(namespace_path=Path(__file__).parent)\n"
                 ")\n",
@@ -141,7 +141,7 @@ class ManifestCommandTests(unittest.TestCase):
             _write_manifest(
                 root,
                 "from pathlib import Path\n"
-                "from kg_build_system import Blueprint, Workflow\n"
+                "from ekatlas import Blueprint, Workflow\n"
                 "composition = Blueprint(namespace_path=Path(__file__).parent)\n"
                 "build = Workflow(blueprint=composition, planners=(object(),))\n",
             )

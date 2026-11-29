@@ -34,7 +34,7 @@ family. A category is graph-visible and never a binding target; a template is an
 inert mixin.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     AbstractNode, Claim, Meaning, Node, NodeOptions, PropertySlot, Purpose,
     property,
 )

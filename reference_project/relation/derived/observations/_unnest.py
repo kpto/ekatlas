@@ -1,6 +1,6 @@
 """Expand the observations nested under each defect row."""
 
-from kg_build_system import (
+from ekatlas import (
     Definition,
     Omitted,
     Stage,

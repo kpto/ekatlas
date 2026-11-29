@@ -6,9 +6,9 @@ order: 20
 status: normative
 verified: 2026-11-15
 sources:
-  - kg_build_system/kernel/model/public/symbol.py
-  - kg_build_system/kernel/service/public/pipeline.py
-  - kg_build_system/distribution/interpreter/
+  - ekatlas/kernel/model/public/symbol.py
+  - ekatlas/kernel/service/public/pipeline.py
+  - ekatlas/distribution/interpreter/
   - docs/content/appendix/developer/system-design.md
   - tests/kernel/test_toolchain_flow.py
 subject: architecture
@@ -16,7 +16,7 @@ perspective: review
 ---
 
 <!-- BEGIN GENERATED:views -->
-<div class="kb-views"><span class="kb-views-subject">Kernel, distribution and contracts</span><a href="/appendix/subjects/architecture">Overview</a><a href="/book/part-4/03-architecture-and-tests">Guide</a><a href="/appendix/spec/architecture">Spec</a><a href="/appendix/reference/api">API</a><a href="/appendix/philosophy/review-top-down">Philosophy</a><a href="/appendix/review/architecture" class="active">Review</a></div>
+<div class="kb-views"><span class="kb-views-subject">Easpel, distribution and contracts</span><a href="/appendix/subjects/architecture">Overview</a><a href="/book/part-4/03-architecture-and-tests">Guide</a><a href="/appendix/spec/architecture">Spec</a><a href="/appendix/reference/api">API</a><a href="/appendix/philosophy/review-top-down">Philosophy</a><a href="/appendix/review/architecture" class="active">Review</a></div>
 <!-- END GENERATED:views -->
 
 > [!lede]
@@ -38,7 +38,7 @@ The architecture says where code belongs; the contracts say what a change must n
 | --- | --- | --- | --- |
 | 1 | Build links declarations, compile plans, execute runs. `compile` never builds; `execute` never plans. | `tests/kernel/test_toolchain_flow.py`; compile of an unbuilt model is refused, and an executor receives a plan, not a namespace. | [Pipeline](/book/part-3/02-planning) |
 | 2 | A declaration has no key; `compute_key` derives it. A symbol carries key, kind, value and references. | `tests/kernel/test_kernel.py`; a duplicate key is refused and `Declaration` has no key field. | [Link](/book/part-3/01-linking-and-blueprint) |
-| 3 | The linker owns roots, closure and order; the kernel does not. | `tests/distribution/test_blueprint_linker.py`; an unknown ref is refused and a reference cycle fails ordering. | [Link](/book/part-3/01-linking-and-blueprint) |
+| 3 | The linker owns roots, closure and order; Easpel does not. | `tests/distribution/test_blueprint_linker.py`; an unknown ref is refused and a reference cycle fails ordering. | [Link](/book/part-3/01-linking-and-blueprint) |
 | 4 | The blueprint is the semantic model; the symbol graph is linker IR. | `tests/distribution/test_blueprint_dto.py`; a symbol ID or Python path in the blueprint is refused. | [Blueprint](/book/part-3/01-linking-and-blueprint) |
 | 5 | Cross-symbol fields are role-typed refs, never bare strings. | `tests/distribution/test_typed_refs.py`; a string where `NodeRef`, `FieldRef` or `PropertyRef` is required is a type error. | [Blueprint](/book/part-3/01-linking-and-blueprint) |
 | 6 | `Selection[T]` is the only authoring value. `Field[T]` never declares absence; the owner supplies nullability. | `tests/test_authoring_api.py`, `tests/typecheck/authoring.py`; an optional-union annotation on `Field` is a static type error. | [Data](/book/part-2/03-source-and-rows) |
@@ -62,7 +62,7 @@ Artifacts that cross a boundary are documents before they are objects. Their sha
 
 ## Limits
 
-- The table describes the default distribution. A custom language or executor inherits these contracts only by using kernel types and the same refusals.
+- The table describes the default distribution. A custom language or executor inherits these contracts only by using Easpel types and the same refusals.
 - A test proves a refusal exists, not that its message explains it.
 - Data quality, planner performance and target behaviour are module limits, not pipeline contracts.
 - A plan is ephemeral. There is no schema version, no compatibility negotiation and no migration path; recompile against the current model.

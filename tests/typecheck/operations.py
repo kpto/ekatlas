@@ -4,21 +4,21 @@ from __future__ import annotations
 
 from typing import assert_type
 
-from kg_build_system import Omitted
-from kg_build_system.distribution.languages.data.model.public import (
+from ekatlas import Omitted
+from ekatlas.distribution.languages.data.model.public import (
     Field,
     SourceRelation,
 )
-from kg_build_system.distribution.languages.data.service.public import field
-from kg_build_system.distribution.languages.expressions.model.public import (
+from ekatlas.distribution.languages.data.service.public import field
+from ekatlas.distribution.languages.expressions.model.public import (
     Selection,
 )
-from kg_build_system.distribution.languages.expressions.service.public import (
+from ekatlas.distribution.languages.expressions.service.public import (
     ArgumentSpec,
     Operation,
     OperationSpec,
 )
-from kg_build_system.kernel import INT, STR, Nullable
+from ekatlas.kernel import INT, STR, Nullable
 from tests.distribution.support import TestEstate
 
 

@@ -1,6 +1,6 @@
 ---
 title: "19. The default distribution"
-summary: "The shipped graph system is one composition of the kernel protocols; its defaults are replaceable choices, while graph meaning stays a model rule."
+summary: "The shipped graph system is one composition of the Easpel protocols; its defaults are replaceable choices, while graph meaning stays a model rule."
 section: book
 perspective: book
 part: IV
@@ -9,25 +9,25 @@ order: 42
 status: normative
 verified: 2026-11-11
 sources:
-  - kg_build_system/api.py
-  - kg_build_system/distribution/implementations.py
-  - kg_build_system/distribution/service/internal/emission.py
+  - ekatlas/api.py
+  - ekatlas/distribution/implementations.py
+  - ekatlas/distribution/service/internal/emission.py
   - tests/test_reference_build.py
 ---
 
 ## One composition, not the edge of the world
 
-A graph author meets the distribution before meeting the kernel. `SourceRelation`, `DerivedRelation`, `Field`, `Node`, `Edge`, `Meaning`, `create_blueprint`, `compile` and `execute` come from the graph system. A first build can run end to end without naming a protocol, a toolchain or an instruction kind. That convenience creates a natural mistake: the shipped graph system looks like the framework itself, and a capability it lacks looks like a capability the framework cannot express.
+A graph author meets the distribution before meeting Easpel. `SourceRelation`, `DerivedRelation`, `Field`, `Node`, `Edge`, `Meaning`, `create_blueprint`, `compile` and `execute` come from the graph system. A first build can run end to end without naming a protocol, a toolchain or an instruction kind. That convenience creates a natural mistake: the shipped graph system looks like the framework itself, and a capability it lacks looks like a capability the framework cannot express.
 
-The mistake is worth stating plainly because Part IV argues against it. The default distribution is one composition of the kernel protocols. It contains the graph languages, the blueprint and its interpreter, the core planners, the DuckDB source planner and emitter, the file, meta-graph and Neo4j targets, the generation frontend and the CLI. Those are the parts a project uses on the first day. They are also the parts a project can replace, one object at a time, while keeping the rest of the build.
+The mistake is worth stating plainly because Part IV argues against it. The default distribution is one composition of the Easpel protocols. It contains the graph languages, the blueprint and its interpreter, the core planners, the DuckDB source planner and emitter, the file, meta-graph and Neo4j targets, the generation frontend and the CLI. Those are the parts a project uses on the first day. They are also the parts a project can replace, one object at a time, while keeping the rest of the build.
 
-The qualification is equally important. For a graph build, the distribution is not optional. A custom language can run on the kernel alone; nodes, edges, bindings and a blueprint cannot. The default distribution is replaceable as a composition and required as the graph meaning root. Both statements hold because they answer different questions: one asks which implementation supplies a protocol, the other asks what a graph means.
+The qualification is equally important. For a graph build, the distribution is not optional. A custom language can run on Easpel alone; nodes, edges, bindings and a blueprint cannot. The default distribution is replaceable as a composition and required as the graph meaning root. Both statements hold because they answer different questions: one asks which implementation supplies a protocol, the other asks what a graph means.
 
 ## The languages and the blueprint
 
-The distribution owns eight language packages, but they do not all plug into the kernel in the same way. Six are kernel languages with a `Language` adapter. Two are value languages read inside the declarations of the others.
+The distribution owns eight language packages, but they do not all plug into Easpel in the same way. Six are Easpel languages with a `Language` adapter. Two are value languages read inside the declarations of the others.
 
-| Language | Role | Kernel adapter |
+| Language | Role | Easpel adapter |
 | --- | --- | --- |
 | `expressions` | Inline value expressions and their typed leaves. | `ExpressionsLanguage` |
 | `asset` | One logical source unit and its descriptive layout. | `AssetLanguage` |
@@ -40,7 +40,7 @@ The distribution owns eight language packages, but they do not all plug into the
 
 The first six produce symbols. The last two supply values that other declarations carry: an annotation on a field, a meaning value on a node or edge, the purpose of the graph. Treating them as separate adapters would add language objects that produce no symbols of their own. Treating them as mere comments would lose the distinction between a descriptive string and a purpose with a limitation and a contextless claim. They are value languages because their values are embedded in declaration DTOs, not because they are informal.
 
-`BlueprintLinker` is the distribution's `Linker`. It indexes the kernel languages in a fixed order: expressions, asset, data, topology, binding, graph. The first five are required; graph is optional. It selects roots by language, walks the authoring reference closure, transcribes each reachable declaration once and assembles the result into a `GraphBlueprint`. The symbol graph is the linker's working state; the blueprint is the delivered semantic model.
+`BlueprintLinker` is the distribution's `Linker`. It indexes the Easpel languages in a fixed order: expressions, asset, data, topology, binding, graph. The first five are required; graph is optional. It selects roots by language, walks the authoring reference closure, transcribes each reachable declaration once and assembles the result into a `GraphBlueprint`. The symbol graph is the linker's working state; the blueprint is the delivered semantic model.
 
 The blueprint has six fields: graph, data, assets, bindings, operation declarations and an optional graph declaration. It carries nodes, edges, source relations, derived relations, fields, properties, assets and operations as semantic roles, connected by typed refs such as `NodeRef`, `FieldRef` and `PropertyRef`. It does not carry Python paths, declaration expressions or symbol ids. That is the interpreter's contribution: it takes the language DTOs and assembles them into one model without letting the linker's working vocabulary leak into the artifact.
 
@@ -60,9 +60,9 @@ The default toolchain expresses the group rule directly. `default_toolchain` add
 
 DuckDB appears in the default composition in three places: a source planner, an SQL emitter and an executor with a resource provider. The arrangement is more interesting than the product name suggests.
 
-The core planners consume an engine-neutral relation plan and an injected `SqlEmitter`. `DuckDbSqlEmitter` implements that protocol. `SqlEmitter` lives under `kg_build_system/distribution/service/internal/emission.py`; it is a distribution service protocol, not a kernel protocol. Core imports the relation plan and the emitter interface, never the DuckDB module. The kernel never sees SQL, a connection or an engine object.
+The core planners consume an engine-neutral relation plan and an injected `SqlEmitter`. `DuckDbSqlEmitter` implements that protocol. `SqlEmitter` lives under `ekatlas/distribution/service/internal/emission.py`; it is a distribution service protocol, not an Easpel protocol. Core imports the relation plan and the emitter interface, never the DuckDB module. Easpel never sees SQL, a connection or an engine object.
 
-The executor side is equally explicit. `DuckDbExecutor` claims the exact instruction kind for SQL on DuckDB and declares the DuckDB resource it reads. `DuckDbResourceProvider` opens that resource on `PipelineStarted` and disposes it on finish or halt. A second engine implements another `SqlEmitter` and an executor that claims another exact kind, for example `("sql", "other")`. The core planners do not change, the plan vocabulary does not change and the kernel protocol set does not change.
+The executor side is equally explicit. `DuckDbExecutor` claims the exact instruction kind for SQL on DuckDB and declares the DuckDB resource it reads. `DuckDbResourceProvider` opens that resource on `PipelineStarted` and disposes it on finish or halt. A second engine implements another `SqlEmitter` and an executor that claims another exact kind, for example `("sql", "other")`. The core planners do not change, the plan vocabulary does not change and the Easpel protocol set does not change.
 
 This is the concrete meaning of "another storage engine is a composition". The engine boundary has two halves: emission and execution. A new engine must supply both, plus the resource lifecycle and the type mapping. That is real work, not a naming exercise. It is also local work: no graph declaration, blueprint field or core planner needs a new branch.
 
@@ -76,13 +76,13 @@ A target does not build the graph. It publishes openings the graph already produ
 
 The publication model explains why targets compose without touching the core. A `Publication` is an output that is also a final workflow artifact. It is addressable downstream like an output and appears in the report after execution, but it is exempt from the rule that every ordinary output must be read. A graph can therefore publish nodes and edges whether or not a target is present. Adding a target adds a reader, not a new graph shape.
 
-The targets also show the limit of the composition. The file target rewrites its whole file on every run; the Neo4j target is export-only; the meta-graph is a description, not a query surface. Those are current algorithms of the shipped modules, not properties of the kernel. A project that needs an incremental file writer or a live Neo4j connection composes another module with another exact kind.
+The targets also show the limit of the composition. The file target rewrites its whole file on every run; the Neo4j target is export-only; the meta-graph is a description, not a query surface. Those are current algorithms of the shipped modules, not properties of Easpel. A project that needs an incremental file writer or a live Neo4j connection composes another module with another exact kind.
 
 ## Generation and the CLI are not the build
 
 Generation sits upstream of the build. It observes a source, runs a provider and renders declarations. `@asset_generation` is an inert decorator on an `Asset` subclass; it is outside `AssetOptions` and outside the blueprint. The build imports the resulting declarations and never invokes generation. `compile` and `execute` never invoke it either. Generated and handwritten declarations enter the same language, blueprint, plan and execution path.
 
-The CLI reads the project manifest: `kbs blueprint` links declarations, `kbs workflow` compiles the plan, and `kbs run` compiles and executes it. Python callers use `create_blueprint`, `compile` and `execute`. See the [CLI reference](/appendix/reference/cli) for the command options.
+The CLI reads the project manifest: `ekatlas blueprint` links declarations, `ekatlas workflow` compiles the plan, and `ekatlas run` compiles and executes it. Python callers use `create_blueprint`, `compile` and `execute`. See the [CLI reference](/appendix/reference/cli) for the command options.
 
 Keeping generation and the CLI outside the build protects a simple invariant: an execution is a function of a plan and a runtime configuration, not of an edit-time tool or a command-line session. Generation may change the declarations before a build; the CLI may start a build; neither is part of the plan that runs.
 
@@ -108,7 +108,7 @@ The useful review question is not "is this the default?" but "what kind of defau
 
 A replaceable default names the object that replaces it. A current algorithm names the planner or module that carries another method. A model rule names why no composition should carry the alternative. The first two invite a new object; the third invites a model change, which is a different review with a different cost.
 
-Calling the default distribution the framework boundary collapses these rows. Under that mistake, a missing source format looks like a kernel defect, a scalar graph property looks like an arbitrary restriction, and a new engine looks like a fork. The correct reading is narrower and more useful: the kernel defines the jobs, the distribution supplies one set of workers, and the table says which worker can be replaced.
+Calling the default distribution the framework boundary collapses these rows. Under that mistake, a missing source format looks like an Easpel defect, a scalar graph property looks like an arbitrary restriction, and a new engine looks like a fork. The correct reading is narrower and more useful: Easpel defines the jobs, the distribution supplies one set of workers, and the table says which worker can be replaced.
 
 ## The composition root
 
@@ -117,8 +117,8 @@ Calling the default distribution the framework boundary collapses these rows. Un
 `compile` is a pure consumer of a blueprint. It creates one when the caller does not supply it, then asks the toolchain to plan the model. It records the source blueprint document under the plan provenance, so a serialized plan carries the model that produced it. It reads no data and writes no artifact. `execute` takes the plan and an output directory, builds a runtime configuration, writes the plan and report documents and runs the plan.
 
 ```python
-from kg_build_system import compile, execute
-from kg_build_system.distribution import FileConfiguration, FilePlanner
+from ekatlas import compile, execute
+from ekatlas.distribution import FileConfiguration, FilePlanner
 
 plan = compile(
     planners=(FilePlanner(FileConfiguration("graph.jsonl")),),

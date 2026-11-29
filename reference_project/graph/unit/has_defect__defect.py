@@ -1,6 +1,6 @@
 """Unit -[:HAS_DEFECT]-> Defect, from the surveyed element grain."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim, Edge, EdgeLabel, EdgeOptions, Limitation, Meaning, Purpose,
 )
 

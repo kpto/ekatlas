@@ -1,6 +1,6 @@
 # Documentation site
 
-The Quartz site for `kg-build-system`. The content is in [`content/`](content/);
+The Quartz site for Easpel Knowledge Atlas. The content is in [`content/`](content/);
 the specifications, reference and review appendices are part of that content.
 
 ## Serve

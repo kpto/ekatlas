@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from kg_build_system.cli.service._private.serve import open_server
+from ekatlas.cli.service._private.serve import open_server
 
 
 class _Handler(BaseHTTPRequestHandler):

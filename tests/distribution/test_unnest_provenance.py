@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from kg_build_system import (
+from ekatlas import (
     Array,
     Claim,
     Contract,
@@ -23,7 +23,7 @@ from kg_build_system import (
     computed_field,
     field,
 )
-from kg_build_system.distribution.languages.data.service.internal import (
+from ekatlas.distribution.languages.data.service.internal import (
     data_to_document,
     plan_shape_source_name,
     transcribe_data,

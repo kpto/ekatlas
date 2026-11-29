@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from kg_build_system.iteration import (
+from ekatlas.iteration import (
     Beginning,
     EventReference,
     FindingCreated,

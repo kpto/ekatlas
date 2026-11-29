@@ -31,7 +31,7 @@ rule precisely enough to check a change.
 | [C · Developer interfaces](/appendix/developer/index) | What are the internal protocols, DTOs, zones and contract tests? |
 | [D · Review and evidence](/appendix/review/index) | What are the invariants, limits, decisions and measured status? |
 | [E · Philosophy](/appendix/philosophy/index) | Why is the framework designed this way? |
-| [F · Kernel reference](/appendix/kernel/index) | What are the kernel protocols, values and boundaries? |
+| [F · Easpel reference](/appendix/kernel/index) | What are the Easpel protocols, values and boundaries? |
 | [G · Framework reference](/appendix/framework/index) | What is the default graph composition? |
 | [Index of subjects](/appendix/subjects/index) | Where does each subject appear across the appendices? |
 

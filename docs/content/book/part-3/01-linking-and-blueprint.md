@@ -9,9 +9,9 @@ order: 31
 status: normative
 verified: 2026-11-11
 sources:
-  - kg_build_system/distribution/interpreter/service/_private/link.py
-  - kg_build_system/kernel/model/public/symbol.py
-  - kg_build_system/distribution/interpreter/model/public/graph_blueprint.py
+  - ekatlas/distribution/interpreter/service/_private/link.py
+  - ekatlas/kernel/model/public/symbol.py
+  - ekatlas/distribution/interpreter/model/public/graph_blueprint.py
   - docs/content/book/part-3/01-linking-and-blueprint.md
   - docs/content/appendix/spec/linking.md
 ---
@@ -134,7 +134,7 @@ For the running example, the topology part contains a node named `site` with the
 ```python
 from pathlib import Path
 
-from kg_build_system import create_blueprint
+from ekatlas import create_blueprint
 
 blueprint = create_blueprint(namespace_path=Path("reference_project"))
 

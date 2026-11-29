@@ -8,12 +8,12 @@ let an edge declare its endpoint as a whole category rather than one component.
 
 from dataclasses import dataclass
 
-from kg_build_system import (
+from ekatlas import (
     AbstractEdge, AbstractNode, Annotation, Claim, EdgeLabel, EdgeOptions,
     EdgeOptionsTemplate, EdgeTemplate, Meaning, NodeLabel, NodeOptions,
     NodeOptionsTemplate, NodeTemplate, PropertySlot, property,
 )
-from kg_build_system import Timestamp
+from ekatlas import Timestamp
 
 
 @dataclass(frozen=True)

@@ -13,60 +13,60 @@ import uuid
 from pathlib import Path
 
 try:
-    from kg_build_system.distribution.interpreter import (
+    from ekatlas.distribution.interpreter import (
         GraphBlueprint, create_blueprint,
     )
-    from kg_build_system.distribution.interpreter.service.internal import (
+    from ekatlas.distribution.interpreter.service.internal import (
         assemble_blueprint, blueprint_from_document, blueprint_to_document,
         blueprint_to_source, validate_blueprint,
     )
-    from kg_build_system.distribution.interpreter.service.internal.link import (
+    from ekatlas.distribution.interpreter.service.internal.link import (
         link_blueprint,
     )
-    from kg_build_system.distribution.languages.asset.model.internal import (
+    from ekatlas.distribution.languages.asset.model.internal import (
         AssetPartDTO,
     )
-    from kg_build_system.distribution.languages.asset.service.internal import (
+    from ekatlas.distribution.languages.asset.service.internal import (
         AssetLanguage,
     )
-    from kg_build_system.distribution.languages.binding.service.internal import (
+    from ekatlas.distribution.languages.binding.service.internal import (
         BindingLanguage,
     )
-    from kg_build_system.distribution.languages.data.model.internal import (
+    from ekatlas.distribution.languages.data.model.internal import (
         DataPartDTO,
     )
-    from kg_build_system.distribution.languages.data.service.internal import (
+    from ekatlas.distribution.languages.data.service.internal import (
         DataLanguage,
     )
-    from kg_build_system.distribution.languages.expressions.service.internal import (
+    from ekatlas.distribution.languages.expressions.service.internal import (
         ExpressionsLanguage,
     )
-    from kg_build_system.distribution.languages.graph.model.internal.dto import (
+    from ekatlas.distribution.languages.graph.model.internal.dto import (
         GraphDeclarationDTO,
     )
-    from kg_build_system.distribution.languages.graph.model.public import (
+    from ekatlas.distribution.languages.graph.model.public import (
         Graph,
         GraphOptions,
     )
-    from kg_build_system.distribution.languages.graph.service.internal import (
+    from ekatlas.distribution.languages.graph.service.internal import (
         GraphLanguage,
     )
-    from kg_build_system.distribution.languages.meaning.model.internal import (
+    from ekatlas.distribution.languages.meaning.model.internal import (
         ClaimDTO,
         LimitationDTO,
         PurposeDTO,
         MeaningDTO,
     )
-    from kg_build_system.distribution.languages.meaning.model.public import (
+    from ekatlas.distribution.languages.meaning.model.public import (
         Claim,
         Limitation,
         Purpose,
         Meaning,
     )
-    from kg_build_system.distribution.languages.topology.model.internal import (
+    from ekatlas.distribution.languages.topology.model.internal import (
         GraphPartDTO, NodeDTO,
     )
-    from kg_build_system.distribution.languages.topology.service.internal import (
+    from ekatlas.distribution.languages.topology.service.internal import (
         TopologyLanguage,
     )
 except ImportError as error:  # pragma: no cover - concurrent package guard
@@ -202,7 +202,7 @@ class GraphBlueprintSourceTests(unittest.TestCase):
 
         self.assertIn("class OpenTargetsGraph(Graph):", source)
         self.assertIn("meaning=Meaning(", source)
-        self.assertTrue(source.startswith("from kg_build_system import"))
+        self.assertTrue(source.startswith("from ekatlas import"))
         self.assertLess(
             source.index("class OpenTargetsGraph(Graph):"),
             source.index("class SiteNode(Node):"),

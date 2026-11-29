@@ -7,7 +7,7 @@ import importlib
 import unittest
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     Asset,
     DerivedRelation,
     Edge,
@@ -16,8 +16,8 @@ from kg_build_system import (
     SourceRelation,
     create_blueprint,
 )
-from kg_build_system.distribution.languages.binding import EdgeBinding, NodeBinding
-from kg_build_system.distribution.languages.data.model.internal import RowScanDTO
+from ekatlas.distribution.languages.binding import EdgeBinding, NodeBinding
+from ekatlas.distribution.languages.data.model.internal import RowScanDTO
 
 ROOT = Path(__file__).parent.parent / "reference_project"
 PACKAGE = "reference_project"

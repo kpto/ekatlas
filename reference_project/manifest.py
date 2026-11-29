@@ -1,13 +1,13 @@
 """The reference project's composition: its blueprint and workflow.
 
-The values are declarations. ``kbs blueprint``, ``kbs workflow`` and ``kbs run``
+The values are declarations. ``ekatlas blueprint``, ``ekatlas workflow`` and ``ekatlas run``
 read them and perform the requested step; importing this module builds nothing.
 """
 
 from pathlib import Path
 
-from kg_build_system import Blueprint, Workflow
-from kg_build_system.distribution import (
+from ekatlas import Blueprint, Workflow
+from ekatlas.distribution import (
     DeduplicationPlanner,
     FileConfiguration,
     FilePlanner,

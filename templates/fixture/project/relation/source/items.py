@@ -1,6 +1,6 @@
 """The fixture source relation: one row per item, with its nested parts."""
 
-from kg_build_system import (
+from ekatlas import (
     Array,
     Claim,
     Contract,

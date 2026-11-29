@@ -16,7 +16,7 @@
             "name": "Python Debugger: Generate",
             "type": "debugpy",
             "request": "launch",
-            "module": "kg_build_system.cli",
+            "module": "ekatlas.cli",
             "console": "integratedTerminal",
             "args": [
                 "generate"

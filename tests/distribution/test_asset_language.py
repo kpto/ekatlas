@@ -3,8 +3,8 @@ from __future__ import annotations
 import unittest
 from dataclasses import dataclass
 
-import kg_build_system
-from kg_build_system import (
+import ekatlas
+from ekatlas import (
     Asset,
     AssetAuthority,
     AssetGovernance,
@@ -14,27 +14,27 @@ from kg_build_system import (
     AssetProfile,
     Omitted,
 )
-from kg_build_system.distribution.languages.annotations import Annotation
-from kg_build_system.distribution.languages.asset.model.internal import (
+from ekatlas.distribution.languages.annotations import Annotation
+from ekatlas.distribution.languages.asset.model.internal import (
     AssetDTO,
     AssetPartDTO,
     AssetProfileDTO,
 )
-from kg_build_system.distribution.languages.asset.model.public import (
+from ekatlas.distribution.languages.asset.model.public import (
     asset_name,
     asset_reference,
 )
-from kg_build_system.distribution.languages.asset.service.internal import (
+from ekatlas.distribution.languages.asset.service.internal import (
     AssetLanguage,
     assets_from_document,
     assets_to_document,
     render_asset_source,
 )
-from kg_build_system.distribution.model.public.refs import (
+from ekatlas.distribution.model.public.refs import (
     AssetRef,
     ref_from_document,
 )
-from kg_build_system.kernel import Declaration, Key, SymbolContext, SymbolRef
+from ekatlas.kernel import Declaration, Key, SymbolContext, SymbolRef
 
 
 @dataclass(frozen=True)
@@ -258,7 +258,7 @@ class AssetCodecTests(unittest.TestCase):
         self.assertEqual(restored, part)
 
     def test_an_asset_option_carries_declaration_meaning(self) -> None:
-        from kg_build_system.distribution.languages.meaning.model.public import (
+        from ekatlas.distribution.languages.meaning.model.public import (
             Claim,
             Meaning,
         )
@@ -280,7 +280,7 @@ class AssetCodecTests(unittest.TestCase):
         )
 
     def test_the_asset_part_round_trips_profile_and_meaning(self) -> None:
-        from kg_build_system.distribution.languages.meaning.model.internal import (
+        from ekatlas.distribution.languages.meaning.model.internal import (
             ClaimDTO,
             LimitationDTO,
             PurposeDTO,
@@ -328,13 +328,13 @@ class AssetSourceTests(unittest.TestCase):
         self.assertIn("profile=AssetProfile(", fragment.body)
         self.assertIn("authority=AssetAuthority.PRIMARY", fragment.body)
         self.assertIn("members={'diseases'", fragment.body)
-        self.assertIn("from kg_build_system import Asset", fragment.imports)
-        self.assertIn("from kg_build_system import AssetOptions", fragment.imports)
-        self.assertIn("from kg_build_system import AssetLicense", fragment.imports)
+        self.assertIn("from ekatlas import Asset", fragment.imports)
+        self.assertIn("from ekatlas import AssetOptions", fragment.imports)
+        self.assertIn("from ekatlas import AssetLicense", fragment.imports)
         compile(fragment.body, "<asset source>", "exec")
 
     def test_the_source_render_includes_meaning_when_present(self) -> None:
-        from kg_build_system.distribution.languages.meaning.model.internal import (
+        from ekatlas.distribution.languages.meaning.model.internal import (
             ClaimDTO,
             MeaningDTO,
         )
@@ -361,11 +361,11 @@ class AssetSourceTests(unittest.TestCase):
 
 class AssetFacadeTests(unittest.TestCase):
     def test_the_top_level_facade_exports_asset(self) -> None:
-        self.assertIn("Asset", kg_build_system.__all__)
-        self.assertIs(kg_build_system.Asset, Asset)
-        self.assertIn("AssetOptions", kg_build_system.__all__)
-        self.assertIn("AssetProfile", kg_build_system.__all__)
-        self.assertIs(kg_build_system.AssetProfile, AssetProfile)
+        self.assertIn("Asset", ekatlas.__all__)
+        self.assertIs(ekatlas.Asset, Asset)
+        self.assertIn("AssetOptions", ekatlas.__all__)
+        self.assertIn("AssetProfile", ekatlas.__all__)
+        self.assertIs(ekatlas.AssetProfile, AssetProfile)
 
 
 if __name__ == "__main__":

@@ -12,11 +12,11 @@ import importlib
 from functools import lru_cache
 from pathlib import Path
 
-from kg_build_system.distribution.languages.data.model.internal import RowScanDTO
+from ekatlas.distribution.languages.data.model.internal import RowScanDTO
 
 from project.manifest import blueprint as blueprint_declaration
 
-from kg_build_system import create_blueprint
+from ekatlas import create_blueprint
 
 
 def create_project_blueprint():

@@ -9,7 +9,7 @@ import { loadSnapshot } from "@/lib/load";
 import type { ViewerIndex, ViewerSnapshot } from "@/lib/types";
 import { ConceptNavigationProvider } from "@/shared/ui/ConceptNavigation";
 import { ConceptPreviewProvider } from "@/shared/ui/ConceptPreview";
-import { cx } from "@kbs/design";
+import { cx } from "@ekatlas/design";
 import { CommandPalette } from "./CommandPalette";
 import { EditorArea } from "./EditorArea";
 import { SideBar } from "./SideBar";

@@ -7,11 +7,11 @@ order: 180
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/generation/code_generation/service/_private/discovery.py
-  - kg_build_system/generation/code_generation/service/_private/engine.py
-  - kg_build_system/generation/code_generation/service/_private/builtins/provider.py
-  - kg_build_system/generation/code_generation/model/internal/providers.py
-  - kg_build_system/generation/code_generation/model/_private/generated.py
+  - ekatlas/generation/code_generation/service/_private/discovery.py
+  - ekatlas/generation/code_generation/service/_private/engine.py
+  - ekatlas/generation/code_generation/service/_private/builtins/provider.py
+  - ekatlas/generation/code_generation/model/internal/providers.py
+  - ekatlas/generation/code_generation/model/_private/generated.py
 ---
 
 Generation turns a typed `@asset_generation` request on an asset into an owned package of source-relation, struct and group declarations.
@@ -23,21 +23,21 @@ Generation writes declarations; it does not read graph data at build time and it
 | Surface | Name |
 | --- | --- |
 | Decorator | `@asset_generation(AssetGenerationOptions(provider=..., configuration=..., package=...))` |
-| CLI | `kbs generate --project PATH [--check] [--regenerate] [--watch] [--debounce MS]` |
+| CLI | `ekatlas generate --project PATH [--check] [--regenerate] [--watch] [--debounce MS]` |
 | Discovery | `discover(project_root)`, `discover_file(project_root, source_path)` |
 | Engine | `generate(project_root, *, check=False, regenerate=False)`, `GenerationSession(project_root)` |
 | Output model | `GeneratedPackage`, `GeneratedFile`, `GeneratedClass`, `GeneratedField` |
 
 ```bash
-kbs generate --project .
-kbs generate --project . --check
-kbs generate --project . --regenerate
-kbs generate --project . --watch --debounce 500
+ekatlas generate --project .
+ekatlas generate --project . --check
+ekatlas generate --project . --regenerate
+ekatlas generate --project . --watch --debounce 500
 ```
 
 ## Details
 
-**`kbs generate`.**
+**`ekatlas generate`.**
 
 | Argument | Effect |
 | --- | --- |
@@ -47,7 +47,7 @@ kbs generate --project . --watch --debounce 500
 | `--watch` | Run one pass, then watch project files and regenerate on declaration changes |
 | `--debounce MS` | Change debounce in milliseconds; must be greater than zero; default `300` |
 
-`kbs generate` runs one desired-state pass over every discovered request. It exits `0` for `CURRENT` and `CHANGED`, and `1` for `STALE` or a generation failure. `--watch` cannot be combined with `--check` or `--regenerate`; the refusals are `--watch and --check cannot be combined` and `--regenerate is a single re-observation pass and cannot be combined with --watch`.
+`ekatlas generate` runs one desired-state pass over every discovered request. It exits `0` for `CURRENT` and `CHANGED`, and `1` for `STALE` or a generation failure. `--watch` cannot be combined with `--check` or `--regenerate`; the refusals are `--watch and --check cannot be combined` and `--regenerate is a single re-observation pass and cannot be combined with --watch`.
 
 `--check` proves that generated products match their requests and ownership records; it does not re-observe sources. Use `--check --regenerate` to report source-schema drift as `STALE` without writing.
 
@@ -74,11 +74,11 @@ kbs generate --project . --watch --debounce 500
 `AssetGenerationOptions` accepts keyword arguments only and requires all three fields. It raises `TypeError` when the provider is not a `Provider` subclass, when the configuration is not the provider's `CONFIG_TYPE`, or when the decorated class is not an `Asset` subclass. The asset name is the request identity and the product is `<package>/<asset name>`.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetOptions, AssetProfile, Omitted,
 )
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig,
     InferDataContractProvider,
 )
@@ -190,14 +190,14 @@ A provider returns declarations, not arbitrary Python source. Rendering the same
 from pathlib import Path
 from typing import ClassVar
 
-from kg_build_system.generation.code_generation.model.internal import (
+from ekatlas.generation.code_generation.model.internal import (
     Provider, ProviderContext, ProviderGenerationConfig,
 )
-from kg_build_system.generation.code_generation.model._private.generated import (
+from ekatlas.generation.code_generation.model._private.generated import (
     GeneratedAsset, GeneratedClass, GeneratedField, GeneratedFile,
     GeneratedPackage, GeneratedScalarType,
 )
-from kg_build_system.generation.code_generation.service.internal import (
+from ekatlas.generation.code_generation.service.internal import (
     resolve_provider_path,
 )
 
@@ -248,7 +248,7 @@ that re-exports the relation is the same rule with an import; the builtin
 provider writes it, and a custom provider leaves it empty when it has no import
 surface.
 
-**Ownership.** Each generated product contains `.kbs-generation.json`, the ownership record. It records the request identity, provider identity and version, request fingerprint, optional source digest, owned files and directories, and the hash of every owned file.
+**Ownership.** Each generated product contains `.ekatlas-generation.json`, the ownership record. It records the request identity, provider identity and version, request fingerprint, optional source digest, owned files and directories, and the hash of every owned file.
 
 - The request fingerprint covers the request configuration, configuration type, format version, provider identity and version, request ID and source package. It contains no source content and no source-content digest.
 - `source_digest` is provenance only. The engine stores and replaces it without interpreting it; a change to the digest alone does not make a product stale.
@@ -262,7 +262,7 @@ surface.
 Generated files carry:
 
 ```text
-# Generated by kg-build-system. Do not edit manually.
+# Generated by ekatlas. Do not edit manually.
 # request: <request id>
 # fingerprint: <request fingerprint>
 ```
@@ -271,7 +271,7 @@ Do not edit a generated file. Change the request and regenerate. A hand-edited f
 
 **Check, regenerate and watch.**
 
-*Check.* `kbs generate --check` performs the complete comparison without mutation and returns one of two statuses:
+*Check.* `ekatlas generate --check` performs the complete comparison without mutation and returns one of two statuses:
 
 | Status | Meaning |
 | --- | --- |
@@ -280,11 +280,11 @@ Do not edit a generated file. Change the request and regenerate. A hand-edited f
 
 A stale result lists the affected paths as diagnostics. `--check` does not re-observe sources and does not write. A discovery failure or provider failure is an error, not a `STALE` result.
 
-*Regenerate.* `kbs generate --regenerate` forces every provider to observe its source again. It is a single re-observation pass: with `--check` it reports schema drift as `STALE` without writing, and alone it writes the re-observed result.
+*Regenerate.* `ekatlas generate --regenerate` forces every provider to observe its source again. It is a single re-observation pass: with `--check` it reports schema drift as `STALE` without writing, and alone it writes the re-observed result.
 
 Source data is a reference, not a tracked input. A row-level or schema-level change does not make a product stale on its own; `--regenerate` is how a source change is deliberately pulled into the project.
 
-*Watch.* `kbs generate --watch` runs one complete pass, indexes the requests, and then watches project files.
+*Watch.* `ekatlas generate --watch` runs one complete pass, indexes the requests, and then watches project files.
 
 - A change to an author-owned asset source file is rescanned.
 - The session reports `DECLARATION_ADDED`, `DECLARATION_CHANGED` or `DECLARATION_DELETED` with the source path and package import before regenerating.
@@ -299,7 +299,7 @@ Source data is a reference, not a tracked input. A row-level or schema-level cha
 ```python
 import asyncio
 
-from kg_build_system.generation.code_generation import GenerationStatus, generate
+from ekatlas.generation.code_generation import GenerationStatus, generate
 
 result = asyncio.run(generate(".", check=True))
 if result.status is GenerationStatus.STALE:
@@ -393,11 +393,11 @@ Rules:
 **Override contract.** `override` is a declaration-time value for the built-in inference provider. It is carried in `DataContractInferenceConfig` inside the asset's `@asset_generation(AssetGenerationOptions(...))`, not in a generated file and not as a runtime option in the compiled workflow plan.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetOptions, AssetProfile, Omitted,
 )
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig,
     InferDataContractProvider,
 )

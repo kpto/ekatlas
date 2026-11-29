@@ -9,11 +9,11 @@ order: 90
 status: normative
 verified: '2026-11-15'
 sources:
-- kg_build_system/distribution/interpreter/service/_private/link.py
-- kg_build_system/distribution/interpreter/service/internal/adapters/kernel_linker.py
-- kg_build_system/kernel/model/public/language.py
-- kg_build_system/kernel/model/public/symbol.py
-- kg_build_system/distribution/model/public/refs.py
+- ekatlas/distribution/interpreter/service/_private/link.py
+- ekatlas/distribution/interpreter/service/internal/adapters/kernel_linker.py
+- ekatlas/kernel/model/public/language.py
+- ekatlas/kernel/model/public/symbol.py
+- ekatlas/distribution/model/public/refs.py
 generated: true
 ---
 

@@ -9,9 +9,9 @@ order: 13
 status: normative
 verified: 2026-11-11
 sources:
-  - kg_build_system/distribution/interpreter/service/_private/discovery.py
-  - kg_build_system/distribution/interpreter/service/_private/create.py
-  - kg_build_system/generation/code_generation/service/_private/command.py
+  - ekatlas/distribution/interpreter/service/_private/discovery.py
+  - ekatlas/distribution/interpreter/service/_private/create.py
+  - ekatlas/generation/code_generation/service/_private/command.py
   - reference_project/manifest.py
   - docs/content/book/part-2/09-generation.md
 ---
@@ -128,7 +128,7 @@ Uniqueness is checked before reachability. Two declarations in one language that
 
 To start a project from an OpenCode workspace, see the
 [OpenCode plugin](/appendix/reference/opencode-plugin). It scaffolds the same
-project layout and uses the same `kbs` commands.
+project layout and uses the same `ekatlas` commands.
 
 ## One namespace is one project
 
@@ -175,14 +175,14 @@ class Estate(Asset):
 
 The decorator is inert. It validates its options and stores them on the class; it performs no I/O, calls no provider and writes no file. The options are not `AssetOptions` fields and never enter the blueprint. The asset model stays the source contract; generation is a frontend that reads a schema once and writes declarations.
 
-`kbs generate` scans the project for generation requests and writes declarations. Providers observe sources for requests whose products need to be regenerated.
+`ekatlas generate` scans the project for generation requests and writes declarations. Providers observe sources for requests whose products need to be regenerated.
 
 ```console
-kbs generate --project .
-kbs generate --project . --check
-kbs generate --project . --regenerate
-kbs generate --project . --check --regenerate
-kbs generate --project . --watch --debounce 500
+ekatlas generate --project .
+ekatlas generate --project . --check
+ekatlas generate --project . --regenerate
+ekatlas generate --project . --check --regenerate
+ekatlas generate --project . --watch --debounce 500
 ```
 
 | Flag | Effect |
@@ -201,11 +201,11 @@ kbs generate --project . --watch --debounce 500
 
 The scan is static. It parses files that contain `asset_generation` without importing the author module, which is why the decorator must sit on one module-level `Asset` subclass with exactly one base and one inline `AssetGenerationOptions(...)` call. The provider observes the source schema and returns a generated package; the engine renders the declarations twice and requires identical text before installing anything.
 
-The product is a package beneath the requested `package`. The reference project's source-relation group provider writes one product per group. The product is one package under `reference_project/relation/source/`: `estate/`, with one module per relation and a nested `readings/` group for the two logger feeds. A product declares each relation in one module, its group in `group.py`, and its `__init__.py` is a facade. Each product carries a `.kbs-generation.json` ownership record with the format version, provider identity, request fingerprint, source digest and the hash of every owned file. The generated header names the request and states the nullability observation. The fields use the public authoring surface: `Field[T]` for a source field, and an optional annotation only where the value type itself is optional, such as an array item.
+The product is a package beneath the requested `package`. The reference project's source-relation group provider writes one product per group. The product is one package under `reference_project/relation/source/`: `estate/`, with one module per relation and a nested `readings/` group for the two logger feeds. A product declares each relation in one module, its group in `group.py`, and its `__init__.py` is a facade. Each product carries a `.ekatlas-generation.json` ownership record with the format version, provider identity, request fingerprint, source digest and the hash of every owned file. The generated header names the request and states the nullability observation. The fields use the public authoring surface: `Field[T]` for a source field, and an optional annotation only where the value type itself is optional, such as an array item.
 
 Generated source is owned. A modified owned file refuses the next pass instead of being overwritten. Unowned files and directories are preserved. Stale products are verified before pruning, and writes are atomic.
 
-The relationship between generation and the build is one-directional. Generation reads a source schema and writes declarations; it does not read graph data, compile a plan or execute a build. The build reads declarations; it does not re-observe the source schema to produce them. That is why the reference project can check in its generated table packages and leave `kbs generate` out of the build. The plan is reproducible from the declarations in the checkout, and re-observation is a deliberate edit-time act.
+The relationship between generation and the build is one-directional. Generation reads a source schema and writes declarations; it does not read graph data, compile a plan or execute a build. The build reads declarations; it does not re-observe the source schema to produce them. That is why the reference project can check in its generated table packages and leave `ekatlas generate` out of the build. The plan is reproducible from the declarations in the checkout, and re-observation is a deliberate edit-time act.
 
 `--check` is the no-write comparison. It does not re-observe sources, so a changed source schema is invisible to it; it compares the products with the requests and ownership records. `--regenerate` performs the re-observation. Combined with `--check`, it reports source-schema drift as `STALE` without writing. `--watch` cannot be combined with either flag; a watched pass regenerates on declaration changes, not on data-source changes.
 
@@ -221,8 +221,8 @@ manifest does.
 ```python
 from pathlib import Path
 
-from kg_build_system import Blueprint, Workflow
-from kg_build_system.distribution import FileConfiguration, FilePlanner
+from ekatlas import Blueprint, Workflow
+from ekatlas.distribution import FileConfiguration, FilePlanner
 
 ROOT = Path(__file__).parent
 
@@ -243,9 +243,9 @@ command can choose the step it needs.
 The CLI reads the values by type and performs that step:
 
 ```console
-uv run kbs blueprint --project reference_project
-uv run kbs workflow --project reference_project
-uv run kbs run --project reference_project
+uv run ekatlas blueprint --project reference_project
+uv run ekatlas workflow --project reference_project
+uv run ekatlas run --project reference_project
 ```
 
 `blueprint` links and prints the blueprint document; `workflow` links, compiles and

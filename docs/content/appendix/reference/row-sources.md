@@ -7,11 +7,11 @@ order: 100
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/languages/data/model/public/row_sources.py
-  - kg_build_system/distribution/languages/data/model/public/declarations.py
-  - kg_build_system/distribution/languages/data/model/public/shapes.py
-  - kg_build_system/distribution/languages/data/service/_private/rows.py
-  - kg_build_system/distribution/languages/data/service/_private/shapes.py
+  - ekatlas/distribution/languages/data/model/public/row_sources.py
+  - ekatlas/distribution/languages/data/model/public/declarations.py
+  - ekatlas/distribution/languages/data/model/public/shapes.py
+  - ekatlas/distribution/languages/data/service/_private/rows.py
+  - ekatlas/distribution/languages/data/service/_private/shapes.py
 ---
 
 ## Surface
@@ -42,7 +42,7 @@ DerivedRelation.row_source() -> RelationRowSource[Self]
 Returns the relation row source for a source relation or derived relation. The relation's `.shape` is the shape class of one row.
 
 ```python
-from kg_build_system import Field, Omitted, SourceRelation, SourceRelationOptions, field
+from ekatlas import Field, Omitted, SourceRelation, SourceRelationOptions, field
 
 
 from estate.assets import Estate
@@ -130,7 +130,7 @@ Expands one direct array member into rows, one row per item. The result keeps ev
 The output shape cannot be derived from `S`: one named member changes type. Declare it with `out`:
 
 ```python
-from kg_build_system import Nullable, Selection, Shape
+from ekatlas import Nullable, Selection, Shape
 
 from estate.relations import SiteTags
 
@@ -149,8 +149,8 @@ one_tag_per_row = SiteTags.row_source().unnest(
 The runtime validates `out` against the generated shape: every member, external name and logical type. The narrowed member reads exactly:
 
 ```python
-from kg_build_system import Omitted
-from kg_build_system import DerivedRelation, DerivedRelationOptions, computed_field
+from ekatlas import Omitted
+from ekatlas import DerivedRelation, DerivedRelationOptions, computed_field
 
 
 class TagDerivedRelation(DerivedRelation(one_tag_per_row)):
@@ -273,7 +273,7 @@ RowSource.group_by(
 Groups rows by one or more scalar selections. `keys` declares the present key shape; `by` returns one key selection (named `key`), a mapping of names to selections, or `(name, selection)` pairs. The generated grouped shape is derived; only the key shape is declared.
 
 ```python
-from kg_build_system import Nullable, Selection, Shape
+from ekatlas import Nullable, Selection, Shape
 
 
 class SiteRegionKey(Shape):
@@ -339,7 +339,7 @@ recent = (
 A value operation computes one value for one row. A **relation operation** consumes one row source and produces one row source with a declared output shape and grain. It is the surface for a grain-changing operation, such as a global count.
 
 ```python
-from kg_build_system import RelationOperation, RelationOperationSpec, Selection, Shape
+from ekatlas import RelationOperation, RelationOperationSpec, Selection, Shape
 
 
 class CountRow(Shape):
@@ -367,10 +367,10 @@ counts = EventSourceRelation.row_source().custom_op(count_rows)
 The plan carries a `RowOperationDTO`: the operation name, one input plan, the parameters, the output shape fields and the grain. The engine supplies the SQL emitter:
 
 ```python
-from kg_build_system.distribution.languages.data.model.internal.dto import (
+from ekatlas.distribution.languages.data.model.internal.dto import (
     RowOperationDTO,
 )
-from kg_build_system.distribution.modules.duckdb import (
+from ekatlas.distribution.modules.duckdb import (
     DuckDbInstructionEmitter,
     DuckDbSqlEmitter,
 )
@@ -390,7 +390,7 @@ engine = DuckDbSqlEmitter(
 )
 ```
 
-`RowSourceEmitter`, `RowSourceEmissionContext` and `SqlNode` are public from `kg_build_system.distribution.modules.duckdb`. The emitter is registered by exact `node_type`; no dispatcher edit and no registry.
+`RowSourceEmitter`, `RowSourceEmissionContext` and `SqlNode` are public from `ekatlas.distribution.modules.duckdb`. The emitter is registered by exact `node_type`; no dispatcher edit and no registry.
 
 A relation operation is not a published relation by itself. Its output is plan-local; a `Stage` or `DerivedRelation` must publish it with a `Definition` whose grain agrees with the operation's grain. The runtime validates the generated output members against `output` and the plan node against its declared grain.
 

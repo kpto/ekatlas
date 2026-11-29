@@ -9,10 +9,10 @@ order: 20
 status: normative
 verified: 2026-11-15
 sources:
-  - kg_build_system/distribution/languages/data/model/public/declarations.py
-  - kg_build_system/distribution/languages/data/model/public/fields.py
-  - kg_build_system/distribution/languages/data/model/public/row_sources.py
-  - kg_build_system/distribution/languages/topology/model/public/values.py
+  - ekatlas/distribution/languages/data/model/public/declarations.py
+  - ekatlas/distribution/languages/data/model/public/fields.py
+  - ekatlas/distribution/languages/data/model/public/row_sources.py
+  - ekatlas/distribution/languages/topology/model/public/values.py
   - docs/content/book/part-2/03-source-and-rows.md
 evidence:
   - tests/test_authoring_api.py

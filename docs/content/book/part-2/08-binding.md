@@ -77,7 +77,7 @@ callable receives a typed row proxy, not a dictionary and not data, and returns
 `NodeValues` or `EdgeValues`:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, EdgeValues, Field, Limitation, Meaning,
     NodeValues, Omitted, Purpose, SourceRelation, SourceRelationOptions,
     edge_binding, field, node_binding,

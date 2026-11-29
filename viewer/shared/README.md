@@ -1,4 +1,4 @@
-# @kbs/design
+# @ekatlas/design
 
 The shared design language for the viewer surfaces.
 
@@ -10,7 +10,7 @@ The shared design language for the viewer surfaces.
   `RowButton`, `Field`, `Control`, `Input`, `Select`, `Empty`, `Hint` and `Kbd`.
 
 `viewer/design` and `viewer/console` are npm workspaces here. Import the package
-as `@kbs/design`; do not copy a token or a primitive into an app.
+as `@ekatlas/design`; do not copy a token or a primitive into an app.
 
 ```console
 cd viewer

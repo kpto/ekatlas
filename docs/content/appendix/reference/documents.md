@@ -6,11 +6,11 @@ order: 30
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/interpreter/service/_private/codec.py
-  - kg_build_system/distribution/languages/
-  - kg_build_system/kernel/service/_private/workflow_codec.py
-  - kg_build_system/kernel/service/_private/report_codec.py
-  - kg_build_system/kernel/model/public/runtime.py
+  - ekatlas/distribution/interpreter/service/_private/codec.py
+  - ekatlas/distribution/languages/
+  - ekatlas/kernel/service/_private/workflow_codec.py
+  - ekatlas/kernel/service/_private/report_codec.py
+  - ekatlas/kernel/model/public/runtime.py
 subject: identity
 perspective: reference
 ---

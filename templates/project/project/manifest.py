@@ -1,6 +1,6 @@
 """The project's composition: its blueprint and workflow.
 
-The values are declarations. `kbs blueprint`, `kbs workflow` and `kbs run` read
+The values are declarations. `ekatlas blueprint`, `ekatlas workflow` and `ekatlas run` read
 them and perform the requested step; importing this module builds nothing.
 
 The empty manifest composes the default languages and the graph workflow, and it
@@ -11,7 +11,7 @@ canonical pipeline shape; a plan copied from an example is not a design.
 
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     Blueprint,
     Workflow,
     default_languages,
@@ -30,13 +30,13 @@ toolchain = default_toolchain(
         # A guard, not a stage: keep it when two rows can produce one build_key.
         # Leave it out when the identity is unique by construction.
         #
-        #   from kg_build_system.distribution import DeduplicationPlanner
+        #   from ekatlas.distribution import DeduplicationPlanner
         #   DeduplicationPlanner(),
         #
         # Targets are consumers, not stages. Name who consumes this graph, then
         # add only the target that consumer needs:
         #
-        #   from kg_build_system.distribution import (
+        #   from ekatlas.distribution import (
         #       FileConfiguration, FilePlanner, MetaGraphPlanner, Neo4jPlanner,
         #   )
         #

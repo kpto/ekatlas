@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system.distribution.modules.conflict_validation import (
+from ekatlas.distribution.modules.conflict_validation import (
     ConflictReportExecutor,
     ConflictingNonNullValueFinding,
     ConflictingNonNullValuesReport,
 )
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Artifact,
     ArtifactPattern,
     ArtifactType,

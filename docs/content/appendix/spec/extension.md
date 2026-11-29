@@ -1,6 +1,6 @@
 ---
 title: Extension specification
-summary: The kernel protocol set is the extension surface; contributions are ordinary objects composed into a toolchain or runtime.
+summary: The Easpel protocol set is the extension surface; contributions are ordinary objects composed into a toolchain or runtime.
 section: spec
 perspective: spec
 subject: extension
@@ -9,11 +9,11 @@ order: 130
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/kernel/service/public/pipeline.py
-  - kg_build_system/kernel/model/public/language.py
-  - kg_build_system/api.py
-  - kg_build_system/distribution/service/internal/emission.py
-  - kg_build_system/distribution/modules/python/service/_private/python.py
+  - ekatlas/kernel/service/public/pipeline.py
+  - ekatlas/kernel/model/public/language.py
+  - ekatlas/api.py
+  - ekatlas/distribution/service/internal/emission.py
+  - ekatlas/distribution/modules/python/service/_private/python.py
 evidence:
   - tests/kernel/test_toolchain_flow.py
   - tests/distribution/planners/test_core_custom_emitter.py
@@ -38,7 +38,7 @@ evidence:
 - **R10.** A project-local value operation uses an `OperationSpec` plus a typed `Operation` handle in `expression/`, with its emitter in `modules/`. Compose the operation set into `ExpressionsLanguage(operations=...)`. The language uses an immutable `OperationRegistry`; it does not discover extensions through a global registry. The authoring rule is to keep value operations row-preserving; the implementation can accept specifications with row effects.
 - **R11.** A project-local relation operation MUST declare a `RelationOperationSpec`, a `RelationOperation`, a `RowSourceEmitter`, an output shape and one grain (`one_per_input_row`, `one_per_group` or `one_total`). The implementation accepts an operation output directly in a binding row plan. Whether to require a published relation first is an [open question](/appendix/review/open-spec-questions#planning-execution-and-extensions).
 - **R12.** The blueprint MUST publish expression operation declarations in its top-level `operations` part with name, arity, argument declarations, parameter declarations, static result type and row effect. `expected` and `result_type` MUST be explicit `null` when resolved from the call. A document without `operations` MUST decode to an empty part.
-- **R13.** Project-local extension MUST be attempted before a kernel change: a source adapter or planner/executor module in `modules/`, a value operation in `expression/`, a relation operation in `modules/`. A source adapter MUST preserve the source schema, null assumptions, grain and identity; it decodes and casts only and does not carry domain joins, filters, identity translation, deduplication, aggregation or array expansion.
+- **R13.** Project-local extension MUST be attempted before an Easpel change: a source adapter or planner/executor module in `modules/`, a value operation in `expression/`, a relation operation in `modules/`. A source adapter MUST preserve the source schema, null assumptions, grain and identity; it decodes and casts only and does not carry domain joins, filters, identity translation, deduplication, aggregation or array expansion.
 
 ## Evidence
 
@@ -46,7 +46,7 @@ evidence:
 | --- | --- |
 | `tests/kernel/test_toolchain_flow.py` | A custom language, linker, planner, executor, and resource provider run through build, compile, and execute; duplicate steps and missing executors are refused. |
 | `tests/distribution/planners/test_core_custom_emitter.py` | Core planners use a supplied custom DuckDB emitter; it does not establish the replacement of all DuckDB instructions. |
-| `tests/test_architecture.py` | The kernel and core import boundaries hold, including the refusal of domain and DuckDB imports. |
+| `tests/test_architecture.py` | Easpel and core import boundaries hold, including the refusal of domain and DuckDB imports. |
 
 ## API
 
@@ -72,11 +72,11 @@ evidence:
 - Execution uses one exact-kind map. Two executors claiming one kind, or a plan kind with no executor, are refused before any step runs.
 - A listener observes events and cannot change scheduling, resources, or the report.
 - `default_toolchain` supplies one graph distribution. A custom distribution composes its own languages, linker, and planners.
-- The kernel does not inspect SQL or engine objects. Replacing the graph distribution's engine involves more than supplying an emitter; see [Open specification questions](/appendix/review/open-spec-questions#planning-execution-and-extensions).
+- Easpel does not inspect SQL or engine objects. Replacing the graph distribution's engine involves more than supplying an emitter; see [Open specification questions](/appendix/review/open-spec-questions#planning-execution-and-extensions).
 
 ## Rationale
 
-Explicit composition keeps a build readable as the objects a project actually supplies. The kernel owns protocols, while the distribution owns graph meaning, so a new engine or language changes the toolchain rather than the definition of a step. That is the same authored-boundary stance as [binding is the fulfilment](/appendix/philosophy/binding-is-fulfilment): the connection is named, never inferred.
+Explicit composition keeps a build readable as the objects a project actually supplies. Easpel owns protocols, while the distribution owns graph meaning, so a new engine or language changes the toolchain rather than the definition of a step. That is the same authored-boundary stance as [binding is the fulfilment](/appendix/philosophy/binding-is-fulfilment): the connection is named, never inferred.
 
 ## Next
 

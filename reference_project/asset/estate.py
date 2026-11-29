@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     Asset,
     AssetAuthority,
     AssetLayout,
@@ -10,8 +10,8 @@ from kg_build_system import (
     AssetProfile,
     Omitted,
 )
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig,
     InferDataContractProvider,
 )

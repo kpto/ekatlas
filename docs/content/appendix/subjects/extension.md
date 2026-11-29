@@ -1,6 +1,6 @@
 ---
 title: Extending the toolchain
-summary: Kernel protocols, composition values and the object that carries each extension.
+summary: Easpel protocols, composition values and the object that carries each extension.
 section: subjects
 perspective: hub
 subject: extension
@@ -9,11 +9,11 @@ order: 130
 status: normative
 verified: '2026-11-10'
 sources:
-- kg_build_system/kernel/service/public/pipeline.py
-- kg_build_system/kernel/model/public/language.py
-- kg_build_system/api.py
-- kg_build_system/distribution/service/internal/emission.py
-- kg_build_system/distribution/modules/python/service/_private/python.py
+- ekatlas/kernel/service/public/pipeline.py
+- ekatlas/kernel/model/public/language.py
+- ekatlas/api.py
+- ekatlas/distribution/service/internal/emission.py
+- ekatlas/distribution/modules/python/service/_private/python.py
 generated: true
 ---
 
@@ -23,7 +23,7 @@ generated: true
 
 ## In one view
 
-Kernel protocols, composition values and the object that carries each extension.
+Easpel protocols, composition values and the object that carries each extension.
 
 This subject has one overview and up to five views: guide, spec, API, philosophy and review.
 
@@ -32,7 +32,7 @@ This subject has one overview and up to five views: guide, spec, API, philosophy
 | View | Page | Answers |
 | --- | --- | --- |
 | Overview | [This page](/appendix/subjects/extension) | The subject in one place. |
-| Guide | [9. Extending the meaning model](/book/part-2/06-extension), [18. The kernel and the extension surface](/book/part-4/01-the-kernel-and-extension) | How to use it. |
+| Guide | [9. Extending the meaning model](/book/part-2/06-extension), [18. Easpel and the extension surface](/book/part-4/01-the-kernel-and-extension) | How to use it. |
 | Spec | [SPEC-013](/appendix/spec/extension) | Binding requirements, API and evidence. |
 | API | [API surface](/appendix/reference/api) | Exact public names and document shapes. |
 | Philosophy | [Design in meaning](/appendix/philosophy/design-in-meaning) | Why it is designed this way. |
@@ -40,7 +40,7 @@ This subject has one overview and up to five views: guide, spec, API, philosophy
 
 ## Contract
 
-- The kernel protocol set MUST be the extension surface; a language, linker, planner or executor MUST be an ordinary value passed to `Toolchain`, and a provider MUST be passed to the runtime.
+- The Easpel protocol set MUST be the extension surface; a language, linker, planner or executor MUST be an ordinary value passed to `Toolchain`, and a provider MUST be passed to the runtime.
 - A new source, syntax, derivation, engine or resource MUST compose a different `Toolchain`; no registry exists as the consequence.
 - A new engine MUST implement the neutral `SqlEmitter`, not edit core.
 

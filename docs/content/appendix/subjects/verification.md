@@ -12,8 +12,8 @@ verified: '2026-11-11'
 sources:
 - docs/scripts/kb.py
 - pyproject.toml
-- kg_build_system/kernel/model/public/runtime.py
-- kg_build_system/api.py
+- ekatlas/kernel/model/public/runtime.py
+- ekatlas/api.py
 - docs/content/book/part-3/04-quality-and-failure.md
 generated: true
 ---

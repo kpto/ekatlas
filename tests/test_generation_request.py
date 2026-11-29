@@ -2,20 +2,20 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system import (
+from ekatlas import (
     Asset,
     AssetAuthority,
     AssetOptions,
     AssetProfile,
     Omitted,
 )
-from kg_build_system.generation import (
+from ekatlas.generation import (
     AssetGenerationOptions,
     GenerationError,
     asset_generation,
 )
-from kg_build_system.generation import code_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import code_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig,
     InferDataContractProvider,
 )

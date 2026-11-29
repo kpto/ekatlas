@@ -7,7 +7,7 @@ import { searchIndex } from "@/lib/search";
 import { subjectKindLabel } from "@/lib/summary";
 import type { SearchKind, SearchResult } from "@/lib/types";
 import { ConceptGlyph } from "@/shared/ui/ConceptMark";
-import { cx } from "@kbs/design";
+import { cx } from "@ekatlas/design";
 import {
   SEARCH_SUBJECT_KINDS,
   selectionForSearchRecord,

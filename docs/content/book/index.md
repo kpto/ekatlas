@@ -95,7 +95,7 @@ requirement after the argument is clear.
 
 | Chapter | Question |
 | --- | --- |
-| [18. The kernel and the extension surface](/book/part-4/01-the-kernel-and-extension) | What must a composition provide before it can add a capability? |
+| [18. Easpel and the extension surface](/book/part-4/01-the-kernel-and-extension) | What must a composition provide before it can add a capability? |
 | [19. The default distribution](/book/part-4/02-the-default-distribution) | Which parts of the shipped graph system are choices, and which are model rules? |
 | [20. Architecture and tests](/book/part-4/03-architecture-and-tests) | What makes a boundary reviewable before the implementation is read? |
 | [21. Limits and evidence](/book/part-4/04-limits-and-evidence) | When is a missing capability a limit, and what evidence supports the claim? |
@@ -118,14 +118,14 @@ For a task, the parts also work as routes:
 | Add a domain operation | [9. Extending the meaning model](/book/part-2/06-extension) |
 | Compose a producer or consumer | [10. A workflow is a chain of reactions](/book/part-2/07-composition) |
 | Populate a record from rows | [11. Binding as fulfilment](/book/part-2/08-binding) |
-| Add a capability | [18. The kernel and the extension surface](/book/part-4/01-the-kernel-and-extension) |
-| Extend a project before the kernel | [Extension reference](/appendix/reference/extension) |
+| Add a capability | [18. Easpel and the extension surface](/book/part-4/01-the-kernel-and-extension) |
+| Extend a project before the Easpel | [Extension reference](/appendix/reference/extension) |
 | Judge a change | [20. Architecture and tests](/book/part-4/03-architecture-and-tests) |
 
 The appendices hold the exact material: [specifications](/appendix/spec/index),
 [reference](/appendix/reference/index), [developer interfaces](/appendix/developer/index),
 [review evidence](/appendix/review/index), [philosophy](/appendix/philosophy/index),
-[kernel reference](/appendix/kernel/index), [framework reference](/appendix/framework/index)
+[Easpel reference](/appendix/kernel/index), [framework reference](/appendix/framework/index)
 and the [index of subjects](/appendix/subjects/index).
 
 ## Next

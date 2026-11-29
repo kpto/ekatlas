@@ -11,8 +11,8 @@ verified: 2026-11-11
 sources:
   - docs/scripts/kb.py
   - pyproject.toml
-  - kg_build_system/kernel/model/public/runtime.py
-  - kg_build_system/api.py
+  - ekatlas/kernel/model/public/runtime.py
+  - ekatlas/api.py
   - docs/content/book/part-3/04-quality-and-failure.md
 evidence:
   - tests/test_reference_build.py
@@ -56,7 +56,7 @@ evidence:
 | Public name | Role |
 | --- | --- |
 | `uv run pytest -q` | Runs `tests/`; the pass/fail result and counts describe the checkout. |
-| `uv run pyright` | Checks `kg_build_system` and the five strict fixtures named in `pyproject.toml`. |
+| `uv run pyright` | Checks `ekatlas` and the five strict fixtures named in `pyproject.toml`. |
 | `./docs/build.sh` | Builds the documentation site; broken links fail the build. |
 | `scripts/kb.py generate` | Rewrites generated blocks; the `check` command validates markers, links and word limits. |
 | `WorkflowReport` | Frozen result of `execute`: published artifacts, failures and provenance. |

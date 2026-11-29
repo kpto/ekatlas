@@ -1,9 +1,9 @@
 {
-  "name": "kg-build-system-viewer",
+  "name": "ekatlas-viewer",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Independent viewer for kg-build-system workflow and blueprint snapshots.",
+  "description": "Independent viewer for Easpel Knowledge Atlas workflow and blueprint snapshots.",
   "scripts": {
     "build:static": "next build",
     "test": "node scripts/check-theme.mjs && node scripts/check-architecture.mjs && vitest run",
@@ -17,7 +17,7 @@
     "next": "^16.4.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@kbs/design": "*"
+    "@ekatlas/design": "*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.4",

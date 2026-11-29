@@ -4,13 +4,13 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from kg_build_system.distribution.modules.runtime import RuntimeResources
-from kg_build_system.distribution.modules.duckdb import (
+from ekatlas.distribution.modules.runtime import RuntimeResources
+from ekatlas.distribution.modules.duckdb import (
     DuckDbExecutor,
     DuckDbResourceProvider,
     RelationRef,
 )
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     ArtifactType,
     Component,
     Instruction,
@@ -22,7 +22,7 @@ from kg_build_system.kernel import (
     WorkflowPlan,
     WorkflowReport,
 )
-from kg_build_system.kernel.service._private.runtime import WorkflowRuntime
+from ekatlas.kernel.service._private.runtime import WorkflowRuntime
 
 VALUE = ArtifactType.of("core", "value")
 

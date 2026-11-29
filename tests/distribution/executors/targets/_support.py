@@ -5,21 +5,21 @@ from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
-from kg_build_system.distribution.languages.data.model.internal import DataPartDTO
-from kg_build_system.distribution.languages.topology.model.internal.dto import (
+from ekatlas.distribution.languages.data.model.internal import DataPartDTO
+from ekatlas.distribution.languages.topology.model.internal.dto import (
     GraphPartDTO,
     NodeDTO,
     PropertyDTO,
 )
-from kg_build_system.distribution.model.public.artifacts import CoreArtifactTypes
-from kg_build_system.distribution.model.public.refs import (
+from ekatlas.distribution.model.public.artifacts import CoreArtifactTypes
+from ekatlas.distribution.model.public.refs import (
     NodeRef, PropertyRef,
 )
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     ArtifactType, Component, Connection, Key, OpeningDirection, OpeningId, Step,
     step_id,
 )
-from kg_build_system.kernel.model.internal.types.dto import UnitTypeDTO
+from ekatlas.kernel.model.internal.types.dto import UnitTypeDTO
 
 
 def node(name: str, *properties: str) -> NodeDTO:

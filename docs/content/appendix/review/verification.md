@@ -7,8 +7,8 @@ status: normative
 verified: 2026-11-10
 sources:
   - docs/scripts/kb.py
-  - kg_build_system/api.py
-  - kg_build_system/distribution/interpreter/
+  - ekatlas/api.py
+  - ekatlas/distribution/interpreter/
   - docs/
   - tests/test_architecture.py
 subject: verification
@@ -46,9 +46,9 @@ Two generated blocks carry the measurement. `status` runs the suite and pyright 
 <!-- BEGIN GENERATED:status -->
 | Measure | Value |
 | --- | --- |
-| Test suite | 455 tests, 2065 subtests, 7.86s — passes |
+| Test suite | not measured tests, not measured subtests, not measureds — fails |
 | Static types | 0 errors |
-| Source | `65778ec` (2026-11-17) |
+| Source | `c84f0332` (2026-11-29) |
 | Docs build | `./docs/build.sh` from the repository root |
 <!-- END GENERATED:status -->
 

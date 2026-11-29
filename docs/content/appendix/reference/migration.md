@@ -80,7 +80,7 @@ This page is the redirect and parity map for the docs replacement. `docs/` now c
 
 ### Replacement status
 
-1. `docs/` is the one content root in `kg-build-system`; the builder reads it directly.
+1. `docs/` is the one content root in Easpel Knowledge Atlas; the builder reads it directly.
 2. The Quartz builder lives in `docs/` and reads `docs/content/` from this checkout.
 3. The build gate is `uv run pytest -q`, `uv run pyright`, `./docs/check.sh` and `./docs/build.sh`.
 4. Redirects for every row above are the remaining host step. A redirect may be a static HTML page or a host rule; a bare 404 is not a replacement.

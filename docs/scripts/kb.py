@@ -764,7 +764,7 @@ def status_strip() -> str:
 
 
 def api_block() -> str:
-    path = SOURCE / "kg_build_system" / "__init__.py"
+    path = SOURCE / "ekatlas" / "__init__.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     groups = None
     for node in tree.body:
@@ -774,14 +774,14 @@ def api_block() -> str:
         return "No export table found."
     rows = ["| Defining module | Public names |", "| --- | --- |"]
     for group, names in groups.items():
-        label = f"kg_build_system.{group}"
+        label = f"ekatlas.{group}"
         joined = ", ".join(f"`{n}`" for n in names)
         rows.append(f"| `{label}` | {joined} |")
     return "\n".join(rows)
 
 
 def code_map_block() -> str:
-    root = SOURCE / "kg_build_system"
+    root = SOURCE / "ekatlas"
     zones = (
         "model/public",
         "model/internal",
@@ -831,7 +831,7 @@ def code_map_block() -> str:
             elif isinstance(node, ast.Import):
                 mods.extend(alias.name for alias in node.names)
             for mod in mods:
-                if not mod.startswith("kg_build_system"):
+                if not mod.startswith("ekatlas"):
                     continue
                 dst = leaf_of(tuple(mod.split(".")[1:]))
                 if dst != src:
@@ -933,7 +933,7 @@ def drift_block() -> str:
 REFERENCE_SCRIPT = r"""
 import json, tempfile
 from pathlib import Path
-from kg_build_system import compile, create_blueprint, execute
+from ekatlas import compile, create_blueprint, execute
 from reference_project.manifest import ROOT, blueprint, workflow
 
 prepared = create_blueprint(namespace_path=ROOT)

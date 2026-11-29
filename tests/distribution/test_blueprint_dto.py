@@ -4,20 +4,20 @@ import unittest
 from dataclasses import fields
 from typing import get_args, get_origin, get_type_hints
 
-from kg_build_system.distribution.interpreter.model.public import GraphBlueprint
-from kg_build_system.distribution.languages.asset.model.internal import (
+from ekatlas.distribution.interpreter.model.public import GraphBlueprint
+from ekatlas.distribution.languages.asset.model.internal import (
     AssetDTO,
     AssetPartDTO,
     AssetProfileDTO,
 )
-from kg_build_system.distribution.languages.asset.model.public import AssetAuthority
-from kg_build_system.distribution.languages.binding.model.internal import (
+from ekatlas.distribution.languages.asset.model.public import AssetAuthority
+from ekatlas.distribution.languages.binding.model.internal import (
     BindingDTO,
     EdgeBindingDTO,
     NodeBindingDTO,
     PythonRefDTO,
 )
-from kg_build_system.distribution.languages.data.model.internal import (
+from ekatlas.distribution.languages.data.model.internal import (
     ColumnDTO,
     DataPartDTO,
     DerivedRelationDTO,
@@ -31,23 +31,23 @@ from kg_build_system.distribution.languages.data.model.internal import (
     RowUnionDTO,
     StructDTO,
 )
-from kg_build_system.distribution.languages.expressions.model.internal import (
+from ekatlas.distribution.languages.expressions.model.internal import (
     ArgumentDTO,
     ExpressionsPartDTO,
     OperationDTO,
     ParameterDTO,
 )
-from kg_build_system.distribution.languages.topology.model.internal import (
+from ekatlas.distribution.languages.topology.model.internal import (
     EdgeDTO,
     GraphPartDTO,
     NodeDTO,
     PropertyDTO,
 )
-from kg_build_system.distribution.model.public.refs import (
+from ekatlas.distribution.model.public.refs import (
     AssetRef, NodeRef, PropertyRef, RelationRef,
 )
-from kg_build_system.kernel import Key
-from kg_build_system.kernel.model.internal import UnitTypeDTO
+from ekatlas.kernel import Key
+from ekatlas.kernel.model.internal import UnitTypeDTO
 
 
 DTO_TYPES = (

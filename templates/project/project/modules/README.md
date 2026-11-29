@@ -39,7 +39,7 @@ declarations, record shapes or domain relations.
 - An engine emitter MUST implement the framework's `ExpressionEmitter` protocol
   and type its operands as `Operand` and its context as `EmissionContext`. Do
   not type them as `object`, use `Any`, or hide a mismatch with
-  `# type: ignore`. The conformance example (`kbs init --fixture`) has a minimal emitter.
+  `# type: ignore`. The conformance example (`ekatlas init --fixture`) has a minimal emitter.
 - An operation owns one emitter. When several relation operations share the
   engine's `RowOperationDTO` node type, compose their emitters into a generic
   router; the router may dispatch by `plan.operation`, but adding an operation
@@ -73,7 +73,7 @@ declarations, record shapes or domain relations.
 workflow's planners and its executor to the workflow's toolchain:
 
 ```python
-from kg_build_system import DEFAULT_TOOLCHAIN, default_toolchain
+from ekatlas import DEFAULT_TOOLCHAIN, default_toolchain
 from project.modules.my_format import MyFormatExecutor, MyFormatPlanner
 
 toolchain = default_toolchain(
@@ -98,9 +98,9 @@ The conformance example's adapter has one fixed relation. A real adapter reads t
 graph declares and emits one step for each asset it can decode:
 
 ```python
-from kg_build_system.distribution.model.public.artifacts import CoreArtifactTypes
-from kg_build_system.distribution.service.internal import asset_tables
-from kg_build_system.kernel import Instruction, Output, PlanContext, Step
+from ekatlas.distribution.model.public.artifacts import CoreArtifactTypes
+from ekatlas.distribution.service.internal import asset_tables
+from ekatlas.kernel import Instruction, Output, PlanContext, Step
 
 
 class MyFormatPlanner:

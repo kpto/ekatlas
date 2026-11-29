@@ -17,7 +17,7 @@ sources:
 </div>
 
 <div class="kb-steps">
-  <a class="kb-step" href="/appendix/review/architecture"><span>01</span><strong>Architecture</strong><p>Kernel, distribution, zones and the dependency spine.</p></a>
+  <a class="kb-step" href="/appendix/review/architecture"><span>01</span><strong>Architecture</strong><p>Easpel, distribution, zones and the dependency spine.</p></a>
   <a class="kb-step" href="/appendix/review/contracts"><span>02</span><strong>Contracts</strong><p>The invariants a change must not break.</p></a>
   <a class="kb-step" href="/appendix/review/limits"><span>03</span><strong>Limits</strong><p>The product boundary a consumer must accept.</p></a>
 </div>
@@ -41,4 +41,4 @@ Read [Philosophy](/appendix/philosophy/index) first; it is the lens for the revi
 
 ## Next
 
-[Architecture](/appendix/review/architecture) — the kernel and distribution in one plate.
+[Architecture](/appendix/review/architecture) — Easpel and distribution in one plate.

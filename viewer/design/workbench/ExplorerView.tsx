@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 
 import { ArgumentExplorer, EvidenceExplorer } from "@/detail/DetailFeature";
-import { cx } from "@kbs/design";
+import { cx } from "@ekatlas/design";
 import { Splitter } from "./Splitter";
 import { useWorkbench } from "./store";
 import { MAX_EXPLORER_SPLIT, MIN_EXPLORER_SPLIT } from "./types";

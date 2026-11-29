@@ -9,11 +9,11 @@ order: 110
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/api.py
-  - kg_build_system/kernel/service/_private/pipeline.py
-  - kg_build_system/kernel/service/_private/runtime.py
-  - kg_build_system/kernel/model/public/runtime.py
-  - kg_build_system/kernel/model/public/events.py
+  - ekatlas/api.py
+  - ekatlas/kernel/service/_private/pipeline.py
+  - ekatlas/kernel/service/_private/runtime.py
+  - ekatlas/kernel/model/public/runtime.py
+  - ekatlas/kernel/model/public/events.py
 evidence:
   - tests/kernel/test_toolchain_flow.py
   - tests/kernel/test_runtime_events.py

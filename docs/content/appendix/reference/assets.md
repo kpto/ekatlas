@@ -7,10 +7,10 @@ order: 70
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/languages/asset/model/public/options.py
-  - kg_build_system/distribution/languages/asset/model/public/declarations.py
-  - kg_build_system/distribution/modules/duckdb/service/public/planner.py
-  - kg_build_system/generation/code_generation/service/public/generation.py
+  - ekatlas/distribution/languages/asset/model/public/options.py
+  - ekatlas/distribution/languages/asset/model/public/declarations.py
+  - ekatlas/distribution/modules/duckdb/service/public/planner.py
+  - ekatlas/generation/code_generation/service/public/generation.py
   - tests/distribution/test_asset_language.py
 ---
 
@@ -23,7 +23,7 @@ Read [Declare an asset](/book/part-2/03-source-and-rows) for the authoring path,
 ## Details
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Asset, AssetAuthority, AssetGovernance, AssetLayout, AssetLicense,
     AssetOptions, AssetProfile, Claim, Contract, Definition, Field,
     FieldDefinition, Meaning, Omitted, SourceRelation, SourceRelationOptions,
@@ -75,13 +75,13 @@ class TargetSourceRelation(SourceRelation[OpenTargets]):
 
 | Surface | Import from |
 | --- | --- |
-| `Asset`, `AssetOptions`, `AssetLayout`, `AssetProfile`, `AssetAuthority`, `AssetGovernance`, `AssetLicense` | `kg_build_system` |
-| `Claim`, `Limitation`, `Purpose`, `Meaning` | `kg_build_system` |
-| `Contract`, `Definition`, `FieldDefinition` | `kg_build_system` |
-| `SourceRelation` and `SourceRelationOptions` | `kg_build_system` |
-| `AssetRef` | `kg_build_system.distribution` |
-| `DuckDbSourcePlanner` | `kg_build_system.distribution` or `kg_build_system.distribution.modules.duckdb` |
-| `asset_generation` and `AssetGenerationOptions` | `kg_build_system.generation` |
+| `Asset`, `AssetOptions`, `AssetLayout`, `AssetProfile`, `AssetAuthority`, `AssetGovernance`, `AssetLicense` | `ekatlas` |
+| `Claim`, `Limitation`, `Purpose`, `Meaning` | `ekatlas` |
+| `Contract`, `Definition`, `FieldDefinition` | `ekatlas` |
+| `SourceRelation` and `SourceRelationOptions` | `ekatlas` |
+| `AssetRef` | `ekatlas.distribution` |
+| `DuckDbSourcePlanner` | `ekatlas.distribution` or `ekatlas.distribution.modules.duckdb` |
+| `asset_generation` and `AssetGenerationOptions` | `ekatlas.generation` |
 
 **`Asset`**
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import ELK, { type ElkNode } from "elkjs/lib/elk.bundled.js";
-import { Control, Empty, Hint, Label, Meta, cx } from "@kbs/design";
+import { Control, Empty, Hint, Label, Meta, cx } from "@ekatlas/design";
 
 import { EventDetailDialog, type Detail } from "./EventDetail";
 import styles from "./iteration.module.css";

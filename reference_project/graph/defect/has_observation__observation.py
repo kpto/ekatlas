@@ -1,6 +1,6 @@
 """Defect -[:HAS_OBSERVATION]-> Observation, from the monitoring grain."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim, Edge, EdgeLabel, EdgeOptions, Limitation, Meaning, Purpose,
 )
 

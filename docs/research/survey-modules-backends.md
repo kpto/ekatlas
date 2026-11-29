@@ -1,7 +1,7 @@
 # Survey: distribution modules, DuckDB, Neo4j, Python, runtime and frontend
-Read-only source: `/home/paul/Repos/kg-build-system`. Scope:
-`kg_build_system/distribution/modules/{duckdb,neo4j,python,runtime}/**`,
-`kg_build_system/frontend/**`, plus the cross-module planners that emit the
+Read-only source: `/home/paul/Repos/ekatlas`. Scope:
+`ekatlas/distribution/modules/{duckdb,neo4j,python,runtime}/**`,
+`ekatlas/frontend/**`, plus the cross-module planners that emit the
 DuckDB kinds the DuckDB executor owns. Paths are repo-relative. “Plan-time” =
 planner `plan()`; “run-time” = executor `execute()`. **unclear** = not established.
 ## 1. Module map
@@ -14,7 +14,7 @@ planner `plan()`; “run-time” = executor `execute()`. **unclear** = not estab
 - `distribution/modules/python`: Python step executor only.
 - `distribution/modules/runtime`: storage/credential resources, outcome helpers;
   public `model/public/services.py`, `service/public/__init__.py`.
-- `kg_build_system/frontend`: `frontend/__init__.py`, `frontend/monitor.py`.
+- `ekatlas/frontend`: `frontend/__init__.py`, `frontend/monitor.py`.
 Each module uses `model/public`, `model/internal`, `service/public`,
 `service/internal`, `service/_private`; public modules mostly re-export private
 implementations (`duckdb/service/internal/api.py:1-8`,
@@ -37,7 +37,7 @@ implementations (`duckdb/service/internal/api.py:1-8`,
 `core_planners(engine=...)` returns row-source, projection, binding, records in
 that order (`modules/core/service/public/functions.py:19-47`). `default_toolchain`
 adds `DuckDbSourcePlanner` and core only when no supplied planner reports
-`component_id == "duckdb"` / `"core"` (`kg_build_system/api.py:103-126`).
+`component_id == "duckdb"` / `"core"` (`ekatlas/api.py:103-126`).
 ### 1.3 Executors and providers
 
 | Object | Kinds / resources | Implementation |
@@ -50,7 +50,7 @@ adds `DuckDbSourcePlanner` and core only when no supplied planner reports
 | `DuckDbResourceProvider` | provides `DuckDbService`, `RelationService` | `duckdb/service/_private/resources.py:48-104` |
 
 Default executors: DuckDB, Python, conflict report, file, meta-graph, Neo4j
-(`kg_build_system/api.py:66-73`). Default providers: `RuntimeResources()`, then
+(`ekatlas/api.py:66-73`). Default providers: `RuntimeResources()`, then
 `DuckDbResourceProvider()` (`api.py:118-120`).
 ### 1.4 Instruction kinds and payloads
 
@@ -633,7 +633,7 @@ those four; direct `RuntimeConfiguration` construction does.
 6. **“Core is always present” is conditional** —
    `docs/concepts/planners-and-executors.md:60-64` says always; `default_toolchain`
    adds it only when no supplied planner reports `component_id=="core"`
-   (`kg_build_system/api.py:103-112`).
+   (`ekatlas/api.py:103-112`).
 7. **Neo4j export secretly depends on DuckDB** — `Neo4jExecutor.resources=
    (RelationService, OutputStorage)` and `export_component` calls
    `reference/query/export_parquet` (`neo4j/.../executor.py:41`,

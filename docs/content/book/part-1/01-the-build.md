@@ -9,9 +9,9 @@ order: 11
 status: normative
 verified: 2026-11-11
 sources:
-  - kg_build_system/api.py
-  - kg_build_system/distribution/interpreter/model/public/graph_blueprint.py
-  - kg_build_system/kernel/model/public/workflow.py
+  - ekatlas/api.py
+  - ekatlas/distribution/interpreter/model/public/graph_blueprint.py
+  - ekatlas/kernel/model/public/workflow.py
   - reference_project/manifest.py
   - docs/content/book/part-3/01-linking-and-blueprint.md
 ---
@@ -27,7 +27,7 @@ The monitored estate is the running example. The source is a directory of JSON m
 Those statements are declarations. A source relation states which source fields exist and what value type each field has. A node states which properties a record carries. An edge states its two endpoint kinds and therefore its direction. A binding states which rows become which records, and which expression supplies each property. The declarations are ordinary Python values; the type checker reads them like any other Python.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     BindingOptions, Field, Limitation, Meaning, Node, NodeValues, Omitted,
     PropertySlot, Purpose, SourceRelation, field, node_binding, property,
 )

@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from kg_build_system import Meaning, Purpose
+from ekatlas import Meaning, Purpose
 import unittest
 
-from kg_build_system.distribution.languages.binding import (
+from ekatlas.distribution.languages.binding import (
     NodeValues,
     node_binding,
 )
-from kg_build_system.distribution.languages.data import (
+from ekatlas.distribution.languages.data import (
     Contract,
     Definition,
     Field,
@@ -18,24 +18,24 @@ from kg_build_system.distribution.languages.data import (
     computed_field,
     field,
 )
-from kg_build_system.distribution.languages.meaning import (
+from ekatlas.distribution.languages.meaning import (
     Claim,
     Meaning,
     Purpose,
 )
-from kg_build_system.distribution.languages.expressions import (
+from ekatlas.distribution.languages.expressions import (
     NullableSelection,
     Selection,
 )
-from kg_build_system.distribution.languages.topology import (
+from ekatlas.distribution.languages.topology import (
     Node,
     NodeOptions,
     PropertySlot,
     property,
 )
-from kg_build_system.kernel import Array, Nullable, NullableType, StructType
+from ekatlas.kernel import Array, Nullable, NullableType, StructType
 from tests.distribution.support import TestEstate
-from kg_build_system import Omitted
+from ekatlas import Omitted
 
 
 class Address(Struct):
@@ -195,7 +195,7 @@ class AuthoringApiTests(unittest.TestCase):
         self.assertTrue(hasattr(Source.tags, "concat"))
 
     def test_selection_is_the_only_authoring_type(self) -> None:
-        import kg_build_system.distribution.languages.expressions as expressions
+        import ekatlas.distribution.languages.expressions as expressions
 
         self.assertIn("Selection", expressions.__all__)
         self.assertIn("NullableSelection", expressions.__all__)

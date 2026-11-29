@@ -1,6 +1,6 @@
 """Site -[:HAS_UNIT]-> Unit, from the equipment register."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim, Edge, EdgeLabel, EdgeOptions, Limitation, Meaning, Purpose,
 )
 

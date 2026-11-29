@@ -1,10 +1,10 @@
-# Survey: `expressions/**` and `data/**` (kg-build-system)
+# Survey: `expressions/**` and `data/**` (ekatlas)
 
-Scope: `kg_build_system/distribution/languages/expressions/**` and `kg_build_system/distribution/languages/data/**`, cross-checked against `docs/concepts/{expressions,data-contracts,projections,row-sources,types}.md` and `docs/reference/{expressions,declarations,projections,row-sources}.md`.
+Scope: `ekatlas/distribution/languages/expressions/**` and `ekatlas/distribution/languages/data/**`, cross-checked against `docs/concepts/{expressions,data-contracts,projections,row-sources,types}.md` and `docs/reference/{expressions,declarations,projections,row-sources}.md`.
 
 Method: read-only source survey, plus the layer's own tests (`tests/test_authoring_api.py`, `tests/typecheck/*`, `tests/distribution/test_data_semantics.py`, `tests/distribution/test_expression_operations.py`, `tests/distribution/test_blueprint_dto.py`, `tests/distribution/test_source_roundtrip.py`). No source file was modified or executed; behavior marked "code path indicates" is inferred from the code, not from a run.
 
-Path convention below: all paths are relative to `/home/paul/Repos/kg-build-system`. "line" references are approximate ranges from the current tree.
+Path convention below: all paths are relative to `/home/paul/Repos/ekatlas`. "line" references are approximate ranges from the current tree.
 
 ---
 
@@ -157,7 +157,7 @@ Path convention below: all paths are relative to `/home/paul/Repos/kg-build-syst
 | `RelationRowSource[S]` | `RelationRowSource(source: type[Any], shape: type[S], filters: tuple[Selection[bool], ...] = ())`; `plan_dto -> RowScanDTO` property | Reads one named table or projection relation. `plan_dto` always returns a scan and **ignores** `filters`. |
 | `DerivedRowSource[S]` | `DerivedRowSource(shape: type[S], source: type[Any], filters=(), plan_dto: RowSourcePlanDTO \| None = None)` | Result of `where`, `union`, `join`, `group_by`, `distinct`, `order_by`, `unnest`. |
 | `JoinHow` | `Literal["inner", "left", "right", "full"]` | Join mode. |
-| `ShapeField` | `ShapeField(attribute: str, name: str, logical_type: Any)` | One row-shape member in attribute/external form. Public in `data.model.public`, but not re-exported by the top-level `kg_build_system` facade. |
+| `ShapeField` | `ShapeField(attribute: str, name: str, logical_type: Any)` | One row-shape member in attribute/external form. Public in `data.model.public`, but not re-exported by the top-level `ekatlas` facade. |
 
 Method signatures:
 
@@ -449,7 +449,7 @@ Expression rendering (`expressions/service/_private/source.py`) emits imports fo
 - `DeclarationSpec`, `FieldSpec`, all DTOs and document codecs; `_private` service modules and all `_kg_*`/`_data_*` class attributes.
 - Operation specs and `DEFAULT_OPERATIONS`; the built-in operation modules.
 - Generated shape classes (`RowSourceShape_<hash>`, `RowSourceRecord_<hash>`) and generated `Pair_<hash>` classes; they are dynamically registered in their modules and are not user-declared names.
-- `ShapeField` is model-public for the planners but not exported by the top-level `kg_build_system` facade; `RowSourceProvider`, `ProjectionMeta`, `is_concrete_table` and `is_table_group` are available from `data.model.public`/`data`, not all from top-level.
+- `ShapeField` is model-public for the planners but not exported by the top-level `ekatlas` facade; `RowSourceProvider`, `ProjectionMeta`, `is_concrete_table` and `is_table_group` are available from `data.model.public`/`data`, not all from top-level.
 
 ---
 
@@ -505,7 +505,7 @@ Expression rendering (`expressions/service/_private/source.py`) emits imports fo
 | `unnest` selector | Docs say the selector must read one **direct** array field (`docs/reference/row-sources.md:106-108, 131`). | `_selected_field` accepts a `FieldReferenceExpression` or an `OperationExpression` that contains exactly one distinct field name (`_private/rows.py:450-460`); value-preserving operations such as `unique()` or `drop_null()` pass. | Code is looser than docs; row effects in the selector are not recorded in `RowUnnestDTO`. |
 | Group-key error text | Docs list `generated shape member '_name' must be a public Python identifier` for a key starting with `_` (`docs/reference/row-sources.md:255-257`). | `derive_group_by` rejects names starting with `_` earlier with `group_by key names must be Python identifiers` (`_private/rows.py:421-424`). | The generated-shape message is likely unreachable for group keys. |
 | `Pair` members | Docs say `Pair` has present `left` and `right` members (`docs/reference/expressions.md:263-270`). | `pair_type` uses the array item types directly; if an array item is `Nullable[T]`, `left`/`right` are nullable (`_private/pair.py:57-92`; `zip_result`). | "Present" is only true for non-null item arrays. |
-| Example imports | `data/model/public/shapes.py:9` shows `from kg_build_system import ShapeField, make_row_shape`. | `ShapeField` is not in the top-level `kg_build_system` export table; `make_row_shape` is not exported from a public package facade. | Stale example; `ShapeField` is available from `data.model.public`/`data`. |
+| Example imports | `data/model/public/shapes.py:9` shows `from ekatlas import ShapeField, make_row_shape`. | `ShapeField` is not in the top-level `ekatlas` export table; `make_row_shape` is not exported from a public package facade. | Stale example; `ShapeField` is available from `data.model.public`/`data`. |
 | Example `projection_base()` | `data/model/public/row_sources.py:16` shows `class ActiveSiteLabels(active.projection_base())`. | `DerivedRowSource` has no `projection_base`; tests assert `Table`/`Projection` have no `projection_base` (`tests/test_authoring_api.py:161-162`). | Stale docstring in public code. |
 | `Projection.where` result wording | Docstring says the predicate must return a `BoolExpression` (`declarations.py:262-270`). | There is no `BoolExpression` in the current surface; the runtime check requires `Selection`. | Stale terminology. |
 

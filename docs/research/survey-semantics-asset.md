@@ -1,13 +1,13 @@
 # Survey: semantics, graph, asset, annotations, topology, binding, generation
 
-Source: `/home/paul/Repos/kg-build-system` (read-only; not modified, not executed).
-Scope: `kg_build_system/distribution/languages/{semantics,graph,asset,annotations,topology,binding}/**` and `kg_build_system/generation/**`.
+Source: `/home/paul/Repos/ekatlas` (read-only; not modified, not executed).
+Scope: `ekatlas/distribution/languages/{semantics,graph,asset,annotations,topology,binding}/**` and `ekatlas/generation/**`.
 Workspace output: `/home/paul/Repos/kg-build-kb/research/survey-semantics-asset.md`.
 
 Conventions:
 
-- Paths below are relative to `kg_build_system/` unless prefixed.
-- "public" means exported by the language package; only some names are re-exported by top-level `kg_build_system/__init__.py`.
+- Paths below are relative to `ekatlas/` unless prefixed.
+- "public" means exported by the language package; only some names are re-exported by top-level `ekatlas/__init__.py`.
 - Signatures are transcribed from the dataclass/function definitions. `Sequence`/`Mapping` are `collections.abc` types.
 - "unclear" marks a point not settled by code, docs, or both.
 
@@ -205,11 +205,11 @@ Generation internals:
 - `.../service/internal/adapters/provider.py` — `load_provider`, `resolve_provider_path` wrappers.
 - `.../service/_private/__init__.py` — private generation package.
 - `.../service/_private/adapters.py` — import/validate provider/config; load asset; path resolution.
-- `.../service/_private/command.py` — argparse `kbs generate` integration.
+- `.../service/_private/command.py` — argparse `ekatlas generate` integration.
 - `.../service/_private/contract.py` — inert contract validation and application.
 - `.../service/_private/discovery.py` — LibCST static discovery of `@asset_contract`.
 - `.../service/_private/engine.py` — desired-state pass, ownership, install/prune, `GenerationSession` implementation.
-- `.../service/_private/manifest.py` — `.kbs-generation.json` codec.
+- `.../service/_private/manifest.py` — `.ekatlas-generation.json` codec.
 - `.../service/_private/watcher.py` — async file watching.
 - `.../service/_private/rendering/__init__.py` — rendering exports.
 - `.../rendering/constants.py` — header, directives, `FORMAT_VERSION = "6"`, type names.
@@ -298,15 +298,15 @@ DTO mirrors exist: `ClaimDTO`, `LimitationDTO`, `FrameDTO`, `PurposeDTO`, `Seman
 | `asset_name` | `asset_name(value: type[Asset] \| AssetDescriptor \| AssetDTO) -> str` | Raises `TypeError` for anything else. |
 | `asset_reference` | `asset_reference(value: type[Asset] \| AssetDescriptor \| AssetDTO) -> AssetRef` | `AssetRef("asset", Key((name,)))`. |
 
-Top-level `kg_build_system` exports `Asset`, `AssetAuthority`, `AssetGovernance`, `AssetLayout`, `AssetLicense`, `AssetOptions`, `AssetProfile`; it does **not** export `AssetDescriptor`, `asset_name` or `asset_reference`. Those are exported by `kg_build_system.distribution.languages.asset`.
+Top-level `ekatlas` exports `Asset`, `AssetAuthority`, `AssetGovernance`, `AssetLayout`, `AssetLicense`, `AssetOptions`, `AssetProfile`; it does **not** export `AssetDescriptor`, `asset_name` or `asset_reference`. Those are exported by `ekatlas.distribution.languages.asset`.
 
 ### 2.4 Annotations and labels
 
 | Name | Signature / shape | Notes |
 | --- | --- | --- |
 | `Annotation` | frozen dataclass; `namespace: ClassVar[str]`, `annotation_id: ClassVar[str]` | No payload fields on the base. |
-| `NodeLabel` | `NodeLabel(label: str)`; namespace `kg_build_system.topology`, id `node_label` | `__post_init__` rejects falsy label only. |
-| `EdgeLabel` | `EdgeLabel(label: str)`; namespace `kg_build_system.topology`, id `edge_label` | Same. |
+| `NodeLabel` | `NodeLabel(label: str)`; namespace `ekatlas.topology`, id `node_label` | `__post_init__` rejects falsy label only. |
+| `EdgeLabel` | `EdgeLabel(label: str)`; namespace `ekatlas.topology`, id `edge_label` | Same. |
 | `AnnotationDTO` | `AnnotationDTO(namespace: str, id: str, arguments: JsonValue)` | Frozen, slots; non-empty namespace/id. |
 | `annotation_tuple` | `annotation_tuple(values: Sequence[Annotation]) -> tuple[Annotation, ...]` | Rejects non-`Annotation`. |
 | `annotation_payload` | `annotation_payload(annotation: Annotation) -> tuple[str, str, dict[str, Any]]` | Uses `dataclasses.asdict`. |
@@ -471,7 +471,7 @@ Normalisation:
 ### 4.3 Identity, descriptor and lossiness
 
 - `AssetDescriptor` is a frozen, authoring-independent snapshot: `name`, `website`, `version`, `layout`, `profile`, `governance`. It deliberately has **no** semantics or annotations fields. The distribution service builds it from `AssetDTO` (`distribution/service/_private/asset_tables.py`), so it is lossy relative to the blueprint asset.
-- `AssetDescriptor` is public at `kg_build_system.distribution.languages.asset` but absent from the top-level facade and from `docs/reference/assets.md`.
+- `AssetDescriptor` is public at `ekatlas.distribution.languages.asset` but absent from the top-level facade and from `docs/reference/assets.md`.
 - `AssetDTO` has no `__post_init__`; validation is inherited from the authoring values and the codec. `AssetPartDTO` is the only DTO that checks cross-asset uniqueness.
 
 ### 4.4 Codec legacy behaviour
@@ -579,8 +579,8 @@ Direct bindings render `node_binding(target=..., build_key=..., properties=Targe
 
 ### 6.2 Labels
 
-- `NodeLabel` namespace/id: `("kg_build_system.topology", "node_label")`.
-- `EdgeLabel`: `("kg_build_system.topology", "edge_label")`.
+- `NodeLabel` namespace/id: `("ekatlas.topology", "node_label")`.
+- `EdgeLabel`: `("ekatlas.topology", "edge_label")`.
 - Topology transcription separates labels from other annotations:
   - A matching node/edge label's payload must contain a non-empty string `label`; it becomes an entry in `NodeDTO.labels`/`EdgeDTO.labels` and is removed from the annotation list.
   - The opposite kind's label raises `ValueError: a <kind> component cannot carry a <OtherLabel> annotation`.
@@ -648,7 +648,7 @@ The built-in inference provider observes schema metadata only; it does not read 
 ### 7.3 What generation renders
 
 - A provider returns a `GeneratedPackage`, not source text. The engine renders twice and requires identical text before installing.
-- Product files: `Table` declarations for concrete relations, `Struct` declarations for nested records, `TableGroup` declarations for group paths, an explicit `__init__.py` in every package directory, and a `.kbs-generation.json` manifest.
+- Product files: `Table` declarations for concrete relations, `Struct` declarations for nested records, `TableGroup` declarations for group paths, an explicit `__init__.py` in every package directory, and a `.ekatlas-generation.json` manifest.
 - Table group mode writes one file per table under group paths and one `__init__.py` per group; group classes contain `GeneratedMember` pointers to tables and nested groups.
 - A generated table carries `GeneratedAsset(module, qualname)` and renders as `class XTable(Table[<Asset>]):`; the renderer imports the authored asset module.
 - Fields render as `name: Field[T] = field(name='external', description=..., annotations=(...))`.
@@ -783,7 +783,7 @@ The built-in inference provider observes schema metadata only; it does not read 
 | 5 | `NodeLabel`/`EdgeLabel` only reject falsy labels. Non-string truthy values and whitespace-only strings pass authoring; non-strings later fail topology transcription (`label` must be a non-empty string), whitespace passes. Docs claim both are rejected at authoring. | `annotations/model/public/labels.py:31-35` vs `docs/reference/semantics.md:112-117`; `topology/service/_private/transcription.py:45-50` | Authoring/blueprint validation asymmetry. |
 | 6 | Docs say `InferDataContractProvider.VERSION = "7"`; code says `"8"`. | `docs/reference/generation.md:432-434` vs `builtins/provider.py:72` | Stale doc. |
 | 7 | Docs say the request fingerprint contains “no source content and no source-content digest”; code includes `asset_digest`, the SHA-256 of the whole author-owned asset source file. The `GenerationRequest` docstring says it covers the asset source declaration. | `docs/reference/generation.md:264-268` vs `rendering/fingerprint.py:18-29`, `service/_private/discovery.py:309,267`, `model/public/requests.py:22-23` | Wording disagreement; declaration source is included, data source is not. |
-| 8 | `AssetDescriptor` is exported by the asset package but absent from the top-level facade and reference docs, and it drops `semantics` and `annotations`. | `asset/model/public/descriptor.py:16-47`; `kg_build_system/__init__.py:65-71` | Undocumented lossy projection. |
+| 8 | `AssetDescriptor` is exported by the asset package but absent from the top-level facade and reference docs, and it drops `semantics` and `annotations`. | `asset/model/public/descriptor.py:16-47`; `ekatlas/__init__.py:65-71` | Undocumented lossy projection. |
 | 9 | Asset document decoding treats a top-level `semantics` key as the profile when `profile` is absent. | `asset/service/_private/codec.py:216-225`; test `tests/distribution/test_asset_language.py:238-260` | Intentional legacy compatibility, undocumented. |
 | 10 | `NodeOptions`/`EdgeOptions` accept `name=""` and `description=""`. Empty name silently falls back to the inferred name; empty description survives authoring but fails DTO validation (`description must be non-empty`). | `topology/model/public/options.py:45-61`; `topology/service/_private/class_creation.py:266-274`; `topology/service/_private/validation.py:28` | Asymmetric validation; surprising. |
 | 11 | Topology `require_semantics` reports “must be a Semantics value, not GraphSemantics” for any non-`Semantics` object, not only `GraphSemantics`. | `topology/model/internal/model/metadata.py:44-55` | Misleading message. |

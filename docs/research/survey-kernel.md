@@ -1,8 +1,8 @@
-# Survey: `kg_build_system.kernel` and `kg_build_system.distribution.model`
+# Survey: `ekatlas.kernel` and `ekatlas.distribution.model`
 
-Read-only survey of `/home/paul/Repos/kg-build-system`. Scope:
-`kg_build_system/kernel/**`, `kg_build_system/__init__.py`,
-`kg_build_system/api.py`, `kg_build_system/distribution/model/**`. Nothing was
+Read-only survey of `/home/paul/Repos/ekatlas`. Scope:
+`ekatlas/kernel/**`, `ekatlas/__init__.py`,
+`ekatlas/api.py`, `ekatlas/distribution/model/**`. Nothing was
 modified or executed. Concrete graph-linker behaviour is out of scope but is cited
 where the kernel delegates to it.
 
@@ -85,8 +85,8 @@ where the kernel delegates to it.
 
 | File | Responsibility |
 | --- | --- |
-| `kg_build_system/__init__.py` | Lazy facade over authoring APIs, languages, `BuildRuntime`, `WorkflowPlan`, `WorkflowReport`, canonical types; `_GROUPS` + `__getattr__`. |
-| `kg_build_system/api.py` | Composition root: `DEFAULT_LANGUAGES`, `DEFAULT_EXECUTORS`, `default_toolchain`, `DEFAULT_TOOLCHAIN`, `create_blueprint`, `compile`, `execute`. |
+| `ekatlas/__init__.py` | Lazy facade over authoring APIs, languages, `BuildRuntime`, `WorkflowPlan`, `WorkflowReport`, canonical types; `_GROUPS` + `__getattr__`. |
+| `ekatlas/api.py` | Composition root: `DEFAULT_LANGUAGES`, `DEFAULT_EXECUTORS`, `default_toolchain`, `DEFAULT_TOOLCHAIN`, `create_blueprint`, `compile`, `execute`. |
 
 ---
 
@@ -205,14 +205,14 @@ nullables cannot nest. Functions: `type_to_dto`, `type_from_dto`,
 
 ### 2.7 Package root / API
 
-`__getattr__` lazily imports from `_GROUPS` and caches (`kg_build_system/__init__.py:246-256`).
+`__getattr__` lazily imports from `_GROUPS` and caches (`ekatlas/__init__.py:246-256`).
 `default_toolchain(*, planners=(), executors=None, engine=None)`,
 `DEFAULT_TOOLCHAIN`, `create_blueprint(*, namespace_path=None, bindings=(), languages=None)`,
 `compile(*, blueprint=None, namespace_path=None, bindings=None, planners=(), toolchain=None, engine=None)`,
 `execute(plan, *, output_directory, runtime=None, toolchain=None, monitor=None)`
 (`api.py:76-284`). The root exports authoring names, languages, `GraphBlueprint`,
 `BuildRuntime`, `WorkflowPlan`, `WorkflowReport`, canonical types; it does **not**
-export kernel protocols (`kg_build_system/__init__.py:150-243`).
+export kernel protocols (`ekatlas/__init__.py:150-243`).
 
 ### 2.8 `Extension`
 
@@ -514,7 +514,7 @@ resources are exact Python types (`_private/pipeline.py:40-104`;
 
 | Topic | Primary files/lines |
 | --- | --- |
-| Exports/root | `kernel/__init__.py:1-124`; `kg_build_system/__init__.py:1-261`; `api.py:1-296` |
+| Exports/root | `kernel/__init__.py:1-124`; `ekatlas/__init__.py:1-261`; `api.py:1-296` |
 | Key/symbols/language | `key.py`, `symbol.py`, `language.py`; tests `tests/kernel/test_kernel.py:117-167` |
 | Plan/runtime/events | `workflow.py`, `runtime.py`, `events.py`; tests `test_pipeline_identity.py:43-157`, `test_runtime_events.py:119-303` |
 | Canonical types | `types/model.py`, `types/markers.py`, `model/internal`, `model/_private` |

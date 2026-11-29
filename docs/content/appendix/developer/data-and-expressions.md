@@ -7,11 +7,11 @@ order: 40
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/languages/data/model/internal/dto/blueprint_dto.py
-  - kg_build_system/distribution/languages/expressions/model/internal/dto/blueprint_dto.py
-  - kg_build_system/distribution/model/public/refs.py
-  - kg_build_system/distribution/service/internal/emission.py
-  - kg_build_system/distribution/modules/core/service/_private/planning/emission.py
+  - ekatlas/distribution/languages/data/model/internal/dto/blueprint_dto.py
+  - ekatlas/distribution/languages/expressions/model/internal/dto/blueprint_dto.py
+  - ekatlas/distribution/model/public/refs.py
+  - ekatlas/distribution/service/internal/emission.py
+  - ekatlas/distribution/modules/core/service/_private/planning/emission.py
 ---
 
 ## Interface
@@ -83,7 +83,7 @@ frozen values. Their document shape is described in
 [Row sources](/appendix/reference/row-sources).
 
 Typed references make the blueprint a semantic model rather than a symbol table.
-Each role wraps a kernel `SymbolRef` and exposes `.symbol`, `.key`, `.name` and a
+Each role wraps an Easpel `SymbolRef` and exposes `.symbol`, `.key`, `.name` and a
 constructor from `(language, Key)` or a `SymbolRef`. A reference serialises as
 `[language, role, *key segments]`:
 

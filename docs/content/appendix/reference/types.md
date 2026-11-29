@@ -7,10 +7,10 @@ order: 80
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/kernel/model/public/types/markers.py
-  - kg_build_system/kernel/model/public/types/model.py
-  - kg_build_system/distribution/languages/data/model/public/fields.py
-  - kg_build_system/distribution/modules/duckdb/model/public/sql_types.py
+  - ekatlas/kernel/model/public/types/markers.py
+  - ekatlas/kernel/model/public/types/model.py
+  - ekatlas/distribution/languages/data/model/public/fields.py
+  - ekatlas/distribution/modules/duckdb/model/public/sql_types.py
   - docs/content/appendix/reference/types.md
 ---
 
@@ -21,7 +21,7 @@ This page lists the canonical logical types an author writes and the rules that 
 Every annotation normalizes to one logical type before it reaches the workflow plan. The canonical name is lowercase; a capitalised name such as `Date` is a representative type, not a second type. The authoring contract is on [Declare data](/book/part-2/03-source-and-rows), the binding side is on [Data specification](/appendix/spec/data), and property shape is on [Topology](/appendix/reference/topology). Selections and row effects are on [Expressions and selections](/appendix/reference/expressions); keys are on [Bindings](/appendix/reference/bindings).
 
 ```python
-from kg_build_system import Array, Date, Time, Timestamp, Uuid
+from ekatlas import Array, Date, Time, Timestamp, Uuid
 ```
 
 ## Details
@@ -51,8 +51,8 @@ All eight scalars have a canonical text form through `to_string()`. Temporal and
 `Date`, `Time`, `Timestamp` and `Uuid` are aliases of `datetime.date`, `datetime.time`, `datetime.datetime` and `uuid.UUID`. They are not subclasses, and the alias and the stdlib spelling are the same annotation.
 
 ```python
-from kg_build_system import Field, Omitted, SourceRelation, field
-from kg_build_system import Timestamp, Uuid
+from ekatlas import Field, Omitted, SourceRelation, field
+from ekatlas import Timestamp, Uuid
 
 
 from estate.assets import Estate
@@ -69,7 +69,7 @@ class RegisterSourceRelation(SourceRelation[Estate]):
 An application-defined scalar is a class derived from `CustomDataType`.
 
 ```python
-from kg_build_system import CustomDataType, Field, Omitted, SourceRelation, field
+from ekatlas import CustomDataType, Field, Omitted, SourceRelation, field
 
 
 class Currency(CustomDataType):
@@ -114,8 +114,8 @@ A null array produces no rows when expanded. An empty array also produces no row
 A struct is a nested-record shape only. It is never a row source, has no location, and cannot be bound. A struct may contain structs and arrays of structs. Its identity is the `(module, qualname)` pair, so two structs with the same name in different modules are distinct.
 
 ```python
-from kg_build_system import Field, Omitted, SourceRelation, Struct, field
-from kg_build_system import Array
+from ekatlas import Field, Omitted, SourceRelation, Struct, field
+from ekatlas import Array
 
 
 class AddressStruct(Struct):
@@ -181,8 +181,8 @@ A generated package renders every source field as `Field[T]` from its value type
 A graph property is a scalar or a **flat, homogeneous array of non-null scalars**. It is declared as a `PropertySlot[T]` and accepts a selection of `T`. See [Topology](/appendix/reference/topology).
 
 ```python
-from kg_build_system import Node, Omitted, PropertySlot, property
-from kg_build_system import Array
+from ekatlas import Node, Omitted, PropertySlot, property
+from ekatlas import Array
 
 
 class SiteNode(Node):
@@ -284,7 +284,7 @@ Acceptance by the digest gate is not acceptance as a graph property. A physical 
 | A mixed-type array literal | Array items must have one logical type | Normalize the items first |
 
 > [!NOTE]
-> `logical_type` takes a canonical type. `NullableType`, `ArrayType`, `STR` and `INT` come from `kg_build_system`. A Python annotation such as `str | None` is not a canonical type and is refused here. See [Expressions and selections](/appendix/reference/expressions).
+> `logical_type` takes a canonical type. `NullableType`, `ArrayType`, `STR` and `INT` come from `ekatlas`. A Python annotation such as `str | None` is not a canonical type and is refused here. See [Expressions and selections](/appendix/reference/expressions).
 
 > [!NOTE]
 > Refusal is not coercion. A value with no meaning-preserving canonical form is refused by name. The framework does not silently stringify, truncate or widen it.
@@ -302,11 +302,11 @@ Acceptance by the digest gate is not acceptance as a graph property. A physical 
 **Quick example**
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Field, Meaning, Node, NodeValues, Omitted, PropertySlot, Purpose,
     SourceRelation, field, node_binding, property,
 )
-from kg_build_system import Array, Nullable, Timestamp
+from ekatlas import Array, Nullable, Timestamp
 
 
 from estate.assets import Estate

@@ -81,7 +81,7 @@ What the suite guards is worth stating precisely, because a green run is often a
 
 | Group | Guards |
 | --- | --- |
-| Kernel flow | Build, link, compile and execute with fake languages, planners, executors and runtime |
+| Easpel flow | Build, link, compile and execute with fake languages, planners, executors and runtime |
 | Pipeline identity | Step ids, openings, artifact types, instruction kinds and duplicate identities |
 | Planner and executor contracts | Component ownership, exact kinds, declared resources and step outcomes |
 | Distribution and DTOs | Typed refs, linker order, codecs and blueprint source round trips |
@@ -89,11 +89,11 @@ What the suite guards is worth stating precisely, because a green run is often a
 | Guards | Import isolation, package architecture, facades and public docstrings |
 | Typecheck | The authoring surface and its refusals in two fixtures |
 
-The reference build is the integration proof: it creates a blueprint, compiles it, executes it into a temporary directory and asserts the report, the three publication types and the files. The kernel flow tests use fakes and never import the distribution, which is how the domain-agnostic boundary is proved rather than asserted.
+The reference build is the integration proof: it creates a blueprint, compiles it, executes it into a temporary directory and asserts the report, the three publication types and the files. The Easpel flow tests use fakes and never import the distribution, which is how the domain-agnostic boundary is proved rather than asserted.
 
 A project's own tests follow the same two levels. For the plan, declare a module, call `create_blueprint`, compile with the project's planner tuple and assert the components, step ids and connections the project depends on. For the data layer, execute into a temporary directory and assert `report.succeeded`, the publication types and the files. Keep declaration and wiring tests independent of source files: `create_blueprint` and `compile` read no data, so a test that needs a source file belongs to the execution level. There is no fixture kit, and the assertions are ordinary Python.
 
-The suite does not measure line or branch coverage. It does not prove grain, duplicate keys, dangling edges or the correctness of a merge. Pyright analyses `kg_build_system` and two authoring fixtures, not `tests/`, `reference_project/` or `legacy/`. The public docstring test requires an `Example` section but does not execute it.
+The suite does not measure line or branch coverage. It does not prove grain, duplicate keys, dangling edges or the correctness of a merge. Pyright analyses `ekatlas` and two authoring fixtures, not `tests/`, `reference_project/` or `legacy/`. The public docstring test requires an `Example` section but does not execute it.
 
 The Open Targets suite is external evidence. It runs in another checkout and is not a check on this repository. The seven tests there say something about that project, not about this one.
 
@@ -103,11 +103,11 @@ The practical consequence is that the shipping gate is a sequence of commands, n
 uv sync
 uv run pytest -q
 uv run pyright
-uv run kbs generate --project reference_project --check
-uv run kbs run --project reference_project
+uv run ekatlas generate --project reference_project --check
+uv run ekatlas run --project reference_project
 ```
 
-The `kbs` verbs are the console surface: `generate` writes declaration source,
+The `ekatlas` verbs are the console surface: `generate` writes declaration source,
 `blueprint` and `workflow` stop at the model and the plan, and `run` compiles and
 executes. The composition they read is `manifest.py`, which belongs in the bundle
 beside the declarations. `compile` and `execute` remain Python calls for a caller
@@ -165,4 +165,4 @@ That separation is the point. The framework can prove that the plan assembled, t
 
 ## Next
 
-[Part IV — Extending and reviewing](/book/part-4/index) — move from running the default distribution to judging its kernel, its extensions and its evidence.
+[Part IV — Extending and reviewing](/book/part-4/index) — move from running the default distribution to judging its Easpel, its extensions and its evidence.

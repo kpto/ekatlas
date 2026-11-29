@@ -4,9 +4,9 @@ import ast
 import unittest
 from pathlib import Path
 
-import kg_build_system
+import ekatlas
 
-ROOT = Path(kg_build_system.__file__).parent
+ROOT = Path(ekatlas.__file__).parent
 LEAVES = (
     "kernel",
     "distribution",
@@ -57,7 +57,7 @@ def _resolve_from(path: Path, node: ast.ImportFrom) -> list[str] | None:
         except ValueError:
             return None
         parts = relative + (node.module.split(".") if node.module else [])
-    elif node.module and node.module.startswith("kg_build_system."):
+    elif node.module and node.module.startswith("ekatlas."):
         parts = node.module.split(".")[1:]
     else:
         return None
@@ -74,7 +74,7 @@ def _imports(path: Path) -> list[tuple[list[str], int]]:
                 found.append((parts, node.lineno))
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.startswith("kg_build_system."):
+                if alias.name.startswith("ekatlas."):
                     found.append((alias.name.split(".")[1:], node.lineno))
     return found
 

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import duckdb
 
-from kg_build_system import (
+from ekatlas import (
     Definition,
     Field,
     Omitted,
@@ -22,41 +22,41 @@ from kg_build_system import (
     default_languages,
     field,
 )
-from kg_build_system.distribution.interpreter.service.internal import (
+from ekatlas.distribution.interpreter.service.internal import (
     BlueprintLinker,
 )
-from kg_build_system.distribution.languages.data import (
+from ekatlas.distribution.languages.data import (
     RelationOperation,
     RelationOperationSpec,
 )
-from kg_build_system.distribution.languages.data.model.internal.dto import (
+from ekatlas.distribution.languages.data.model.internal.dto import (
     DataPartDTO,
     DefinitionDTO,
     DerivedRelationDTO,
     RowOperationDTO,
 )
-from kg_build_system.distribution.languages.data.service._private.codec import (
+from ekatlas.distribution.languages.data.service._private.codec import (
     data_from_document,
     data_to_document,
 )
-from kg_build_system.distribution.languages.data.service._private.rows import (
+from ekatlas.distribution.languages.data.service._private.rows import (
     row_source_key,
     row_source_plan_dto,
 )
-from kg_build_system.distribution.languages.data.service._private.shapes import (
+from ekatlas.distribution.languages.data.service._private.shapes import (
     shape_fields,
 )
-from kg_build_system.distribution.languages.data.service._private.source import (
+from ekatlas.distribution.languages.data.service._private.source import (
     render_data,
 )
-from kg_build_system.distribution.modules.core.service._private.planning.plan import (
+from ekatlas.distribution.modules.core.service._private.planning.plan import (
     CorePlanning,
 )
-from kg_build_system.distribution.modules.duckdb import (
+from ekatlas.distribution.modules.duckdb import (
     DuckDbInstructionEmitter,
     DuckDbSqlEmitter,
 )
-from kg_build_system.kernel import INT
+from ekatlas.kernel import INT
 from tests.distribution.support import TestEstate
 
 
@@ -146,8 +146,8 @@ def _row_operation_plan():
 
 
 def _core_steps(engine: DuckDbSqlEmitter):
-    from kg_build_system.distribution.modules.core import core_planners
-    from kg_build_system.kernel import PlanContext
+    from ekatlas.distribution.modules.core import core_planners
+    from ekatlas.kernel import PlanContext
 
     return tuple(
         step
@@ -282,8 +282,8 @@ class RelationOperationSourceTests(unittest.TestCase):
         self.assertIn(".custom_op(", body)
 
     def test_the_blueprint_source_recreates_the_row_operation(self) -> None:
-        from kg_build_system.distribution.interpreter import create_blueprint
-        from kg_build_system.distribution.interpreter.service.internal import (
+        from ekatlas.distribution.interpreter import create_blueprint
+        from ekatlas.distribution.interpreter.service.internal import (
             blueprint_to_document,
             blueprint_to_source,
         )
@@ -311,8 +311,8 @@ class RelationOperationSourceTests(unittest.TestCase):
         )
 
     def test_the_filtered_operation_survives_the_source_round_trip(self) -> None:
-        from kg_build_system.distribution.interpreter import create_blueprint
-        from kg_build_system.distribution.interpreter.service.internal import (
+        from ekatlas.distribution.interpreter import create_blueprint
+        from ekatlas.distribution.interpreter.service.internal import (
             blueprint_to_document,
             blueprint_to_source,
         )
@@ -350,8 +350,8 @@ class RelationOperationSourceTests(unittest.TestCase):
         )
 
     def test_a_literal_argument_survives_the_source_round_trip(self) -> None:
-        from kg_build_system.distribution.interpreter import create_blueprint
-        from kg_build_system.distribution.interpreter.service.internal import (
+        from ekatlas.distribution.interpreter import create_blueprint
+        from ekatlas.distribution.interpreter.service.internal import (
             blueprint_to_document,
             blueprint_to_source,
         )

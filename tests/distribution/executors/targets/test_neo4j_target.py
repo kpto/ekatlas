@@ -6,17 +6,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from kg_build_system.distribution.modules.runtime import RuntimeResources
-from kg_build_system.distribution.modules.duckdb import (
+from ekatlas.distribution.modules.runtime import RuntimeResources
+from ekatlas.distribution.modules.duckdb import (
     DuckDbExecutor,
     DuckDbResourceProvider,
 )
-from kg_build_system.distribution.modules.neo4j import (
+from ekatlas.distribution.modules.neo4j import (
     Neo4jConfiguration,
     Neo4jExecutor,
     Neo4jPlanner,
 )
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Instruction,
     InstructionKind,
     Key,
@@ -27,7 +27,7 @@ from kg_build_system.kernel import (
     Toolchain,
     WorkflowPlan,
 )
-from kg_build_system.kernel.service._private.runtime import WorkflowRuntime
+from ekatlas.kernel.service._private.runtime import WorkflowRuntime
 
 from ._support import (
     bound_blueprint, component, connection, node, opening, record_type,

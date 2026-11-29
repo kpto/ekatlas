@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system.distribution.modules.python import PythonExecutor
-from kg_build_system.kernel import (
+from ekatlas.distribution.modules.python import PythonExecutor
+from ekatlas.kernel import (
     ArtifactType,
     DisruptedExecutionContext,
     ExecutionContext,

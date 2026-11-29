@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Artifact,
     ArtifactPattern,
     ArtifactType,
@@ -27,11 +27,11 @@ from kg_build_system.kernel import (
     WorkflowPlan,
     WorkflowReport,
 )
-from kg_build_system.kernel.service._private.runtime import schedule
-from kg_build_system.kernel.service.internal.report_codec import (
+from ekatlas.kernel.service._private.runtime import schedule
+from ekatlas.kernel.service.internal.report_codec import (
     workflow_report_to_document,
 )
-from kg_build_system.kernel.service.internal.workflow_codec import (
+from ekatlas.kernel.service.internal.workflow_codec import (
     workflow_plan_from_document,
     workflow_plan_to_document,
 )

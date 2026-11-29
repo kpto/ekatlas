@@ -7,10 +7,10 @@ status: normative
 verified: 2026-11-19
 sources:
   - pyproject.toml
-  - kg_build_system/cli/service/_private/main.py
-  - kg_build_system/cli/service/_private/init.py
-  - kg_build_system/cli/service/_private/manifest_command.py
-  - kg_build_system/cli/service/_private/view.py
+  - ekatlas/cli/service/_private/main.py
+  - ekatlas/cli/service/_private/init.py
+  - ekatlas/cli/service/_private/manifest_command.py
+  - ekatlas/cli/service/_private/view.py
 subject: generation
 perspective: reference
 ---
@@ -21,33 +21,33 @@ perspective: reference
 
 ## Surface
 
-`kbs` is the console entry point for a project. It finds the manifest's
+`ekatlas` is the console entry point for a project. It finds the manifest's
 `Blueprint` and `Workflow` values by type; importing the manifest builds nothing.
 `compile` and `execute` remain available as Python calls.
 
 | Command | Job |
 | --- | --- |
-| `kbs init [PATH] [--fixture]` | Write an empty project (or the conformance example with `--fixture`) into an empty directory, point its `pyproject.toml` at the framework, and create the iteration ledger. Refuses a non-empty directory unless `--force` is passed. |
-| `kbs check --project PATH` | Read the blueprint and print the authored semantic argument: graph purpose, records, relations, bindings and review notes. It is a reading report, not a proof; the project's tests remain the gate. |
-| `kbs blueprint --project PATH [--output PATH]` | Build and print, or write, the blueprint document. |
-| `kbs workflow --project PATH [--output PATH]` | Compile and print, or write, the workflow-plan document. |
-| `kbs run --project PATH [--output-directory PATH]` | Compile and execute; exit `0` when the report succeeds and `1` otherwise. |
-| `kbs generate ...` | Generate or check edit-time declaration products. |
-| `kbs view ...` | Serve the bundled design viewer for a plan, blueprint or snapshot. |
-| `kbs console ...` | Serve the iteration console and design viewer on one host and open the console. |
-| `kbs up ...` | Serve the same host as `kbs console` and open both pages. |
+| `ekatlas init [PATH] [--fixture]` | Write an empty project (or the conformance example with `--fixture`) into an empty directory, point its `pyproject.toml` at the framework, and create the iteration ledger. Refuses a non-empty directory unless `--force` is passed. |
+| `ekatlas check --project PATH` | Read the blueprint and print the authored semantic argument: graph purpose, records, relations, bindings and review notes. It is a reading report, not a proof; the project's tests remain the gate. |
+| `ekatlas blueprint --project PATH [--output PATH]` | Build and print, or write, the blueprint document. |
+| `ekatlas workflow --project PATH [--output PATH]` | Compile and print, or write, the workflow-plan document. |
+| `ekatlas run --project PATH [--output-directory PATH]` | Compile and execute; exit `0` when the report succeeds and `1` otherwise. |
+| `ekatlas generate ...` | Generate or check edit-time declaration products. |
+| `ekatlas view ...` | Serve the bundled design viewer for a plan, blueprint or snapshot. |
+| `ekatlas console ...` | Serve the iteration console and design viewer on one host and open the console. |
+| `ekatlas up ...` | Serve the same host as `ekatlas console` and open both pages. |
 
 The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
 console are a separate surface: [Iteration ledger](/appendix/reference/iteration).
 
-## `kbs generate`
+## `ekatlas generate`
 
 ```console
-kbs generate --project .
-kbs generate --project . --check
-kbs generate --project . --regenerate
-kbs generate --project . --check --regenerate
-kbs generate --project . --watch --debounce 500
+ekatlas generate --project .
+ekatlas generate --project . --check
+ekatlas generate --project . --regenerate
+ekatlas generate --project . --check --regenerate
+ekatlas generate --project . --watch --debounce 500
 ```
 
 | Flag | Effect |
@@ -64,9 +64,9 @@ kbs generate --project . --watch --debounce 500
 | `1` | `STALE` or a generation failure. |
 | `2` | Usage error, including a refused flag combination. |
 
-## `kbs view`
+## `ekatlas view`
 
-`kbs view` opens the design viewer at `/` and serves one project artifact at
+`ekatlas view` opens the design viewer at `/` and serves one project artifact at
 `/snapshot`.
 
 | Flag | Effect |
@@ -75,14 +75,14 @@ kbs generate --project . --watch --debounce 500
 | `--title TEXT` | Display title for a bare workflow plan or blueprint. |
 | `--host ADDRESS` | Bind address; defaults to `127.0.0.1`. |
 | `--port PORT` | Bind to the given port. Defaults to the first free port from `8001` in static mode, or from `8000` with `--dev`. |
-| `--dev` | Run the viewer source dev server behind kbs instead of the static export. |
+| `--dev` | Run the viewer source dev server behind ekatlas instead of the static export. |
 | `--no-open` | Do not open a browser. |
 | `-h`, `--help` | Print command help and exit. |
 
-## `kbs console` and `kbs up`
+## `ekatlas console` and `ekatlas up`
 
 Both serve the iteration console at `/console/` and the design viewer at `/`.
-`kbs console` opens only the console; `kbs up` opens both pages.
+`ekatlas console` opens only the console; `ekatlas up` opens both pages.
 
 | Flag | Effect |
 | --- | --- |
@@ -90,7 +90,7 @@ Both serve the iteration console at `/console/` and the design viewer at `/`.
 | `--snapshot PATH` | Workflow plan, blueprint, viewer snapshot or gzip of one. Defaults to a search starting with the project's `build/workflow_plan.json`. Serves an empty snapshot if none can be read. |
 | `--host ADDRESS` | Bind address; defaults to `127.0.0.1`. |
 | `--port PORT` | Bind to the given port. Defaults to the first free port from `8000`. |
-| `--dev` | Run both source dev servers behind kbs instead of serving the static exports. |
+| `--dev` | Run both source dev servers behind ekatlas instead of serving the static exports. |
 | `--no-open` | Do not open a browser. |
 | `-h`, `--help` | Print command help and exit. |
 
@@ -101,7 +101,7 @@ for snapshot lookup order, dev setup, and building and packaging both apps.
 
 ## Details
 
-`kbs generate` runs one desired-state pass over every discovered request. It writes declaration source; it does not read graph data, compile a plan or execute a build. The project layout it scans is described on [Project](/book/part-1/03-a-project).
+`ekatlas generate` runs one desired-state pass over every discovered request. It writes declaration source; it does not read graph data, compile a plan or execute a build. The project layout it scans is described on [Project](/book/part-1/03-a-project).
 
 `--check` performs the full comparison without mutation. It exits `0` for `CURRENT` and `CHANGED`, and `1` for `STALE` or a generation failure. `--check` alone does not observe sources, so a changed source schema is not visible to it.
 
@@ -116,4 +116,4 @@ for snapshot lookup order, dev setup, and building and packaging both apps.
 
 The command writes log lines to standard output with a timestamp, level and message. A failed single pass logs the generation error and returns `1`; a failed initial watch pass is logged before the watcher starts. A watch session catches Ctrl+C and returns `0`; an invalid edit during a watched pass is logged without stopping the watcher.
 
-`kbs run` compiles and executes the workflow declared in the project manifest. See [Executing and publishing](/book/part-3/03-execution-and-outputs) for graph outputs and [Generating declarations](/book/part-2/09-generation) for the separate edit-time command.
+`ekatlas run` compiles and executes the workflow declared in the project manifest. See [Executing and publishing](/book/part-3/03-execution-and-outputs) for graph outputs and [Generating declarations](/book/part-2/09-generation) for the separate edit-time command.

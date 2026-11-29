@@ -1,6 +1,6 @@
 """Bind the fixture item rows to the item record."""
 
-from kg_build_system import (
+from ekatlas import (
     BindingOptions,
     Claim,
     Limitation,

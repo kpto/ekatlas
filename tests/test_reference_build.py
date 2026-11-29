@@ -4,13 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from kg_build_system import execute
-from kg_build_system.distribution.interpreter import GraphBlueprint
-from kg_build_system.kernel import WorkflowPlan
-from kg_build_system.kernel.service.internal.workflow_codec import (
+from ekatlas import execute
+from ekatlas.distribution.interpreter import GraphBlueprint
+from ekatlas.kernel import WorkflowPlan
+from ekatlas.kernel.service.internal.workflow_codec import (
     workflow_plan_to_document,
 )
-from kg_build_system.cli.service._private.manifest_command import (
+from ekatlas.cli.service._private.manifest_command import (
     build_blueprint,
     compile_manifest,
     read_manifest,

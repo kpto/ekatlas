@@ -3,36 +3,36 @@ from __future__ import annotations
 
 import unittest
 
-from kg_build_system.distribution.interpreter.model.public import GraphBlueprint
-from kg_build_system.distribution.languages.asset.model.internal import (
+from ekatlas.distribution.interpreter.model.public import GraphBlueprint
+from ekatlas.distribution.languages.asset.model.internal import (
     AssetDTO,
     AssetLayoutDTO,
     AssetPartDTO,
     AssetProfileDTO,
 )
-from kg_build_system.distribution.languages.asset.model.public import AssetAuthority
-from kg_build_system.distribution.languages.binding.model.internal import (
+from ekatlas.distribution.languages.asset.model.public import AssetAuthority
+from ekatlas.distribution.languages.binding.model.internal import (
     NodeBindingDTO,
 )
-from kg_build_system.distribution.languages.data.model.internal import (
+from ekatlas.distribution.languages.data.model.internal import (
     ColumnDTO,
     DataPartDTO,
     SourceRelationDTO,
 )
-from kg_build_system.distribution.languages.expressions.model.internal import (
+from ekatlas.distribution.languages.expressions.model.internal import (
     FieldReferenceDTO,
 )
-from kg_build_system.distribution.languages.topology.model.internal import (
+from ekatlas.distribution.languages.topology.model.internal import (
     GraphPartDTO,
     NodeDTO,
 )
-from kg_build_system.distribution.model.public.refs import (
+from ekatlas.distribution.model.public.refs import (
     AssetRef, FieldRef, NodeRef,
 )
-from kg_build_system.distribution.modules.duckdb import DuckDbSourcePlanner
-from kg_build_system.distribution.service.public import asset_tables, table_relations
-from kg_build_system.kernel import Key, PlanContext
-from kg_build_system.kernel.model.internal.types.dto import UnitTypeDTO
+from ekatlas.distribution.modules.duckdb import DuckDbSourcePlanner
+from ekatlas.distribution.service.public import asset_tables, table_relations
+from ekatlas.kernel import Key, PlanContext
+from ekatlas.kernel.model.internal.types.dto import UnitTypeDTO
 
 
 def _asset(layout: AssetLayoutDTO | None) -> AssetPartDTO:

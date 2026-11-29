@@ -1,6 +1,6 @@
 """The published item-part relation."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim,
     Contract,
     Definition,

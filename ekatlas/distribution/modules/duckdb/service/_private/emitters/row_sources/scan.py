@@ -1,0 +1,19 @@
+"""A scan is supplied by the relation its source or derived relation owns."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from ekatlas.distribution.languages.data.model.internal.dto import RowScanDTO
+
+if TYPE_CHECKING:
+    from ..protocols import RowSourceEmissionContext
+
+
+class ScanEmitter:
+    node_type = RowScanDTO
+
+    def emit(self, plan: object, context: RowSourceEmissionContext) -> str:
+        raise ValueError("a scan is supplied by its source or derived relation")
+
+
+__all__ = ["ScanEmitter"]

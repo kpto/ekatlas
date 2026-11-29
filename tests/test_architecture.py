@@ -4,9 +4,9 @@ import ast
 import unittest
 from pathlib import Path
 
-import kg_build_system
+import ekatlas
 
-ROOT = Path(kg_build_system.__file__).parent
+ROOT = Path(ekatlas.__file__).parent
 GROUPS = (
     "kernel",
     "distribution",
@@ -78,7 +78,7 @@ def _resolve_from(path: Path, node: ast.ImportFrom) -> list[str] | None:
         except ValueError:
             return None
         parts = relative + (node.module.split(".") if node.module else [])
-    elif node.module and node.module.startswith("kg_build_system."):
+    elif node.module and node.module.startswith("ekatlas."):
         parts = node.module.split(".")[1:]
     else:
         return None
@@ -95,7 +95,7 @@ def _all_imports(path: Path) -> list[tuple[list[str], int]]:
                 found.append((parts, node.lineno))
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.startswith("kg_build_system."):
+                if alias.name.startswith("ekatlas."):
                     found.append((alias.name.split(".")[1:], node.lineno))
     return found
 
@@ -120,7 +120,7 @@ class _ModuleImportVisitor(ast.NodeVisitor):
 
     def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
-            if alias.name.startswith("kg_build_system."):
+            if alias.name.startswith("ekatlas."):
                 self.found.append((alias.name.split(".")[1:], node.lineno))
 
 
@@ -169,8 +169,8 @@ class ArchitectureTests(unittest.TestCase):
                 self.assertTrue((ROOT / entry_point).is_file())
         for name in ("create_blueprint", "compile", "execute"):
             with self.subTest(entry_point=name):
-                self.assertIn(name, kg_build_system.__all__)
-                self.assertTrue(callable(getattr(kg_build_system, name)))
+                self.assertIn(name, ekatlas.__all__)
+                self.assertTrue(callable(getattr(ekatlas, name)))
 
     def test_every_facade_imports_only_public_surfaces_or_a_sibling_facade(
         self,

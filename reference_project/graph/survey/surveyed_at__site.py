@@ -1,6 +1,6 @@
 """SurveyVisit -[:SURVEYED_AT]-> Site, from the survey document root."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim, Edge, EdgeLabel, EdgeOptions, Limitation, Meaning, Purpose,
 )
 

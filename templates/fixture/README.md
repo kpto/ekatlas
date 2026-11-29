@@ -1,11 +1,11 @@
-# The kg-build-system conformance example
+# The Easpel Knowledge Atlas conformance example
 
 **BLUF:** This is a complete small project: it builds, its philosophy gate passes,
-and it exercises every authoring layer. `kbs init --fixture <dir>` writes it. Read
+and it exercises every authoring layer. `ekatlas init --fixture <dir>` writes it. Read
 it for the shape of records, relations, bindings and extensions; it is not the
 project you are starting.
 
-The default `kbs init` writes an empty project with an unanswered design record.
+The default `ekatlas init` writes an empty project with an unanswered design record.
 This example is the worked answer to the shape, not a domain answer.
 
 ## Run it
@@ -13,10 +13,10 @@ This example is the worked answer to the shape, not a domain answer.
 ```console
 uv sync
 uv run pytest
-uv run kbs check --project project       # print the authored model for review
-uv run kbs blueprint --project project   # build and print the blueprint
-uv run kbs workflow --project project    # compile and print the plan
-uv run kbs run --project project         # compile and execute
+uv run ekatlas check --project project       # print the authored model for review
+uv run ekatlas blueprint --project project   # build and print the blueprint
+uv run ekatlas workflow --project project    # compile and print the plan
+uv run ekatlas run --project project         # compile and execute
 ```
 
 The fixture writes `build/graph.jsonl`, `build/meta_graph.json`,
@@ -71,7 +71,7 @@ The release files are inputs, not fixtures. An adapter that reads one may be a
 planner and executor; a source relation may keep a nested structure and let a
 derived relation expand it.
 
-Create it with `kbs init --fixture <dir>`. The default `kbs init` writes the
+Create it with `ekatlas init --fixture <dir>`. The default `ekatlas init` writes the
 empty project; use this example to see a worked shape, not as a starting tree.
 
 ## Adapt an input

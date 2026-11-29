@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from typing import assert_type
 
-from kg_build_system import Omitted
-from kg_build_system.distribution.languages.data.model.public import (
+from ekatlas import Omitted
+from ekatlas.distribution.languages.data.model.public import (
     DerivedRowSource,
     Field,
     RelationOperation,
     RelationOperationSpec,
     SourceRelation,
 )
-from kg_build_system.distribution.languages.data.service.public import field
-from kg_build_system.distribution.languages.expressions.model.public import (
+from ekatlas.distribution.languages.data.service.public import field
+from ekatlas.distribution.languages.expressions.model.public import (
     Selection,
 )
-from kg_build_system.kernel import Shape
+from ekatlas.kernel import Shape
 from tests.distribution.support import TestEstate
 
 

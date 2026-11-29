@@ -1,6 +1,6 @@
 # Survey: core, deduplication, merging, conflict validation, file, meta-graph
-Source root: `/home/paul/Repos/kg-build-system` (read-only). Scope:
-`kg_build_system/distribution/modules/{core,deduplication,merging,conflict_validation,file,meta_graph}/**`.
+Source root: `/home/paul/Repos/ekatlas` (read-only). Scope:
+`ekatlas/distribution/modules/{core,deduplication,merging,conflict_validation,file,meta_graph}/**`.
 Survey date: 2026-11-09. Paths relative to source root. "Module" means a feature
 package under `distribution/modules/`, not a protocol or registry entry.
 `component_id`/`version`/`runtime_fields`/kinds below are code facts. "Unclear"

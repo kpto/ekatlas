@@ -10,7 +10,7 @@
 
 import { ArrowRight } from "lucide-react";
 
-import { cx } from "@kbs/design";
+import { cx } from "@ekatlas/design";
 import type { WorkspaceProps } from "@/workbench/types";
 import styles from "./tutorial.module.css";
 

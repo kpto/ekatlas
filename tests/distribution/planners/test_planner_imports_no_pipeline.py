@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-CORE = ROOT / "kg_build_system" / "distribution" / "modules" / "core"
-DUCKDB = "kg_build_system.distribution.modules.duckdb"
+CORE = ROOT / "ekatlas" / "distribution" / "modules" / "core"
+DUCKDB = "ekatlas.distribution.modules.duckdb"
 
 
 def _imported_modules(path: Path) -> list[tuple[str, int]]:
@@ -47,15 +47,15 @@ class PlannerImportIsolationTests(unittest.TestCase):
     def test_planners_add_no_pipeline_import(self) -> None:
         code = (
             "import sys\n"
-            "import kg_build_system.distribution\n"
-            "removed = 'kg_build_system.' + 'pipeline'\n"
+            "import ekatlas.distribution\n"
+            "removed = 'ekatlas.' + 'pipeline'\n"
             "before = {name for name in sys.modules\n"
             "          if name == removed or name.startswith(removed + '.')}\n"
-            "import kg_build_system.distribution.modules\n"
-            "import kg_build_system.distribution.modules.core\n"
-            "import kg_build_system.distribution.modules.deduplication\n"
-            "import kg_build_system.distribution.modules.merging\n"
-            "import kg_build_system.distribution.modules.conflict_validation\n"
+            "import ekatlas.distribution.modules\n"
+            "import ekatlas.distribution.modules.core\n"
+            "import ekatlas.distribution.modules.deduplication\n"
+            "import ekatlas.distribution.modules.merging\n"
+            "import ekatlas.distribution.modules.conflict_validation\n"
             "after = {name for name in sys.modules\n"
             "         if name == removed or name.startswith(removed + '.')}\n"
             "added = after - before\n"

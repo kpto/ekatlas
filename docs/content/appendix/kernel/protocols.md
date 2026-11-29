@@ -1,22 +1,22 @@
 ---
-title: Kernel protocols
-summary: The six kernel protocols, their supporting composition values and the cost of each extension.
+title: Easpel protocols
+summary: The six Easpel protocols, their supporting composition values and the cost of each extension.
 section: kernel
 perspective: developer
 order: 10
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/kernel/service/public/pipeline.py
-  - kg_build_system/kernel/model/public/language.py
-  - kg_build_system/kernel/model/public/runtime.py
-  - kg_build_system/distribution/service/internal/emission.py
-  - kg_build_system/api.py
+  - ekatlas/kernel/service/public/pipeline.py
+  - ekatlas/kernel/model/public/language.py
+  - ekatlas/kernel/model/public/runtime.py
+  - ekatlas/distribution/service/internal/emission.py
+  - ekatlas/api.py
 ---
 
 ## Interface
 
-The kernel exposes six composition protocols and a set of supporting interface values. The protocols and values named here are re-exported from `kg_build_system.kernel`; an implementation is an ordinary object, checked structurally, passed explicitly to a `Toolchain`.
+Easpel exposes six composition protocols and a set of supporting interface values. The protocols and values named here are re-exported from `ekatlas.kernel`; an implementation is an ordinary object, checked structurally, passed explicitly to a `Toolchain`.
 
 | Protocol | Contract | Default composition |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ class Language(Protocol):
 
 ### Linker
 
-The linker owns what the kernel cannot: language order, roots, the reference walk and model assembly. The kernel never inspects the returned `ModelT`.
+The linker owns what Easpel cannot: language order, roots, the reference walk and model assembly. Easpel never inspects the returned `ModelT`.
 
 ```python
 class Linker(Protocol[LinkerModelT]):
@@ -130,11 +130,11 @@ class Runtime(Protocol):
 | `PlanContext` | frozen value | `runtime_configuration` keyed by component id, plus `shared`, a per-compile scratch mapping. |
 | `Resource` | protocol | `close() -> None`; a live capability with a lifecycle. |
 | `Toolchain` | frozen composition value | `languages`, `linker`, `runtime`, `planners` and `executors` in one value; `build`, `compile` and `execute`. |
-| `WorkflowRuntime` | default runtime class | The kernel's `Runtime` implementation; transport-agnostic and resource-agnostic. |
+| `WorkflowRuntime` | default runtime class | Easpel's `Runtime` implementation; transport-agnostic and resource-agnostic. |
 
-`Toolchain` is a composition value, not a protocol: it is the object a caller constructs, and a language, linker, planner or executor is a value placed in it. A provider is placed in the runtime. `default_toolchain` in `kg_build_system.api` is one composition of that value for the graph distribution; it adds the generic source planner unless a supplied planner claims `duckdb`, and the four core planners unless one claims `core`.
+`Toolchain` is a composition value, not a protocol: it is the object a caller constructs, and a language, linker, planner or executor is a value placed in it. A provider is placed in the runtime. `default_toolchain` in `ekatlas.api` is one composition of that value for the graph distribution; it adds the generic source planner unless a supplied planner claims `duckdb`, and the four core planners unless one claims `core`.
 
-`SqlEmitter` is not a kernel protocol. It is a neutral distribution service protocol under `kg_build_system/distribution/service/internal` (`emission.py`). Core planners consume it and import no DuckDB module; another storage engine supplies another emitter and executor. The kernel never sees SQL or an engine object.
+`SqlEmitter` is not an Easpel protocol. It is a neutral distribution service protocol under `ekatlas/distribution/service/internal` (`emission.py`). Core planners consume it and import no DuckDB module; another storage engine supplies another emitter and executor. Easpel never sees SQL or an engine object.
 
 ### Instruction kinds and resources
 
@@ -165,17 +165,17 @@ The full task guide, including a worked semantic module, is [Extend the toolchai
 - The runtime owns providers; `Toolchain` has no `resources` field.
 - A listener observes events and cannot change scheduling, resources or the report. A listener error is a pipeline failure.
 - Instruction kinds and resource types are exact identities. A new executor claims a new exact kind; it does not extend an existing family.
-- A new engine implements the neutral distribution emitter and is composed with its executor; the kernel protocol set does not change.
+- A new engine implements the neutral distribution emitter and is composed with its executor; the Easpel protocol set does not change.
 
 ## Limits
 
-- The kernel does not standardise acquisition, identifier translation, orthology, storage engine, scheduling policy, licence enforcement or incremental strategy. Each belongs to a composition.
+- Easpel does not standardise acquisition, identifier translation, orthology, storage engine, scheduling policy, licence enforcement or incremental strategy. Each belongs to a composition.
 - `Language` has no batch protocol. The linker calls `transcribe` once per reachable declaration.
 - The default runtime has no per-step timeout, retry, cancellation or memory quota. A different `Runtime` carries them.
 - Resource lookup is by exact type. A subclass does not satisfy a declared base type.
 - Protocol conformance is checked by use. There is no runtime conformance registry.
-- `SqlEmitter` sits below the kernel, in the distribution. A custom distribution supplies its own neutral emission boundary.
+- `SqlEmitter` sits below Easpel, in the distribution. A custom distribution supplies its own neutral emission boundary.
 
 ## Next
 
-[Kernel model](/appendix/kernel/model) — the canonical types and workflow values the protocols exchange.
+[Easpel model](/appendix/kernel/model) — the canonical types and workflow values the protocols exchange.

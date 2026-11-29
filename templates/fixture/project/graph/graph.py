@@ -4,7 +4,7 @@ This is the one project-level declaration. Its purpose says what the fixture is
 for; replace it with the project's own graph and root meaning.
 """
 
-from kg_build_system import Claim, Graph, GraphOptions, Limitation, Meaning, Purpose
+from ekatlas import Claim, Graph, GraphOptions, Limitation, Meaning, Purpose
 
 
 class FixtureGraph(Graph):

@@ -12,8 +12,8 @@ sources:
   - docs/content/book/part-3/04-quality-and-failure.md
   - docs/content/book/part-3/04-quality-and-failure.md
   - docs/content/appendix/reference/failures.md
-  - kg_build_system/distribution/modules/merging/service/_private/planner.py
-  - kg_build_system/distribution/modules/conflict_validation/service/_private/executor.py
+  - ekatlas/distribution/modules/merging/service/_private/planner.py
+  - ekatlas/distribution/modules/conflict_validation/service/_private/executor.py
 ---
 
 Two source relations describe the same site. One records its inventory label, the other its monitoring label. Both bind to the same `SiteNode` component and produce a row with the build key `site:1`; the labels differ. The build compiles, every step succeeds, the file target writes one record for the site, and `report.succeeded` is true. The label in that record is the alphabetically earlier string, because the merge step took `min()` of each property. Nothing in the report says a choice was made.
@@ -100,8 +100,8 @@ A rewriting planner placed after an output planner can leave two targets reading
 The composition below validates first, deduplicates, merges only the two named components, and then writes the graph:
 
 ```python
-from kg_build_system import compile, execute
-from kg_build_system.distribution import (
+from ekatlas import compile, execute
+from ekatlas.distribution import (
     ConflictValidationConfiguration,
     ConflictValidationPlanner,
     DeduplicationPlanner,
@@ -180,7 +180,7 @@ for failure in report["unresolved_failures"]:
 The same values are on the `WorkflowReport` returned by `execute`:
 
 ```python
-from kg_build_system import execute
+from ekatlas import execute
 
 run_report = execute(plan, output_directory="build")
 for failure in run_report.unresolved_failures:
@@ -203,8 +203,8 @@ When `compile` refuses, do not start by reading the data. Compilation never open
 A useful minimal composition is one output planner over the core planners:
 
 ```python
-from kg_build_system import compile
-from kg_build_system.distribution import FileConfiguration, FilePlanner
+from ekatlas import compile
+from ekatlas.distribution import FileConfiguration, FilePlanner
 
 plan = compile(planners=(FilePlanner(FileConfiguration("graph.jsonl")),))
 print(len(plan.components), len(plan.steps), len(plan.connections))
@@ -232,7 +232,7 @@ Finally, turn the hypothesis into a test. Execute the plan into a temporary dire
 import tempfile
 from pathlib import Path
 
-from kg_build_system import execute
+from ekatlas import execute
 
 with tempfile.TemporaryDirectory() as directory:
     report = execute(plan, output_directory=Path(directory))

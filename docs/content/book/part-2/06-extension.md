@@ -13,7 +13,7 @@ sources:
   - docs/content/appendix/reference/expressions.md
   - docs/content/appendix/reference/derived-relations.md
   - docs/content/appendix/developer/data-and-expressions.md
-  - kg_build_system/distribution/languages/expressions/service/internal/operations/spec.py
+  - ekatlas/distribution/languages/expressions/service/internal/operations/spec.py
 ---
 
 ## The operation the domain needs is not shipped
@@ -37,10 +37,10 @@ The planner shape is small. This is an internal extension point, sketched rather
 ```python
 from collections.abc import Sequence
 
-from kg_build_system.distribution.interpreter.model.public import GraphBlueprint
-from kg_build_system.distribution.model.public.artifacts import CoreArtifactTypes
-from kg_build_system.distribution.service.internal import asset_tables
-from kg_build_system.kernel import (
+from ekatlas.distribution.interpreter.model.public import GraphBlueprint
+from ekatlas.distribution.model.public.artifacts import CoreArtifactTypes
+from ekatlas.distribution.service.internal import asset_tables
+from ekatlas.kernel import (
     Instruction, InstructionKind, Output, PlanContext, Step,
 )
 
@@ -89,14 +89,14 @@ The stopping point is the argument. The adapter does not split `unit_refs` into 
 
 The distinction is not cosmetic. A reader that split `unit_refs` would have turned one site row into several unit rows before the graph declared a grain. A reader that matched units to sites would have embedded a join in a format flag. A reader that translated identifiers would have made provenance depend on a loader rather than on an asset. In each case the layout would mean two things: where the bytes are, and what the rows mean. The first belongs to ingest; the second belongs to the data model.
 
-Splitting a delimited value into an array is a value operation, and expanding that array into one row per item is a grain decision that belongs to a row source or a published relation. Matching units to sites is a join. Reconciling two identifier schemes is identity translation, which is a graph fact or a module, never a reader. The source layer adapts a physical format to a relation and stops. [The kernel and the extension surface](/book/part-4/01-the-kernel-and-extension) places that object on the extension ladder; this chapter places the domain rule it must not absorb.
+Splitting a delimited value into an array is a value operation, and expanding that array into one row per item is a grain decision that belongs to a row source or a published relation. Matching units to sites is a join. Reconciling two identifier schemes is identity translation, which is a graph fact or a module, never a reader. The source layer adapts a physical format to a relation and stops. [Easpel and the extension surface](/book/part-4/01-the-kernel-and-extension) places that object on the extension ladder; this chapter places the domain rule it must not absorb.
 
 ## A domain calculation belongs in the expression language
 
 The severity rank reads one text value and returns one integer for the row it receives. That is a value operation. The expression language owns it, and the object that declares it is an `OperationSpec`: a name, an arity, one `ArgumentSpec` per positional argument, optional named parameters, a result type and a row-effect declaration.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     INT, STR, ArgumentSpec, Operation, OperationSpec, Selection,
 )
 
@@ -132,10 +132,10 @@ Burying the calculation elsewhere does not remove the need for that floor. A `CA
 Adding an operation is an expression-language extension, not a runtime registration. There is no `register_operation`; the operation set is part of the language composition:
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     DEFAULT_OPERATIONS, default_languages, default_toolchain,
 )
-from kg_build_system.distribution import (
+from ekatlas.distribution import (
     DuckDbInstructionEmitter, DuckDbSqlEmitter, ExpressionsLanguage,
 )
 from project.expression.severity import SEVERITY_RANK
@@ -207,7 +207,7 @@ The operation is a declaration, so the blueprint can name it through an `Operati
 A derived relation is a published logical relation pinned to exactly one row-source value. It publishes typed outputs with `computed_field`, it is a row-source provider itself, and its outputs share one row plan. Chapter 8 established the grain and the stage; this chapter uses the name for a different purpose, which is to carry a domain claim into the blueprint. A derived relation is the framework's unit for a derived domain relation: a name, a grain, an identity, typed outputs and a contract a consumer can read.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, DerivedRelation, DerivedRelationOptions,
     FieldDefinition, Limitation, Meaning, Omitted, Purpose, computed_field,
 )

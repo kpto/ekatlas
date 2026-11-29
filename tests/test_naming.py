@@ -4,9 +4,9 @@ import ast
 import unittest
 from pathlib import Path
 
-import kg_build_system
+import ekatlas
 
-ROOT = Path(kg_build_system.__file__).parent
+ROOT = Path(ekatlas.__file__).parent
 GROUPS = (
     "kernel",
     "distribution",
@@ -120,12 +120,12 @@ def _imports(path: Path):
                 except ValueError:
                     continue
                 parts = relative + (node.module.split(".") if node.module else [])
-            elif node.module and node.module.startswith("kg_build_system."):
+            elif node.module and node.module.startswith("ekatlas."):
                 parts = node.module.split(".")[1:]
             names = [alias.name for alias in node.names]
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.startswith("kg_build_system."):
+                if alias.name.startswith("ekatlas."):
                     yield alias.name.split(".")[1:], line, []
             continue
         if parts is not None:
@@ -195,7 +195,7 @@ class NamingTests(unittest.TestCase):
                 )
 
     def test_an_instruction_kind_is_a_typed_two_segment_key(self) -> None:
-        from kg_build_system.kernel import (
+        from ekatlas.kernel import (
             Instruction, InstructionKind, Key,
         )
 

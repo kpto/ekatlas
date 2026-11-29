@@ -7,10 +7,10 @@ order: 150
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/api.py
-  - kg_build_system/kernel/model/public/workflow.py
-  - kg_build_system/kernel/service/_private/pipeline.py
-  - kg_build_system/kernel/service/_private/assembly.py
+  - ekatlas/api.py
+  - ekatlas/kernel/model/public/workflow.py
+  - ekatlas/kernel/service/_private/pipeline.py
+  - ekatlas/kernel/service/_private/assembly.py
   - tests/kernel/test_toolchain_flow.py
 ---
 
@@ -31,8 +31,8 @@ The plan is assembled by artifact matching, not by declared step dependencies. C
 ```python
 from pathlib import Path
 
-from kg_build_system import compile, create_blueprint, execute
-from kg_build_system.distribution import FileConfiguration, FilePlanner
+from ekatlas import compile, create_blueprint, execute
+from ekatlas.distribution import FileConfiguration, FilePlanner
 
 planners = (FilePlanner(FileConfiguration("graph.jsonl")),)
 
@@ -119,7 +119,7 @@ When `toolchain` is omitted, `compile` uses `default_toolchain`, adding the gene
 plan = compile(blueprint=blueprint, planners=planners)
 ```
 
-`plan.provenance["blueprint"]` is the source blueprint document. It is attached by the composition root (`compile()`), not by the kernel planner stage. A plan serialised with `workflow_plan_to_document` therefore carries the blueprint that produced it and can be read without a second artifact.
+`plan.provenance["blueprint"]` is the source blueprint document. It is attached by the composition root (`compile()`), not by the Easpel planner stage. A plan serialised with `workflow_plan_to_document` therefore carries the blueprint that produced it and can be read without a second artifact.
 
 Compilation checks everything that does not need data:
 
@@ -167,7 +167,7 @@ execute(
 | `output_directory` | Where publications, `workflow_plan.json` and `build_report.json` land |
 | `runtime` | Credentials, component runtime overrides and engine settings |
 | `toolchain` | The executors, resources and runtime; defaults to `DEFAULT_TOOLCHAIN` |
-| `monitor` | `None`/`False` presents nothing; `True` selects `ConsoleMonitor`; a monitor is used as supplied. `RichMonitor` is the live terminal display `kbs run` selects. |
+| `monitor` | `None`/`False` presents nothing; `True` selects `ConsoleMonitor`; a monitor is used as supplied. `RichMonitor` is the live terminal display `ekatlas run` selects. |
 
 A monitor is a frontend listener on the pipeline event stream: `PipelineStarted`, `StepStarted`, `StepFinished`, `StepLogged`, `PipelineFinished` and `PipelineHalted`. It cannot change scheduling, resources or the report. `ConsoleMonitor` writes one line per event; `RichMonitor` keeps a live progress panel, the steps nearest the cursor and the latest log lines, and writes to `stderr` so a report on `stdout` stays machine-readable.
 
@@ -203,7 +203,7 @@ BuildRuntime(
 )
 ```
 
-`BuildRuntime` supplies credentials, per-component runtime overrides and engine settings. Runtime values are not part of the plan. A relative working directory resolves beneath the output directory. `to_configuration()` returns the kernel `RuntimeConfiguration` that execution reads.
+`BuildRuntime` supplies credentials, per-component runtime overrides and engine settings. Runtime values are not part of the plan. A relative working directory resolves beneath the output directory. `to_configuration()` returns the Easpel `RuntimeConfiguration` that execution reads.
 
 The engine settings are published under the `duckdb` provider id in `RuntimeConfiguration.provider_configuration`. `component_configuration` holds only plan component ids; `duckdb` is not a plan component.
 
@@ -226,7 +226,7 @@ Each failure exposes `message`, a typed `step_id` and `exception_type`.
 | Exactly one declaration mode | `create_blueprint` / `compile` argument checks |
 | An asset for every reached source relation | the blueprint validation inside `compile` |
 | Valid compile-time configuration for every planner | each planner's `plan` |
-| A wireable planner composition | kernel assembly |
+| A wireable planner composition | Easpel assembly |
 | An output directory for execution | `execute` |
 | An executor for every instruction kind | `Toolchain.execute` |
 | Matching plans and executors at execution | `execute` |

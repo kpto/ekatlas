@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Artifact,
     ArtifactPattern,
     ArtifactType,
@@ -39,8 +39,8 @@ from kg_build_system.kernel import (
     WorkflowPlan,
     WorkflowReport,
 )
-from kg_build_system.kernel.service._private.runtime import WorkflowRuntime
-from kg_build_system.kernel.service.internal.workflow_codec import (
+from ekatlas.kernel.service._private.runtime import WorkflowRuntime
+from ekatlas.kernel.service.internal.workflow_codec import (
     workflow_plan_from_document,
     workflow_plan_to_document,
 )
@@ -509,9 +509,9 @@ class ToolchainFlowTests(unittest.TestCase):
     def test_kernel_imports_no_distribution_or_engine(self) -> None:
         code = (
             "import sys\n"
-            "import kg_build_system.kernel\n"
-            "removed = 'kg_build_system.' + 'pipeline'\n"
-            "for prefix in ('kg_build_system.distribution', removed):\n"
+            "import ekatlas.kernel\n"
+            "removed = 'ekatlas.' + 'pipeline'\n"
+            "for prefix in ('ekatlas.distribution', removed):\n"
             "    assert not any(\n"
             "        name == prefix or name.startswith(prefix + '.')\n"
             "        for name in sys.modules\n"

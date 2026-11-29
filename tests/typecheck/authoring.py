@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import assert_type
 
-from kg_build_system import (
+from ekatlas import (
     Blueprint,
     Claim,
     Graph,
@@ -14,28 +14,28 @@ from kg_build_system import (
     Purpose,
     Workflow,
 )
-from kg_build_system.distribution.languages.asset.model.public import (
+from ekatlas.distribution.languages.asset.model.public import (
     Asset,
     AssetAuthority,
     AssetOptions,
     AssetProfile,
 )
-from kg_build_system.distribution.languages.expressions.model.public import (
+from ekatlas.distribution.languages.expressions.model.public import (
     NullableSelection,
     Pair,
     Selection,
 )
-from kg_build_system.distribution.languages.expressions.service.public import (
+from ekatlas.distribution.languages.expressions.service.public import (
     value_expression,
 )
-from kg_build_system.distribution.languages.binding.model.public import (
+from ekatlas.distribution.languages.binding.model.public import (
     NodeBinding,
     NodeValues,
 )
-from kg_build_system.distribution.languages.binding.service.public import (
+from ekatlas.distribution.languages.binding.service.public import (
     node_binding,
 )
-from kg_build_system.distribution.languages.data.model.public import (
+from ekatlas.distribution.languages.data.model.public import (
     ComputedStruct,
     Contract,
     Definition,
@@ -50,24 +50,24 @@ from kg_build_system.distribution.languages.data.model.public import (
     SourceRelation,
     SourceRelationOptions,
 )
-from kg_build_system.distribution.languages.data.service.public import (
+from ekatlas.distribution.languages.data.service.public import (
     computed_field,
     field,
 )
-from kg_build_system.distribution.languages.topology.model.public import (
+from ekatlas.distribution.languages.topology.model.public import (
     Node,
     NodeOptions,
     PropertySlot,
 )
-from kg_build_system.distribution.languages.topology.service.public import (
+from ekatlas.distribution.languages.topology.service.public import (
     property,
 )
-from kg_build_system.generation import AssetGenerationOptions, asset_generation
-from kg_build_system.generation.code_generation.builtins import (
+from ekatlas.generation import AssetGenerationOptions, asset_generation
+from ekatlas.generation.code_generation.builtins import (
     DataContractInferenceConfig,
     InferDataContractProvider,
 )
-from kg_build_system.kernel import Array, Nullable, Shape
+from ekatlas.kernel import Array, Nullable, Shape
 
 
 @asset_generation(AssetGenerationOptions(
@@ -294,7 +294,7 @@ assert_type(manifest_workflow, Workflow)
 from collections.abc import Sequence
 from datetime import date
 
-from kg_build_system import (
+from ekatlas import (
     DEFAULT_TOOLCHAIN,
     GraphBlueprint,
     NullableComputedField,
@@ -303,20 +303,20 @@ from kg_build_system import (
     edge_binding,
     endpoint,
 )
-from kg_build_system.distribution.languages.binding.model.public import (
+from ekatlas.distribution.languages.binding.model.public import (
     EdgeBinding,
     EdgeValues,
 )
-from kg_build_system.distribution.languages.data.model.public import (
+from ekatlas.distribution.languages.data.model.public import (
     RelationRowSource,
     StageRowSource,
 )
-from kg_build_system.distribution.languages.topology.model.public import (
+from ekatlas.distribution.languages.topology.model.public import (
     Edge,
     EdgeRoot,
     Endpoint,
 )
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Key,
     Language,
     NullableType,

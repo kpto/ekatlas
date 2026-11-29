@@ -7,10 +7,10 @@ order: 120
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/distribution/languages/topology/model/public/declarations.py
-  - kg_build_system/distribution/languages/topology/model/public/options.py
-  - kg_build_system/distribution/languages/topology/service/_private/class_creation.py
-  - kg_build_system/distribution/languages/topology/model/_private/properties.py
+  - ekatlas/distribution/languages/topology/model/public/declarations.py
+  - ekatlas/distribution/languages/topology/model/public/options.py
+  - ekatlas/distribution/languages/topology/service/_private/class_creation.py
+  - ekatlas/distribution/languages/topology/model/_private/properties.py
   - docs/content/appendix/reference/topology.md
 ---
 
@@ -35,7 +35,7 @@ Read [Declare topology](/book/part-2/02-topology) for the authoring path, [Topol
 Topology is data-independent: it names a component, its properties and, for an edge, its endpoints. Values arrive only through a binding. See [Declare topology](/book/part-2/02-topology) for the model, [Bind records](/book/part-2/08-binding) and [Bindings reference](/appendix/reference/bindings) for the values, and [Annotations reference](/appendix/reference/annotations) for annotations and labels.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     AbstractNode, Claim, Edge, EdgeLabel, EdgeOptions, Meaning, Node,
     NodeLabel, NodeOptions, PropertySlot, property,
 )
@@ -168,7 +168,7 @@ A property meaning belongs to the declaring class. An inherited property keeps
 its meaning and its declaration.
 
 ```python
-from kg_build_system import Array, Omitted, Timestamp
+from ekatlas import Array, Omitted, Timestamp
 
 class ReadingNode(Node):
     recorded_on: PropertySlot[Timestamp] = property(
@@ -198,7 +198,7 @@ file docstring may state the file's role, not the declaration's meaning.
 `NodeTemplate` and `EdgeTemplate` are inert mixins. They share property slots and annotations with their hosts, but they never become graph components, receive a logical name, become a binding target or become an edge endpoint.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Node, NodeOptionsTemplate, NodeTemplate, PropertySlot, property,
 )
 
@@ -264,7 +264,7 @@ A category may chain: `class PlaceNode(DocumentedAbstractNode, Node)` records `D
 An edge declares its endpoints with two node-side type arguments. An abstract edge may declare categories; a concrete edge under it may keep those endpoints or narrow them.
 
 ```python
-from kg_build_system import AbstractEdge, Edge, EdgeLabel, EdgeOptions, Omitted
+from ekatlas import AbstractEdge, Edge, EdgeLabel, EdgeOptions, Omitted
 
 class MonitoredAbstractEdge(AbstractEdge[AssetNode, AssetNode]):
     options = EdgeOptions(annotations=(EdgeLabel("MONITORED"),), meaning=Omitted)
@@ -302,7 +302,7 @@ endpoint(target: type[N]) -> Endpoint[N]
 | Return | `Endpoint[N]`, carrying `target` |
 
 ```python
-from kg_build_system import endpoint
+from ekatlas import endpoint
 site_endpoint = endpoint(SiteNode)
 ```
 
@@ -325,7 +325,7 @@ Only reached categories enter the blueprint. A category is reached when:
 A category entry carries the properties and annotations effective on the category. A category family with no bound descendant and no bound edge endpoint is not published, because nothing in the graph can refer to it.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     AbstractNode, Field, Meaning, Node, NodeLabel, NodeOptions, PropertySlot,
     Purpose, SourceRelation, SourceRelationOptions, field, node_binding,
     property,

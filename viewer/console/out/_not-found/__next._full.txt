@@ -17,4 +17,4 @@ f:I[97367,["$2"],"$e"]
 6:C
 d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 a:null
-10:[["$","title","0",{"children":"kbs console"}],["$","meta","1",{"name":"description","content":"The kg-build-system project notebook console."}]]
+10:[["$","title","0",{"children":"Easpel Knowledge Atlas console"}],["$","meta","1",{"name":"description","content":"The Easpel Knowledge Atlas project notebook console."}]]

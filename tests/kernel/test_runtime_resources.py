@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Artifact,
     ArtifactType,
     Component,

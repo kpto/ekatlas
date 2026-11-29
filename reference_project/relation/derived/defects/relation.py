@@ -1,6 +1,6 @@
 """The defect relation: one row per defect the survey documents report."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim,
     Contract,
     Definition,

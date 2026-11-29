@@ -12,9 +12,9 @@ class ImportIsolationTests(unittest.TestCase):
     def test_importing_the_kernel_does_not_load_a_domain_package(self) -> None:
         code = (
             "import sys\n"
-            "import kg_build_system.kernel\n"
-            "removed = 'kg_build_system.' + 'pipeline'\n"
-            "for prefix in ('kg_build_system.distribution', removed):\n"
+            "import ekatlas.kernel\n"
+            "removed = 'ekatlas.' + 'pipeline'\n"
+            "for prefix in ('ekatlas.distribution', removed):\n"
             "    assert not any(\n"
             "        name == prefix or name.startswith(prefix + '.')\n"
             "        for name in sys.modules\n"

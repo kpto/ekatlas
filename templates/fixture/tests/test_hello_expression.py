@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from kg_build_system import STR, compile, create_blueprint, execute, value_expression
+from ekatlas import STR, compile, create_blueprint, execute, value_expression
 
 from project.expression.hello import hello
 from project.manifest import blueprint as blueprint_declaration

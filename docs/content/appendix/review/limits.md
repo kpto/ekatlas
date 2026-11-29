@@ -8,7 +8,7 @@ verified: 2026-11-10
 sources:
   - AGENTS.md
   - docs/content/appendix/reference/planners-and-executors.md
-  - kg_build_system/distribution/modules/conflict_validation/
+  - ekatlas/distribution/modules/conflict_validation/
   - docs/content/appendix/framework/index.md
 subject: verification
 perspective: review
@@ -19,11 +19,11 @@ perspective: review
 <!-- END GENERATED:views -->
 
 > [!lede]
-> A limit is a boundary the current composition chose. Read it as an interface: most limits name the object that replaces them; a model rule names why no composition should. The kernel changes only when the protocol set cannot carry the concept.
+> A limit is a boundary the current composition chose. Read it as an interface: most limits name the object that replaces them; a model rule names why no composition should. Easpel changes only when the protocol set cannot carry the concept.
 
 ## What it is
 
-A limit is a product boundary stated where a consumer meets it: the code refuses the unsupported case instead of approximating it. [Architecture](/appendix/review/architecture) explains the split; [Kernel protocols](/appendix/kernel/protocols) states the extension surface; [Quality](/book/part-3/04-quality-and-failure) and [Outputs](/book/part-3/03-execution-and-outputs) show its cost.
+A limit is a product boundary stated where a consumer meets it: the code refuses the unsupported case instead of approximating it. [Architecture](/appendix/review/architecture) explains the split; [Easpel protocols](/appendix/kernel/protocols) states the extension surface; [Quality](/book/part-3/04-quality-and-failure) and [Outputs](/book/part-3/03-execution-and-outputs) show its cost.
 
 - **Model rule** — a semantic constraint; changing it is a model change. Example: a nested property is reified as nodes and edges.
 - **Replaceable default** — the composition's choice, replaced by another implementation of the same protocol. Example: `DuckDbSqlEmitter` implements `SqlEmitter`.
@@ -69,15 +69,15 @@ Every row is one of the six kinds; the ladder is in [Extend the toolchain](/book
 - State the boundary where the consumer meets it, not as an implementation excuse.
 - Refuse the unsupported case: exact instruction kinds, exact dedup, explicit merge scope.
 - A new engine or format is an ordinary emitter or planner, never a registry entry.
-- A model rule is not an extension point: no doc may say "the framework cannot" before checking the kernel protocol set; name the extension point and its cost.
-- Keep the boundary out of the kernel; the dependency spine belongs to [Architecture](/appendix/review/architecture).
+- A model rule is not an extension point: no doc may say "the framework cannot" before checking the Easpel protocol set; name the extension point and its cost.
+- Keep the boundary out of Easpel; the dependency spine belongs to [Architecture](/appendix/review/architecture).
 - Measure the cost before claiming a capability; [Quality](/book/part-3/04-quality-and-failure) and [Outputs](/book/part-3/03-execution-and-outputs) are the consumer-facing evidence.
 
 ## Evidence
 
 | Claim | Measurement |
 | --- | --- |
-| Static types | `uv run pyright` reports 1 error, in `kg_build_system/api.py`. |
+| Static types | `uv run pyright` reports 1 error, in `ekatlas/api.py`. |
 | Docs claim | The framework docs state 0 pyright errors; the same run reports 1. |
 | CI | The repository has no CI configuration; every check is manual. |
 | Open Targets | The 7-test suite is external and is not run in this checkout. |
@@ -101,7 +101,7 @@ Every row is one of the six kinds; the ladder is in [Extend the toolchain](/book
 
 | ID | Decision | Date | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| D-001 | Separate a domain-agnostic toolchain kernel from the KG distribution. | 2026-11-03 | accepted | `tests/kernel/test_import_isolation.py`; `AGENTS.md#kernel-and-distribution` |
+| D-001 | Separate a domain-agnostic toolchain Easpel from the KG distribution. | 2026-11-03 | accepted | `tests/kernel/test_import_isolation.py`; `AGENTS.md#easpel-and-distribution` |
 | D-022 | Use a generic source planner for parquet/json/csv and reject an adapter registry. | 2026-11-04 | accepted | `tests/distribution/planners/test_duckdb_source_planner.py`; `DESIGN_ISSUES.md` |
 | D-030 | Consume an engine-neutral relation plan and injected `SqlEmitter`; core imports no DuckDB module. | 2026-11-05 | accepted | `tests/distribution/planners/test_core_custom_emitter.py` |
 | D-033 | Let the merge planner take an explicit component scope. | 2026-10-28 | accepted | `tests/distribution/planners/test_dedup_merge_conflict_planners.py`; `docs/content/appendix/reference/planners-and-executors.md#mergingplanner` |

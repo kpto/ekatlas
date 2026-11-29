@@ -27,7 +27,7 @@ The estate example carries through this chapter. Sites hold units. A `SiteNode` 
 A concrete node is declared as a `Node` subclass. A concrete edge is declared as `Edge[Source, Target]`. The two type arguments are node-side declarations: sites and units, not source relations and derived relations. The order is the direction. `Edge[SiteNode, UnitNode]` means site to unit. It does not mean the reverse, and it is not a symmetric association.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     AbstractNode, Edge, EdgeLabel, EdgeOptions, Node, NodeLabel, NodeOptions,
     Omitted, PropertySlot, property,
 )

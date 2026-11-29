@@ -197,11 +197,11 @@
 
 - slug: extension
   title: Extending the toolchain
-  summary: Kernel protocols, composition values and the object that carries each extension.
+  summary: Easpel protocols, composition values and the object that carries each extension.
   order: 130
   spec: SPEC-013
   contract:
-    - "The kernel protocol set MUST be the extension surface; a language, linker, planner or executor MUST be an ordinary value passed to `Toolchain`, and a provider MUST be passed to the runtime."
+    - "The Easpel protocol set MUST be the extension surface; a language, linker, planner or executor MUST be an ordinary value passed to `Toolchain`, and a provider MUST be passed to the runtime."
     - "A new source, syntax, derivation, engine or resource MUST compose a different `Toolchain`; no registry exists as the consequence."
     - "A new engine MUST implement the neutral `SqlEmitter`, not edit core."
   guide: [book/part-2/06-extension, book/part-4/01-the-kernel-and-extension]
@@ -212,14 +212,14 @@
   downstream: []
 
 - slug: architecture
-  title: Kernel, distribution and contracts
+  title: Easpel, distribution and contracts
   summary: The domain-agnostic toolchain, the graph distribution, the zones and the dependency spine.
   order: 140
   spec: SPEC-014
   contract:
-    - "The kernel MUST import no distribution, SQL, DuckDB or generation package."
+    - "Easpel MUST import no distribution, SQL, DuckDB or generation package."
     - "A package MUST NOT import another package's `_private` zone."
-    - "The dependency spine MUST run from kernel outward; a new edge is a model change."
+    - "The dependency spine MUST run from Easpel outward; a new edge is a model change."
   guide: [book/part-4/03-architecture-and-tests]
   api: appendix/reference/api
   philosophy: [appendix/philosophy/review-top-down]

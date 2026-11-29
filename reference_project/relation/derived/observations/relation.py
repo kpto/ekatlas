@@ -1,6 +1,6 @@
 """The observation relation: one row per observation the surveys recorded."""
 
-from kg_build_system import (
+from ekatlas import (
     Claim,
     Contract,
     Definition,

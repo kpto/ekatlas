@@ -14,7 +14,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from kg_build_system import (
+from ekatlas import (
     DEFAULT_OPERATIONS,
     ArgumentSpec,
     Array,
@@ -40,22 +40,22 @@ from kg_build_system import (
     property,
     value_expression,
 )
-from kg_build_system import default_languages
-from kg_build_system.distribution.interpreter import GraphBlueprint, create_blueprint
-from kg_build_system.distribution.languages.expressions.service.internal import (
+from ekatlas import default_languages
+from ekatlas.distribution.interpreter import GraphBlueprint, create_blueprint
+from ekatlas.distribution.languages.expressions.service.internal import (
     ExpressionsLanguage,
 )
-from kg_build_system.distribution.interpreter.service.internal import (
+from ekatlas.distribution.interpreter.service.internal import (
     blueprint_to_document,
     blueprint_to_source,
 )
-from kg_build_system.distribution.languages.binding.model.internal.dto import (
+from ekatlas.distribution.languages.binding.model.internal.dto import (
     BindingDTO,
 )
-from kg_build_system.distribution.languages.binding.service.internal import (
+from ekatlas.distribution.languages.binding.service.internal import (
     render_binding_source,
 )
-from kg_build_system.distribution.languages.data.model.internal.dto import (
+from ekatlas.distribution.languages.data.model.internal.dto import (
     RowGroupByDTO,
     RowUnnestDTO,
 )
@@ -215,7 +215,7 @@ class GroupedBindingSourceTests(unittest.TestCase):
         self.assertIn("(Shape):", fragment.body)
         self.assertIn("region_id: Selection[str]", fragment.body)
         self.assertIn(
-            "from kg_build_system import Selection, Shape", fragment.imports,
+            "from ekatlas import Selection, Shape", fragment.imports,
         )
         ast.parse(fragment.body)
 
@@ -247,7 +247,7 @@ class UnnestedBindingSourceTests(unittest.TestCase):
         self.assertIn("region_id: Selection[str | None]", fragment.body)
         self.assertIn("tags: Selection[str]", fragment.body)
         self.assertIn(
-            "from kg_build_system import Selection, Shape", fragment.imports,
+            "from ekatlas import Selection, Shape", fragment.imports,
         )
         ast.parse(fragment.body)
 

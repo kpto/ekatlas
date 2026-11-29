@@ -22,7 +22,7 @@ test. The suite groups its contracts by the interface they guard:
 
 | Group | Guards | Representative tests |
 | --- | --- | --- |
-| Kernel flow | `build` -> `link` -> `compile` -> `execute` with fake languages, linkers, planners, executors, providers and runtime | `tests/kernel/` |
+| Easpel flow | `build` -> `link` -> `compile` -> `execute` with fake languages, linkers, planners, executors, providers and runtime | `tests/kernel/` |
 | Pipeline identity | step ids, artifact patterns, instruction kinds, duplicate ids and unknown connection endpoints | `tests/pipeline/test_pipeline_identity.py` |
 | Planner | component ownership, shared `CorePlan`, exact step kinds and planner version/runtime fields | `tests/distribution/planners/` |
 | Executor | exact instruction kinds, declared resources, `StepOutcome` and skipped disrupted contexts | `tests/distribution/executors/` |
@@ -45,12 +45,12 @@ defect. [Install and verify](/book/part-1/02-a-first-build) gives the environmen
 
 ## Rules
 
-- Kernel flow tests use fake extensions and a fake runtime. None imports the
-  distribution, which proves the kernel is domain-agnostic.
+- Easpel flow tests use fake extensions and a fake runtime. None imports the
+  distribution, which proves Easpel is domain-agnostic.
 - `tests/kernel/test_import_isolation.py` runs a subprocess that imports the
-  kernel and asserts that no distribution package, no DuckDB module and no
+  Easpel and asserts that no distribution package, no DuckDB module and no
   removed `pipeline` package is loaded. The architecture suite repeats the
-  static form of this guard: the kernel imports no domain package.
+  static form of this guard: Easpel imports no domain package.
 - `compile` reads the linked model. It does not call `build`, create a blueprint
   or import the distribution. The composition root calls `create_blueprint` and
   then `compile`; the public `api.compile` shortcut creates the blueprint first.
@@ -82,13 +82,13 @@ defect. [Install and verify](/book/part-1/02-a-first-build) gives the environmen
 - The public docstring test requires an `Example` section on every public
   function and public class method, requires a developer docstring on every
   internal function, and requires facade functions to come from a public
-  surface. Top-level entry points are callable wrappers from `kg_build_system.api`.
+  surface. Top-level entry points are callable wrappers from `ekatlas.api`.
 - A language DTO imports only the DTOs of the languages it depends on; it does
   not import the blueprint. A graph node or edge identity carries no
   `symbol_id`, Python module path or declaration expression. Cross-symbol fields
   use role-typed refs such as `NodeRef`, `FieldRef` and `OperationRef`.
 - `workflow_plan_from_document(workflow_plan_to_document(plan))` round-trips the
-  kernel workflow plan. Every language DTO and the assembled blueprint satisfy
+  Easpel workflow plan. Every language DTO and the assembled blueprint satisfy
   `from_document(to_document(value)) == value`. Unknown fields, discriminators
   and source formats are refused. There is no schema version and no migration
   path.
@@ -107,7 +107,7 @@ defect. [Install and verify](/book/part-1/02-a-first-build) gives the environmen
 
 ## Limits
 
-- Pyright includes `kg_build_system` and the two typecheck fixtures. It excludes
+- Pyright includes `ekatlas` and the two typecheck fixtures. It excludes
   `tests/`, `reference_project/` and `legacy/`.
 - `reference_project` is exercised at runtime by the reference build but is not
   typechecked. `legacy` is neither a runtime target nor a typecheck target and is
@@ -116,7 +116,7 @@ defect. [Install and verify](/book/part-1/02-a-first-build) gives the environmen
   duration is a property of the checkout, not a contract.
 - The public docstring test checks that an `Example` section exists. It does not
   execute the example.
-- Kernel flow tests use fakes; the reference build is the integration proof.
+- Easpel flow tests use fakes; the reference build is the integration proof.
 - The Open Targets suite belongs to another checkout and is not evidence about
   this checkout.
 - A green local run is not a release gate while the repository has no CI

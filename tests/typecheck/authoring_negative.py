@@ -2,8 +2,8 @@
 """Negative authoring surface: removed names and invalid effects do not type-check."""
 from __future__ import annotations
 
-from kg_build_system.distribution.languages.binding import NodeValues, node_binding
-from kg_build_system.distribution.languages.data import (
+from ekatlas.distribution.languages.binding import NodeValues, node_binding
+from ekatlas.distribution.languages.data import (
     Contract,
     Definition,
     DerivedRelation,
@@ -15,16 +15,16 @@ from kg_build_system.distribution.languages.data import (
     computed_field,
     field,
 )
-from kg_build_system.distribution.languages.meaning import Claim, Meaning, Purpose
-from kg_build_system.distribution.languages.topology import (
+from ekatlas.distribution.languages.meaning import Claim, Meaning, Purpose
+from ekatlas.distribution.languages.topology import (
     Node,
     NodeOptions,
     PropertySlot,
     property,
 )
-from kg_build_system.kernel import Array
+from ekatlas.kernel import Array
 from tests.distribution.support import TestEstate
-from kg_build_system import Omitted
+from ekatlas import Omitted
 
 
 class Site(SourceRelation[TestEstate]):
@@ -106,6 +106,6 @@ def _declares_nullable_field() -> None:
 
 
 def _uses_removed_projection_constructor() -> None:
-    from kg_build_system import projection_field  # pyright: ignore[reportAttributeAccessIssue]
+    from ekatlas import projection_field  # pyright: ignore[reportAttributeAccessIssue]
 
     projection_field(Site.site_id)  # pyright: ignore[reportCallIssue]

@@ -7,10 +7,10 @@ order: 60
 status: normative
 verified: 2026-11-15
 sources:
-  - kg_build_system/distribution/languages/data/model/public/declarations.py
-  - kg_build_system/distribution/languages/data/model/public/fields.py
-  - kg_build_system/distribution/languages/data/service/_private/declarations.py
-  - kg_build_system/distribution/languages/data/service/_private/descriptors.py
+  - ekatlas/distribution/languages/data/model/public/declarations.py
+  - ekatlas/distribution/languages/data/model/public/fields.py
+  - ekatlas/distribution/languages/data/service/_private/declarations.py
+  - ekatlas/distribution/languages/data/service/_private/descriptors.py
   - tests/test_authoring_api.py
 ---
 
@@ -24,7 +24,7 @@ Read [Declare data](/book/part-2/03-source-and-rows) for the authoring path, [Da
 
 ## Details
 
-The declaration names come from `kg_build_system`; the representative and canonical types come from `kg_build_system`. Selections are on [Expressions and selections](/appendix/reference/expressions), row plans on [Row sources](/appendix/reference/row-sources), and named relations on [Derived relations](/appendix/reference/derived-relations).
+The declaration names come from `ekatlas`; the representative and canonical types come from `ekatlas`. Selections are on [Expressions and selections](/appendix/reference/expressions), row plans on [Row sources](/appendix/reference/row-sources), and named relations on [Derived relations](/appendix/reference/derived-relations).
 
 **The declaration set**
 
@@ -84,7 +84,7 @@ def field[T: DeclaredValue] (
 Returns a `Field[T]` descriptor. Do not construct `Field` directly; the two constructors decide the backing kind. A field definition is optional: state it wherever the name and the type cannot answer what the value means, especially on a relation a binding reads. A `Struct` member may omit it.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Field, FieldDefinition, Omitted, SourceRelation, SourceRelationOptions,
     Timestamp, field,
 )
@@ -167,7 +167,7 @@ type never states absence. On a `DerivedRelation` or `Stage`, the field is an
 output typed by `value`; on a `ComputedStruct`, the field is a type witness. A field definition is optional and states the output's value, unit and null meaning; the relation contract never copies field definitions.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     ComputedStruct, DerivedRelation, FieldDefinition, Omitted,
     computed_field,
 )
@@ -231,7 +231,7 @@ A `Contract` is the whole statement a relation makes about itself. It has two pa
 A `DerivedRelation` requires a contract, because it offers a relation to consumers. A `SourceRelation` may omit one: the asset and its field definitions state what the source contains. When a source relation declares a contract it is complete, like any other contract. When a binding reads a source relation directly, declare the contract so the binding has a grain and identity to check; a source relation read by a binding that declares none is a review finding.
 
 ```python
-from kg_build_system import Claim, Contract, Definition, Meaning, Purpose
+from ekatlas import Claim, Contract, Definition, Meaning, Purpose
 
 contract = Contract(
     definition=Definition(
@@ -315,7 +315,7 @@ The asset parameter is part of the declaration. A concrete source relation witho
 The name defaults to the class name with one `SourceRelation` suffix removed and converted to snake case, so `VisitSourceRelation` becomes `visit`. A source relation states its contract, or `contract=Omitted` when it publishes none; contract meaning is not inherited.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, Field, FieldDefinition, Meaning, Omitted,
     SourceRelation, SourceRelationOptions, field,
 )
@@ -370,7 +370,7 @@ class Struct:
 A `Struct` is a nested-record shape. It is used as `Field[SomeStruct]`, never as a row source, group member or relation declaration. Its identity is the `(module, qualname)` pair, so two structs with the same name in different modules are distinct.
 
 ```python
-from kg_build_system import Field, Omitted, Struct, StructOptions, field
+from ekatlas import Field, Omitted, Struct, StructOptions, field
 
 
 class ContactStruct(Struct):
@@ -402,7 +402,7 @@ A `ComputedStruct` is a value-record declaration built from `computed_field` mem
 As a field type its member selections are **type witnesses**: they fix each member's logical type, are not evaluated, and do not add a row plan. The carrier record supplies the value. A present carrier leaves a present witness present; a nullable carrier makes the member nullable.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     ComputedStruct, Field, Omitted, SourceRelation, SourceRelationOptions,
     computed_field, field,
 )
@@ -450,7 +450,7 @@ DerivedRelation(source: RowSource[S]) -> type[DerivedRelation]
 There is no unpinned derived relation. `DerivedRelation()` and `class R(DerivedRelation)` are refused when the class is created.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, DerivedRelation, DerivedRelationOptions,
     FieldDefinition, Meaning, Omitted, Purpose, computed_field,
 )
@@ -513,7 +513,7 @@ A stage lives in `_<stage>.py` beside the `relation.py` of its derived relation.
 
 ```python
 # relation/derived/defect_relation/_stage_cause.py
-from kg_build_system import (
+from ekatlas import (
     Definition, FieldDefinition, Omitted, Stage, StageOptions,
     computed_field,
 )
@@ -542,7 +542,7 @@ The derived relation then pins the stage's row source and states the contract th
 
 ```python
 # relation/derived/defect_relation/relation.py
-from kg_build_system import (
+from ekatlas import (
     Claim, Contract, Definition, DerivedRelation, DerivedRelationOptions,
     FieldDefinition, Meaning, Omitted, computed_field,
 )
@@ -584,7 +584,7 @@ class SourceRelationGroup:
 A `SourceRelationGroup` is a final named catalog of final source relations and nested groups. It is not a shape and not a row source. Members may be class attributes or the `members` argument of `SourceRelationGroupOptions`.
 
 ```python
-from kg_build_system import SourceRelationGroup, SourceRelationGroupOptions
+from ekatlas import SourceRelationGroup, SourceRelationGroupOptions
 
 
 class ReadingsSourceRelationGroup(SourceRelationGroup):
@@ -622,7 +622,7 @@ class StructTemplate:
 A template's options must be `StructOptionsTemplate`, which carries annotations only. A template may extend another template by naming it as its base. Mixing a template into `DerivedRelation`, `Stage` or `SourceRelationGroup` is refused. A `ComputedStruct` host accepts a template's annotations, but a source-backed template field fails there because a computed host requires `computed_field`.
 
 ```python
-from kg_build_system import (
+from ekatlas import (
     Field, Omitted, SourceRelation, SourceRelationOptions,
     StructOptionsTemplate, StructTemplate, field,
 )

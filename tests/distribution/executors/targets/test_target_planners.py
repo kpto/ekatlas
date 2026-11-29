@@ -3,19 +3,19 @@ from __future__ import annotations
 import hashlib
 import unittest
 
-from kg_build_system.distribution.modules.file import (
+from ekatlas.distribution.modules.file import (
     FileConfiguration,
     FilePlanner,
 )
-from kg_build_system.distribution.modules.meta_graph import (
+from ekatlas.distribution.modules.meta_graph import (
     MetaGraphConfiguration,
     MetaGraphPlanner,
 )
-from kg_build_system.distribution.modules.neo4j import (
+from ekatlas.distribution.modules.neo4j import (
     Neo4jConfiguration,
     Neo4jPlanner,
 )
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     ArtifactPattern,
     ArtifactType,
     Input,

@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from kg_build_system import (
+from ekatlas import (
     RelationOperation,
     RelationOperationSpec,
     Selection,
     Shape,
 )
-from kg_build_system.distribution.languages.data.model.internal.dto import (
+from ekatlas.distribution.languages.data.model.internal.dto import (
     RowOperationDTO,
 )
-from kg_build_system.distribution.modules.duckdb import (
+from ekatlas.distribution.modules.duckdb import (
     RowSourceEmissionContext,
 )
 

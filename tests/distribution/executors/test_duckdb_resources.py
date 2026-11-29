@@ -4,20 +4,20 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from kg_build_system.distribution.modules.duckdb import (
+from ekatlas.distribution.modules.duckdb import (
     DuckDbResourceProvider,
     DuckDbService,
     RelationService,
 )
-from kg_build_system.distribution.modules.runtime import (
+from ekatlas.distribution.modules.runtime import (
     CredentialResolver,
     OutputStorage,
     RuntimeResources,
     TemporaryStorage,
     WorkingStorage,
 )
-from kg_build_system.distribution.model.public.runtime import BuildRuntime
-from kg_build_system.kernel import (
+from ekatlas.distribution.model.public.runtime import BuildRuntime
+from ekatlas.kernel import (
     EventBus,
     PipelineFinished,
     PipelineStarted,

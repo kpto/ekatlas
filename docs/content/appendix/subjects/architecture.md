@@ -1,5 +1,5 @@
 ---
-title: Kernel, distribution and contracts
+title: Easpel, distribution and contracts
 summary: The domain-agnostic toolchain, the graph distribution, the zones and the
   dependency spine.
 section: subjects
@@ -12,14 +12,14 @@ verified: '2026-11-15'
 sources:
 - AGENTS.md
 - docs/content/appendix/developer/system-design.md
-- kg_build_system/kernel/
-- kg_build_system/distribution/
+- ekatlas/kernel/
+- ekatlas/distribution/
 - tests/test_architecture.py
 generated: true
 ---
 
 <!-- BEGIN GENERATED:views -->
-<div class="kb-views"><span class="kb-views-subject">Kernel, distribution and contracts</span><a href="/appendix/subjects/architecture" class="active">Overview</a><a href="/book/part-4/03-architecture-and-tests">Guide</a><a href="/appendix/spec/architecture">Spec</a><a href="/appendix/reference/api">API</a><a href="/appendix/philosophy/review-top-down">Philosophy</a><a href="/appendix/review/architecture">Review</a></div>
+<div class="kb-views"><span class="kb-views-subject">Easpel, distribution and contracts</span><a href="/appendix/subjects/architecture" class="active">Overview</a><a href="/book/part-4/03-architecture-and-tests">Guide</a><a href="/appendix/spec/architecture">Spec</a><a href="/appendix/reference/api">API</a><a href="/appendix/philosophy/review-top-down">Philosophy</a><a href="/appendix/review/architecture">Review</a></div>
 <!-- END GENERATED:views -->
 
 ## In one view
@@ -41,9 +41,9 @@ This subject has one overview and up to five views: guide, spec, API, philosophy
 
 ## Contract
 
-- The kernel MUST import no distribution, SQL, DuckDB or generation package.
+- Easpel MUST import no distribution, SQL, DuckDB or generation package.
 - A package MUST NOT import another package's `_private` zone.
-- The dependency spine MUST run from kernel outward; a new edge is a model change.
+- The dependency spine MUST run from Easpel outward; a new edge is a model change.
 
 ## Where it sits
 

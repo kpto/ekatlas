@@ -3,17 +3,17 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from kg_build_system.distribution import (
+from ekatlas.distribution import (
     ConflictValidationConfiguration,
     ConflictValidationPlanner,
     DeduplicationPlanner,
     MergingConfiguration,
     MergingPlanner,
 )
-from kg_build_system.distribution.interpreter import create_blueprint
-from kg_build_system.distribution.modules.core import core_planners
-from kg_build_system.distribution.modules.duckdb import DuckDbSqlEmitter
-from kg_build_system.kernel import (
+from ekatlas.distribution.interpreter import create_blueprint
+from ekatlas.distribution.modules.core import core_planners
+from ekatlas.distribution.modules.duckdb import DuckDbSqlEmitter
+from ekatlas.kernel import (
     InstructionKind, Key, Output, PlanContext, Publication,
 )
 from reference_project.graph.site import SiteNode

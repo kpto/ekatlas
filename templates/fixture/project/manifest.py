@@ -1,12 +1,12 @@
 """The project's composition: its blueprint and workflow.
 
-The values are declarations. `kbs blueprint`, `kbs workflow` and `kbs run` read
+The values are declarations. `ekatlas blueprint`, `ekatlas workflow` and `ekatlas run` read
 them and perform the requested step; importing this module builds nothing.
 
 Python remains available as an option:
 
 ```python
-from kg_build_system import compile, create_blueprint, execute
+from ekatlas import compile, create_blueprint, execute
 
 from project.manifest import blueprint, workflow
 
@@ -23,14 +23,14 @@ execute(plan, output_directory=workflow.output_directory)
 
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     DEFAULT_OPERATIONS,
     Blueprint,
     Workflow,
     default_languages,
     default_toolchain,
 )
-from kg_build_system.distribution import (
+from ekatlas.distribution import (
     DeduplicationPlanner,
     DuckDbInstructionEmitter,
     DuckDbSqlEmitter,

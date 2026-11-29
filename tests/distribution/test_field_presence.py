@@ -1,14 +1,14 @@
 """A computed field carries access presence in its descriptor class."""
 from __future__ import annotations
 
-from kg_build_system import (
+from ekatlas import (
     Field,
     NullableComputedField,
     Omitted,
     computed_field,
     value_expression,
 )
-from kg_build_system.kernel import STR, NullableType
+from ekatlas.kernel import STR, NullableType
 
 
 def test_a_present_computed_field_is_a_plain_field() -> None:

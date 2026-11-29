@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from kg_build_system import compile, create_blueprint, execute
+from ekatlas import compile, create_blueprint, execute
 
 from project.manifest import blueprint as blueprint_declaration
 from project.manifest import workflow as workflow_declaration

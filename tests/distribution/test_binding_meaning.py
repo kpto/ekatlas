@@ -9,50 +9,50 @@ from __future__ import annotations
 import ast
 import unittest
 
-from kg_build_system.distribution.languages.asset import (
+from ekatlas.distribution.languages.asset import (
     Asset,
     AssetAuthority,
     AssetOptions,
     AssetProfile,
 )
-from kg_build_system.distribution.languages.annotations import NodeLabel
-from kg_build_system.distribution.languages.binding import (
+from ekatlas.distribution.languages.annotations import NodeLabel
+from ekatlas.distribution.languages.binding import (
     BindingOptions,
     EdgeBinding,
     NodeBinding,
     edge_binding,
     node_binding,
 )
-from kg_build_system.distribution.languages.binding.model.internal.dto import (
+from ekatlas.distribution.languages.binding.model.internal.dto import (
     EdgeBindingDTO,
     NodeBindingDTO,
 )
-from kg_build_system.distribution.languages.binding.service.internal import (
+from ekatlas.distribution.languages.binding.service.internal import (
     binding_from_document,
     binding_to_document,
     render_binding_source,
     transcribe_bindings,
 )
-from kg_build_system.distribution.languages.data import Field, SourceRelation, field
-from kg_build_system.distribution.languages.meaning import (
+from ekatlas.distribution.languages.data import Field, SourceRelation, field
+from ekatlas.distribution.languages.meaning import (
     Claim,
     Limitation,
     Purpose,
     Meaning,
 )
-from kg_build_system.distribution.languages.meaning.model.internal.dto import (
+from ekatlas.distribution.languages.meaning.model.internal.dto import (
     ClaimDTO,
     LimitationDTO,
     PurposeDTO,
     MeaningDTO,
 )
-from kg_build_system.distribution.languages.topology import (
+from ekatlas.distribution.languages.topology import (
     Edge,
     Node,
     PropertySlot,
     property,
 )
-from kg_build_system import Omitted
+from ekatlas import Omitted
 
 
 class BindingEstate(Asset):
@@ -154,7 +154,7 @@ class BindingMeaningTests(unittest.TestCase):
         self.assertIn("purpose=Purpose(", fragment.body)
         self.assertIn("Limitation('Units are not sites.')", fragment.body)
         self.assertIn(
-            "from kg_build_system import Claim, Limitation, Purpose, Meaning",
+            "from ekatlas import Claim, Limitation, Purpose, Meaning",
             fragment.imports,
         )
         ast.parse(fragment.body)
@@ -180,7 +180,7 @@ class BindingMeaningTests(unittest.TestCase):
         self.assertIn("Claim('Sites are monitored premises.')", fragment.body)
         self.assertIn("Limitation('Units are not sites.')", fragment.body)
         self.assertIn(
-            "from kg_build_system import Claim, Limitation, Purpose, Meaning",
+            "from ekatlas import Claim, Limitation, Purpose, Meaning",
             fragment.imports,
         )
         ast.parse(fragment.body)
@@ -239,7 +239,7 @@ class BindingMeaningTests(unittest.TestCase):
         self.assertIn("meaning=Meaning(", fragment.body)
         self.assertIn("annotations=(", fragment.body)
         self.assertIn(
-            "from kg_build_system import Claim, Limitation, Purpose, Meaning",
+            "from ekatlas import Claim, Limitation, Purpose, Meaning",
             fragment.imports,
         )
         ast.parse(fragment.body)

@@ -1,8 +1,8 @@
-from kg_build_system import (
+from ekatlas import (
     Claim, Limitation, Meaning, Node, NodeLabel, NodeOptions, PropertySlot,
     Purpose, property,
 )
-from kg_build_system import Timestamp
+from ekatlas import Timestamp
 
 from reference_project.graph.common import (
     DocumentedAbstractNode, ProvenancedNodeTemplate,

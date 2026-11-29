@@ -8,7 +8,7 @@ view, such as file output. The binding still names its destination explicitly
 with an endpoint token, which stays valid for a concrete declared side.
 """
 
-from kg_build_system import (
+from ekatlas import (
     Claim, Edge, EdgeLabel, EdgeOptions, Limitation, Meaning, Purpose,
 )
 

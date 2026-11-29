@@ -11,7 +11,7 @@ import {
   type ConceptPillProps,
 } from "./ConceptPill";
 import { useConceptPreview } from "@/shared/ui/ConceptPreview";
-import { cx } from "@kbs/design";
+import { cx } from "@ekatlas/design";
 import type { ConstitutionModel, ConstitutionNode } from "../model/constitution";
 import {
   buildConstitutionScene,

@@ -5,7 +5,7 @@ and what it is explicitly not for. Every record and relation in the project is
 read under this purpose.
 """
 
-from kg_build_system import Graph, GraphOptions, Meaning, Purpose
+from ekatlas import Graph, GraphOptions, Meaning, Purpose
 
 
 class ProjectGraph(Graph):

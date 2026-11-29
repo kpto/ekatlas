@@ -270,10 +270,10 @@ missing, not the code.
   host; a source checkout commits those exports so a clone serves without Node,
   and a wheel packages the committed exports by default. Rebuilding them is
   opt-in. Dev mode may run the shipped source commands, or the framework `.env`
-  overrides, behind a kbs reverse proxy; each command prints its port first, and
-  kbs remains the public origin and owns the snapshot and project API. A source
+  overrides, behind a ekatlas reverse proxy; each command prints its port first, and
+  ekatlas remains the public origin and owns the snapshot and project API. A source
   checkout therefore needs no wheel and no static build for dev mode. One dev
-  server per app is shared by the checkout's kbs sessions and stops when the
+  server per app is shared by the checkout's ekatlas sessions and stops when the
   last session's lease closes. A discovery file, dev role registry or message
   bridge is not a serving path; a revision is a snapshot URL.
 - One workbench frame is shared by every view: panel geometry never changes
@@ -486,27 +486,27 @@ missing, not the code.
 
 ## Framework model
 
-### Kernel and distribution
+### Easpel and distribution
 
-- `kg_build_system.kernel` is domain-agnostic: language, declaration, symbol,
+- `ekatlas.kernel` is domain-agnostic: language, declaration, symbol,
   key, reference, linker, planner, workflow plan, runtime, executor, resource
   and toolchain. It imports no table, topology, expression, engine or graph
   package.
-- The kernel holds what is inseparable from the framework: protocols, workflow
+- Easpel holds what is inseparable from the framework: protocols, workflow
   values, plan vocabulary and the canonical type system. A package that can be
-  omitted or replaced is not kernel.
-- Canonical types are a kernel assumption. Every language, the blueprint and the
+  omitted or replaced is not Easpel.
+- Canonical types are an Easpel assumption. Every language, the blueprint and the
   workflow plan use the same type ontology; no language defines its own.
 - `Nullable[T]` and `T | None` are one canonical type: `Nullable` is the
   authoring alias for the union. Generated contracts, declarations and
   selections use one spelling, and a present selection satisfies a nullable
   slot.
-- The kernel uses toolchain vocabulary: language, declaration, symbol, linker,
+- Easpel uses toolchain vocabulary: language, declaration, symbol, linker,
   planner, workflow plan, runtime, executor and resource. The distribution uses
   domain vocabulary: graph, blueprint, node, edge, binding, projection and
-  asset. The kernel model is opaque; the distribution implements it.
-- A default distribution is one composition of the kernel protocols. Do not
-  state that the framework cannot express a concept until the kernel protocol
+  asset. The Easpel model is opaque; the distribution implements it.
+- A default distribution is one composition of the Easpel protocols. Do not
+  state that the framework cannot express a concept until the Easpel protocol
   set has been checked; name the extension point and its cost. "Not in the
   default distribution" is not "not in the framework."
 - A workflow composes by artifact ports, not step dependencies. A consumer
@@ -518,7 +518,7 @@ missing, not the code.
   `Node`); the language is named for the model it produces.
 - A package shared only inside one system belongs to that system. It does not
   become a `foundation` package just because several languages use it. Only a
-  package every system needs, and cannot replace, moves to the kernel.
+  package every system needs, and cannot replace, moves to Easpel.
 - The package tree shows the primary dependency spine. A shared artifact or
   interface is the root of its consumer cluster. A tree cannot encode every
   edge; the dependency tests enforce the rest.
@@ -527,7 +527,7 @@ missing, not the code.
   `merging`, `conflict_validation`, `file`, `meta_graph`, `neo4j`, `duckdb`,
   `python` and `runtime` are distribution modules.
 - `semantics` is a value language: claim, limitation and purpose values are
-  embedded in declaration DTOs; it needs no kernel `Language` adapter.
+  embedded in declaration DTOs; it needs no Easpel `Language` adapter.
   Annotations are the other value language.
 - `graph` has at most one declaration per project. It carries the project's
   purpose and graph-level semantics; every declaration semantics is read under
@@ -568,8 +568,8 @@ missing, not the code.
 - Instruction kinds are exact namespaced tuples such as `("sql", "duckdb")`.
   There is no prefix matching and no shared `"sql"` kind.
 - A custom language and a custom planner and executor compile and execute
-  without the default distribution; a graph build is one distribution, not the
-  kernel.
+  without the default distribution; a graph build is one distribution, not
+  Easpel.
 
 ### Semantics as contract
 
@@ -642,7 +642,7 @@ missing, not the code.
   assembles the model.
 - A language DTO does not know the blueprint. It knows only the languages it
   depends on. The interpreter links the language DTOs into one semantic model.
-- The kernel has three stages: `build` (languages -> declarations -> symbols ->
+- Easpel has three stages: `build` (languages -> declarations -> symbols ->
   model), `compile` (model -> planners -> `WorkflowPlan`) and `execute` (runtime
   -> resources -> executors). The public verbs are `compile` and `execute`;
   `create_blueprint` is the distribution's build shortcut.
@@ -729,7 +729,7 @@ missing, not the code.
   - `service/_private/` — codecs, transcription, rendering, validation,
     assembly, planning, engines and runtime.
 - A leaf contains only the zones it uses; an empty zone is deleted. The
-  top-level lazy export table lives in `kg_build_system/__init__.py`; lazy
+  top-level lazy export table lives in `ekatlas/__init__.py`; lazy
   loading is import machinery, not business logic.
 - `model.public` and `service.public` are the definition sites for author-facing
   names. A public function or method is a thin wrapper over `service._private` or

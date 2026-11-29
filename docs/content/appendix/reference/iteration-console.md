@@ -8,8 +8,8 @@ status: normative
 verified: 2026-11-26
 sources:
   - viewer/console/app/
-  - kg_build_system/cli/service/_private/console.py
-  - kg_build_system/iteration/
+  - ekatlas/cli/service/_private/console.py
+  - ekatlas/iteration/
 ---
 
 ## Surface
@@ -23,7 +23,7 @@ The console reads a project's [iteration ledger](/appendix/reference/iteration).
 | Eval designs and Eval runs | Evaluation protocols and their results for specific revisions. |
 | Findings and Proposals | Observations and proposed changes, with their typed links to other events. |
 
-To open the console and design viewer together, run `kbs up --project PATH`. To open just the console in the browser, run `kbs console --project PATH`. See [Serving the viewers](/appendix/reference/serving-viewers) for the host and development options.
+To open the console and design viewer together, run `ekatlas up --project PATH`. To open just the console in the browser, run `ekatlas console --project PATH`. See [Serving the viewers](/appendix/reference/serving-viewers) for the host and development options.
 
 ## Details
 
@@ -34,7 +34,7 @@ To open the console and design viewer together, run `kbs up --project PATH`. To 
 3. Use the dependency graph's pan, zoom and **Fit** controls independently of the lineage view. The walk stops at earlier revisions and shows relevant evaluation runs and external references. Dotted lines show named references, fine dashes show external references, and gold lines show outcomes.
 4. Use the catalogue tabs to browse by event type. A card title opens its detail; a typed link jumps to the referenced event's catalogue entry.
 
-With no revision lineage to show, the console displays an empty state. Record ledger events with the `kbs` commands listed in the [iteration ledger reference](/appendix/reference/iteration). The console does not write events or maintain historical copies of the design viewer.
+With no revision lineage to show, the console displays an empty state. Record ledger events with the `ekatlas` commands listed in the [iteration ledger reference](/appendix/reference/iteration). The console does not write events or maintain historical copies of the design viewer.
 
 ### Read endpoints
 
@@ -46,4 +46,4 @@ With no revision lineage to show, the console displays an empty state. Record le
 | `/console/api/revisions?focus=<id>` | Dependency view for one event identifier. |
 | `/snapshot` | Artifact read by the separate design viewer. |
 
-The console is a static Next export. Its frontend lives under `viewer/console/app/`; the Python host owns ledger access and the read endpoints. Both frontends share the `@kbs/design` tokens and primitives.
+The console is a static Next export. Its frontend lives under `viewer/console/app/`; the Python host owns ledger access and the read endpoints. Both frontends share the `@ekatlas/design` tokens and primitives.

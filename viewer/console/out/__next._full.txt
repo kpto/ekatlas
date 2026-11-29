@@ -20,4 +20,4 @@ f:I[97367,["$2"],"$e"]
 a:"$5:0:1:d:r:props:children:0:props:serverProvidedParams:params"
 10:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 d:null
-13:[["$","title","0",{"children":"kbs console"}],["$","meta","1",{"name":"description","content":"The kg-build-system project notebook console."}]]
+13:[["$","title","0",{"children":"Easpel Knowledge Atlas console"}],["$","meta","1",{"name":"description","content":"The Easpel Knowledge Atlas project notebook console."}]]

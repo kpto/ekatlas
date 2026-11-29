@@ -1,21 +1,21 @@
 ---
 title: Extension reference
-summary: Project-local and kernel extension surfaces, the object to add, and the current limits.
+summary: Project-local and Easpel extension surfaces, the object to add, and the current limits.
 section: reference
 perspective: reference
 order: 180
 status: normative
 verified: 2026-11-17
 sources:
-  - kg_build_system/api.py
-  - kg_build_system/distribution/languages/expressions/service/public/operations.py
-  - kg_build_system/distribution/languages/data/model/public/row_operations.py
-  - kg_build_system/distribution/languages/expressions/model/internal/dto/operation_dto.py
+  - ekatlas/api.py
+  - ekatlas/distribution/languages/expressions/service/public/operations.py
+  - ekatlas/distribution/languages/data/model/public/row_operations.py
+  - ekatlas/distribution/languages/expressions/model/internal/dto/operation_dto.py
   - templates/fixture/README.md
 ---
 
 > [!lede]
-> Extension is a primary feature of the framework, not a last resort. The default distribution is one composition of the kernel; a project is expected to add value operations, relation operations, source adapters and planner/executor modules, and to compose them explicitly.
+> Extension is a primary feature of the framework, not a last resort. The default distribution is one composition of Easpel; a project is expected to add value operations, relation operations, source adapters and planner/executor modules, and to compose them explicitly.
 
 ## Surface
 
@@ -24,9 +24,9 @@ sources:
 | Layer | What it extends | Composed by | Examples |
 | --- | --- | --- | --- |
 | Project-local | The project's vocabulary and workflow | `manifest.py` | value operation, relation operation, source adapter, planner/executor module |
-| Kernel | A different toolchain or distribution | `Toolchain(...)` and a runtime | language, linker, planner, executor, resource provider, runtime |
+| Easpel | A different toolchain or distribution | `Toolchain(...)` and a runtime | language, linker, planner, executor, resource provider, runtime |
 
-Project-local extension comes first. A project adds an ordinary object and composes it; it changes the kernel only when the six protocols cannot carry the concept.
+Project-local extension comes first. A project adds an ordinary object and composes it; it changes Easpel only when the six protocols cannot carry the concept.
 
 ## Details
 
@@ -39,14 +39,14 @@ Project-local extension comes first. A project adds an ordinary object and compo
 | Decode a physical input | source planner + executor (a module) | `modules/` | `default_toolchain(planners=..., executors=...)` |
 | A pass over records or a new artifact | planner + executor (a module) | `modules/` | `default_toolchain(planners=..., executors=...)` |
 
-The conformance example (`kbs init --fixture`) has a minimal example of each of the first three: `project/expression/hello.py`, `project/modules/hello_world.py` and `project/modules/count_rows.py`.
+The conformance example (`ekatlas init --fixture`) has a minimal example of each of the first three: `project/expression/hello.py`, `project/modules/hello_world.py` and `project/modules/count_rows.py`.
 
 ### Value operation
 
 A value operation is one row in, one value out. It is a `Selection` extension, not a relation operation:
 
 ```python
-from kg_build_system import INT, STR, ArgumentSpec, Operation, OperationSpec, Selection
+from ekatlas import INT, STR, ArgumentSpec, Operation, OperationSpec, Selection
 
 SEVERITY_RANK = OperationSpec(
     name="severity_rank",
@@ -128,11 +128,11 @@ A source adapter is a planner and executor that decodes one physical input into 
 - do not join, filter for a domain reason, translate identifiers, deduplicate, aggregate, expand an array or change the grain;
 - if the bytes do not match the declaration, fail rather than repair the schema.
 
-The conformance example's `project/modules/hello_world.py` is the minimal adapter; `kbs` composition and the input-adapter rule are in its `modules/README.md`.
+The conformance example's `project/modules/hello_world.py` is the minimal adapter; `ekatlas` composition and the input-adapter rule are in its `modules/README.md`.
 
-## Kernel extension
+## Easpel extension
 
-The six kernel protocols are the extension surface for a different composition:
+The six Easpel protocols are the extension surface for a different composition:
 
 | Protocol | Job |
 | --- | --- |
@@ -143,7 +143,7 @@ The six kernel protocols are the extension surface for a different composition:
 | `ResourceProvider` | Resource lifecycle over the pipeline events |
 | `Runtime` | Scheduling, dispatch and the report |
 
-A language, linker, planner or executor is a value passed to `Toolchain`; a provider is passed to the runtime. See [Kernel protocols](/appendix/kernel/protocols) and [The kernel and the extension surface](/book/part-4/01-the-kernel-and-extension).
+A language, linker, planner or executor is a value passed to `Toolchain`; a provider is passed to the runtime. See [Easpel protocols](/appendix/kernel/protocols) and [Easpel and the extension surface](/book/part-4/01-the-kernel-and-extension).
 
 ## Blueprint operation declarations
 
@@ -159,7 +159,7 @@ The blueprint publishes the expressions language's operation declarations in its
 | Changes row count or shape | Relation operation, `Stage`/`DerivedRelation`, or planner/executor module |
 | New physical input format | Source planner + executor |
 | New pass over records or a new artifact | Planner + executor |
-| New declaration syntax | Kernel `Language` and a linker |
+| New declaration syntax | Easpel `Language` and a linker |
 | New storage engine | `SqlEmitter` + executor + provider |
 | New lifecycle resource | `ResourceProvider` |
 | Different scheduling or assembly | `Linker` or `Runtime` |
@@ -180,4 +180,4 @@ The blueprint publishes the expressions language's operation declarations in its
 - [Row sources](/appendix/reference/row-sources) — relation operations and the row algebra.
 - [Ingest](/appendix/reference/ingest) — source adapters.
 - [Project structure](/appendix/developer/project-structure) — `expression/` and `modules/`.
-- [The kernel and the extension surface](/book/part-4/01-the-kernel-and-extension) — the kernel composition.
+- [Easpel and the extension surface](/book/part-4/01-the-kernel-and-extension) — the Easpel composition.

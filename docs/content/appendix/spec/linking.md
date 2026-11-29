@@ -9,11 +9,11 @@ order: 90
 status: normative
 verified: 2026-11-15
 sources:
-  - kg_build_system/distribution/interpreter/service/_private/link.py
-  - kg_build_system/distribution/interpreter/service/internal/adapters/kernel_linker.py
-  - kg_build_system/kernel/model/public/language.py
-  - kg_build_system/kernel/model/public/symbol.py
-  - kg_build_system/distribution/model/public/refs.py
+  - ekatlas/distribution/interpreter/service/_private/link.py
+  - ekatlas/distribution/interpreter/service/internal/adapters/kernel_linker.py
+  - ekatlas/kernel/model/public/language.py
+  - ekatlas/kernel/model/public/symbol.py
+  - ekatlas/distribution/model/public/refs.py
 evidence:
   - tests/distribution/test_blueprint_linker.py
   - tests/distribution/test_graph_blueprint.py
@@ -53,7 +53,7 @@ The data keys and stage visibility are normative before their release test; they
 
 | Public name | Role |
 | --- | --- |
-| `BlueprintLinker` | The kernel linker adapter for graph blueprints. |
+| `BlueprintLinker` | The Easpel linker adapter for graph blueprints. |
 | `create_blueprint` | Composes the default languages and linker. |
 | `GraphBlueprint` | The frozen six-field semantic model; its data part exposes `source_relations` and `derived_relations`. |
 | `Declaration` | An authoring candidate with no key. |

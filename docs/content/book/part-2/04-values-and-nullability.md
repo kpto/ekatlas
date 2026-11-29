@@ -264,7 +264,7 @@ about the grain it creates.
 no key, no matching and no row multiplication.
 
 ```python
-from kg_build_system import Array, Field, Omitted, SourceRelation, field
+from ekatlas import Array, Field, Omitted, SourceRelation, field
 
 from reference_project.asset.estate import Estate
 

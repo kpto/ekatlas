@@ -1,6 +1,6 @@
 """Expand each item row to one row per nested part."""
 
-from kg_build_system import (
+from ekatlas import (
     Definition,
     Omitted,
     Stage,

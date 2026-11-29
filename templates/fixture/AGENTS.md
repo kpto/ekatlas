@@ -46,7 +46,7 @@ what the graph asserts                   what the domain contains
   `contract=Omitted`. The graph declaration, a published contract and a binding
   MUST NOT opt out.
 - **Composition is `manifest.py`.** It declares `Blueprint` and `Workflow`
-  values; importing it builds nothing. The `kbs` commands find the values by
+  values; importing it builds nothing. The `ekatlas` commands find the values by
   type. A declaration MUST NOT live there: discovery skips the module.
 
 ## First task
@@ -55,7 +55,7 @@ what the graph asserts                   what the domain contains
 2. Read the `README.md` in the directory you are about to change.
 3. Replace the conformance fixture, or keep its shape and change the names and
    meanings.
-4. Run `uv run kbs check --project project` and read the report as a cold
+4. Run `uv run ekatlas check --project project` and read the report as a cold
    reader. Then run `uv run pytest` and `uv run pyright`. A failing philosophy
    check means the model, not the test; a green run is not a review.
 
@@ -67,7 +67,7 @@ what the graph asserts                   what the domain contains
    `expression/README.md`, `modules/README.md` — the axes and the extension
    lanes.
 4. `tests/test_philosophy.py` — the gate you must pass.
-5. The kg-build-system book for the long argument.
+5. The Easpel Knowledge Atlas book for the long argument.
 
 ## Rules that are easy to get wrong
 

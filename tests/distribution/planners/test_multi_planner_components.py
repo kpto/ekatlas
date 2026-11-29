@@ -4,7 +4,7 @@ import unittest
 from collections.abc import Sequence
 from typing import Any
 
-from kg_build_system.kernel import (
+from ekatlas.kernel import (
     Instruction,
     InstructionKind,
     PlanContext,

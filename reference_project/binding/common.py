@@ -10,7 +10,7 @@ binding-time surprise. The bundles pair with the templates and their
 
 from typing import TypedDict
 
-from kg_build_system import Selection, value_expression
+from ekatlas import Selection, value_expression
 
 
 class ProvenanceStamps(TypedDict):

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from kg_build_system import (
+from ekatlas import (
     Contract,
     Definition,
     DerivedRelation,
@@ -27,15 +27,15 @@ from kg_build_system import (
     property,
     value_expression,
 )
-from kg_build_system.distribution.interpreter import GraphBlueprint
-from kg_build_system.distribution import (
+from ekatlas.distribution.interpreter import GraphBlueprint
+from ekatlas.distribution import (
     DuckDbInstructionEmitter,
     DuckDbSqlEmitter,
     FileConfiguration,
     FilePlanner,
 )
 
-from kg_build_system.kernel import Toolchain
+from ekatlas.kernel import Toolchain
 
 from project.modules.count_rows import CountRowsEmitter, count_rows
 from project.relation.source.items import Items

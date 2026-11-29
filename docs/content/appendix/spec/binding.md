@@ -9,11 +9,11 @@ order: 60
 status: normative
 verified: 2026-11-15
 sources:
-  - kg_build_system/distribution/languages/binding/service/public/builders.py
-  - kg_build_system/distribution/languages/binding/service/_private/factories.py
-  - kg_build_system/distribution/languages/binding/service/_private/symbols.py
-  - kg_build_system/distribution/languages/binding/service/_private/transcription.py
-  - kg_build_system/distribution/languages/binding/model/public/values.py
+  - ekatlas/distribution/languages/binding/service/public/builders.py
+  - ekatlas/distribution/languages/binding/service/_private/factories.py
+  - ekatlas/distribution/languages/binding/service/_private/symbols.py
+  - ekatlas/distribution/languages/binding/service/_private/transcription.py
+  - ekatlas/distribution/languages/binding/model/public/values.py
 evidence:
   - tests/test_authoring_api.py
   - tests/distribution/test_binding_meaning.py

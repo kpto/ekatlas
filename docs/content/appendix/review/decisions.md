@@ -25,7 +25,7 @@ to their current homes.
 
 | Theme | IDs | Question it settles |
 | --- | --- | --- |
-| Kernel and architecture | `D-001`–`D-013` | Where does code belong, and how do the three stages compose? |
+| Easpel and architecture | `D-001`–`D-013` | Where does code belong, and how do the three stages compose? |
 | Expressions and data | `D-014`–`D-020` | What is a value, a row source and a row effect? |
 | Meaning, asset and generation | `D-021`–`D-026` | What is a source unit, a meaning and an edit-time product? |
 | Topology and binding | `D-027`–`D-029` | What may a component carry, and how does a row become a record? |
@@ -48,9 +48,9 @@ The invariants those rules protect are stated in [Contracts](/appendix/review/co
 <!-- BEGIN GENERATED:decisions -->
 | ID | Decision | Date | Status | Page | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| D-001 | Separate a domain-agnostic toolchain kernel from the KG distribution. | 2026-11-03 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/kernel/test_import_isolation.py` |
-| D-002 | Use toolchain vocabulary in the kernel and domain vocabulary only in the distribution. | 2026-11-03 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/test_naming.py` |
-| D-003 | Treat canonical types as a kernel assumption and keep default implementations in the distribution. | 2026-11-03 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `ba9906c`, `844307a`; `tests/kernel/test_kernel.py`; `AGENTS.md#kernel-and-distribution`, `docs/reference/types.md` |
+| D-001 | Separate a domain-agnostic toolchain Easpel from the KG distribution. | 2026-11-03 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/kernel/test_import_isolation.py` |
+| D-002 | Use toolchain vocabulary in Easpel and domain vocabulary only in the distribution. | 2026-11-03 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/test_naming.py` |
+| D-003 | Treat canonical types as an Easpel assumption and keep default implementations in the distribution. | 2026-11-03 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `ba9906c`, `844307a`; `tests/kernel/test_kernel.py`; `AGENTS.md#easpel-and-distribution`, `docs/reference/types.md` |
 | D-004 | Make compile a pure consumer of a separately assembled blueprint. | 2026-11-03 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/kernel/test_toolchain_flow.py`; `docs/content/appendix/reference/compile.md` |
 | D-005 | Make the workflow contract step-centric and instruction-based, with exact instruction kinds. | 2026-11-03 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/kernel/test_kernel.py`; `docs/content/appendix/reference/compile.md` |
 | D-006 | Use Key-backed role types for every identity that crosses pipeline boundaries. | 2026-11-04 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/pipeline/test_pipeline_identity.py`; `docs/content/appendix/reference/compile.md` |
@@ -79,7 +79,7 @@ The invariants those rules protect are stated in [Contracts](/appendix/review/co
 | D-029 | Restrict graph properties to scalars or flat arrays of non-null scalars, and type SQL output by the property type. | 2026-10-22 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `c9e44bf`, `ddc69da`; then `tests/test_neo4j_module.py`, `tests/test_relational_lowering.py`; `docs/reference/types.md#graph-property-shape`, `docs/concepts/topology.md` |
 | D-030 | Consume an engine-neutral relation plan and injected `SqlEmitter`; core imports no DuckDB module. | 2026-11-05 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/distribution/planners/test_core_custom_emitter.py` |
 | D-031 | Build the blueprint from symbols and typed refs; group feature code into modules and type execution resources. | 2026-11-04 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/distribution/test_typed_refs.py` |
-| D-032 | Model an operation as one specification plus an emitter registry, not a dispatcher edit. | 2026-10-30 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `c16ec29`; `tests/test_custom_operation.py`; `AGENTS.md#kernel-and-distribution`, `docs/reference/expressions.md` |
+| D-032 | Model an operation as one specification plus an emitter registry, not a dispatcher edit. | 2026-10-30 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `c16ec29`; `tests/test_custom_operation.py`; `AGENTS.md#easpel-and-distribution`, `docs/reference/expressions.md` |
 | D-033 | Let the merge planner take an explicit component scope. | 2026-10-28 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `tests/distribution/planners/test_dedup_merge_conflict_planners.py`; `docs/content/appendix/reference/planners-and-executors.md#mergingplanner` |
 | D-034 | Give the CLI the same public/internal/private layout as every other leaf. | 2026-11-02 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `8221a9a`; `tests/test_architecture.py`, `tests/test_public_docstrings.py`; `ARCHITECTURE.md`, `specs/README.md#zones` |
 | D-035 | Keep the lazy facade statically readable for external type checkers and expose an explicit authoring export table. | 2026-11-04 | accepted | [appendix/review/decisions](/appendix/review/decisions) | `c3e2cab`, `af003c0`; `tests/test_facades.py`, `tests/test_public_api.py`; `README.md#package-groups`, `FRAMEWORK_STATE.md#current-tree` |

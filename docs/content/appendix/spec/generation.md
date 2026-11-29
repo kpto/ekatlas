@@ -9,11 +9,11 @@ order: 80
 status: normative
 verified: 2026-11-10
 sources:
-  - kg_build_system/generation/code_generation/model/public/options.py
-  - kg_build_system/generation/code_generation/service/_private/discovery.py
-  - kg_build_system/generation/code_generation/service/_private/engine.py
-  - kg_build_system/generation/code_generation/model/internal/providers.py
-  - kg_build_system/generation/code_generation/service/_private/builtins/provider.py
+  - ekatlas/generation/code_generation/model/public/options.py
+  - ekatlas/generation/code_generation/service/_private/discovery.py
+  - ekatlas/generation/code_generation/service/_private/engine.py
+  - ekatlas/generation/code_generation/model/internal/providers.py
+  - ekatlas/generation/code_generation/service/_private/builtins/provider.py
 evidence:
   - tests/test_codegen_discovery.py
   - tests/test_reference_build.py
@@ -33,7 +33,7 @@ evidence:
 - **R4.** A provider MUST declare `ID`, `VERSION`, and `CONFIG_TYPE`, and MUST implement async `generate(context)` returning `GeneratedDeclarations`. The built-in provider returns a `GeneratedPackage` render model.
 - **R5.** `InferDataContractProvider` MUST accept `DataContractInferenceConfig`; its `VERSION` participates in the request fingerprint.
 - **R6.** The product MUST be `<package>/<asset>`, where the asset name is `AssetOptions.name` or the class name in snake case. Its import MUST be `<package>.<asset>`.
-- **R7.** The generated product MUST be owned through `.kbs-generation.json`. A modified owned file MUST refuse the pass, and unrecognized content MUST NOT be overwritten.
+- **R7.** The generated product MUST be owned through `.ekatlas-generation.json`. A modified owned file MUST refuse the pass, and unrecognized content MUST NOT be overwritten.
 - **R8.** A generated `__init__.py` MUST be a facade: imports and `__all__` only, no declaration. A generated `SourceRelation` MUST be one module per relation; a `SourceRelationGroup` MUST be declared in `group.py`. The renderer MUST refuse a declaration in an initializer.
 - **R11.** `--check` MUST write no generated product and MUST exit `0` for `CURRENT` or `1` for `STALE` or a generation failure. Current products need no observation; pending requests can invoke their providers. `--regenerate` MUST force observation for every request.
 - **R9.** `--watch` MUST NOT be combined with `--check` or `--regenerate`.

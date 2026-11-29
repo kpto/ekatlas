@@ -13,7 +13,7 @@ sources:
   - docs/content/appendix/spec/plan.md
   - docs/content/appendix/reference/planners-and-executors.md
   - docs/content/appendix/developer/system-design.md
-  - kg_build_system/kernel/service/_private/assembly.py
+  - ekatlas/kernel/service/_private/assembly.py
 ---
 
 A graph build is often described as a sequence of phases: ingest, normalize, build records, validate, write. The description sounds like a plan, and the plan looks like a sequence of steps. That reading is wrong in a way that survives compilation.

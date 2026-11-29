@@ -10,10 +10,10 @@ order: 120
 status: normative
 verified: '2026-11-10'
 sources:
-- kg_build_system/distribution/modules/duckdb/service/_private/executor.py
-- kg_build_system/distribution/modules/deduplication/service/_private/planner.py
-- kg_build_system/distribution/modules/merging/service/_private/planner.py
-- kg_build_system/distribution/modules/conflict_validation/service/_private/planner.py
+- ekatlas/distribution/modules/duckdb/service/_private/executor.py
+- ekatlas/distribution/modules/deduplication/service/_private/planner.py
+- ekatlas/distribution/modules/merging/service/_private/planner.py
+- ekatlas/distribution/modules/conflict_validation/service/_private/planner.py
 - docs/content/appendix/reference/planners-and-executors.md
 generated: true
 ---

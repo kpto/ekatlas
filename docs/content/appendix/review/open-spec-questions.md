@@ -8,9 +8,9 @@ status: draft
 verified: 2026-11-28
 sources:
   - docs/content/appendix/spec/
-  - kg_build_system/api.py
-  - kg_build_system/distribution/
-  - kg_build_system/kernel/
+  - ekatlas/api.py
+  - ekatlas/distribution/
+  - ekatlas/kernel/
   - tests/
 ---
 

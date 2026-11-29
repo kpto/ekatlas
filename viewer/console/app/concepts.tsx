@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { cx, theme } from "@kbs/design";
+import { cx, theme } from "@ekatlas/design";
 
 import styles from "./concepts.module.css";
 
