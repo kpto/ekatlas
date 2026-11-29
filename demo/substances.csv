@@ -1,0 +1,17 @@
+substance_id,primary_name,category,standard_code,code_system,common_aliases,otc_status
+SUB-001,Warfarin,prescription_anticoagulant,11289,RxCUI,Coumadin; Jantoven,prescription_only
+SUB-002,Ibuprofen,otc_painkiller,5640,RxCUI,Advil; Motrin; Nurofen,otc
+SUB-003,Acetaminophen,otc_painkiller,161,RxCUI,Paracetamol; Tylenol; APAP,otc
+SUB-004,Aspirin,otc_painkiller,1191,RxCUI,Acetylsalicylic acid; Bayer; Ecotrin,otc
+SUB-005,Simvastatin,prescription_statin,36567,RxCUI,Zocor,prescription_only
+SUB-006,Sertraline,prescription_antidepressant,36437,RxCUI,Zoloft,prescription_only
+SUB-007,Omeprazole,otc_stomach,7646,RxCUI,Prilosec; Losec,otc_or_rx
+SUB-008,Cetirizine,otc_allergy,20610,RxCUI,Zyrtec; Reactine,otc
+SUB-009,Levothyroxine,prescription_thyroid,10582,RxCUI,Synthroid; Levoxyl,prescription_only
+SUB-010,Grapefruit Juice,food_beverage,,,Ruby Red Grapefruit Juice; Fresh Grapefruit,food
+SUB-011,Coffee (Brewed),food_beverage,,,Espresso; Iced Coffee; Filter Coffee,food
+SUB-012,Ethanol (Alcoholic Beverage),food_beverage,3K9958V90M,UNII,Alcohol; Wine; Beer; Spirits,unregulated_beverage
+SUB-013,St. John's Wort,herbal_supplement,UF2313499W,UNII,Hypericum perforatum; SJW; St Johns Wort tea,supplement
+SUB-014,Ginkgo Biloba,herbal_supplement,19FUJ2C58T,UNII,Ginkgo; Maidenhair Tree Extract,supplement
+SUB-015,Calcium Carbonate,otc_supplement_antacid,H0G9379FGK,UNII,Tums; Caltrate; Elemental Calcium,otc
+SUB-016,Green Tea Extract,herbal_supplement,,,EGCG; Matcha Concentrate; Camellia sinensis,supplement

@@ -1,0 +1,16 @@
+pathway_row_id,substance_id,pathway,role,fraction_metabolized,source_ref
+PTH-001,SUB-001,CYP2C9,major_substrate,0.85,FDA-CYP-Table-2024
+PTH-002,SUB-001,CYP3A4,minor_substrate,0.10,FDA-CYP-Table-2024
+PTH-003,SUB-005,CYP3A4,major_substrate,0.80,FDA-CYP-Table-2024
+PTH-004,SUB-005,OATP1B1,hepatic_uptake_substrate,,FDA-Transporter-Table-2024
+PTH-005,SUB-006,CYP2C19,major_substrate,0.45,PharmGKB-Sertraline-2024
+PTH-006,SUB-006,CYP2B6,major_substrate,0.40,PharmGKB-Sertraline-2024
+PTH-007,SUB-007,CYP2C19,major_substrate,0.75,FDA-CYP-Table-2024
+PTH-008,SUB-007,CYP3A4,minor_substrate,0.20,FDA-CYP-Table-2024
+PTH-009,SUB-002,CYP2C9,major_substrate,0.70,PharmGKB-Ibuprofen-2024
+PTH-010,SUB-003,CYP2E1,minor_toxification_pathway,0.08,ClinPharm-APAP-2024
+PTH-011,SUB-011,CYP1A2,major_substrate,0.95,FDA-CYP-Table-2024
+PTH-012,SUB-013,CYP3A4,potent_inducer,,FDA-CYP-Table-2024
+PTH-013,SUB-013,CYP2C19,moderate_inducer,,FDA-CYP-Table-2024
+PTH-014,SUB-012,CYP2E1,chronic_inducer,,ClinPharm-EtOH-2024
+PTH-015,SUB-008,renal_OCT2_unchanged,minor_metabolism_mostly_renal,,DailyMed-Cetirizine-2024

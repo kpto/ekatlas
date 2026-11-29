@@ -1,0 +1,82 @@
+# Community Pharmacy Safety Triage Log — Unverified Consumer & Counter Reports
+# Exported: 2026-02-10    Source: Walk-in counter notes & online symptom inbox
+# Format: "---" separates each report block. Names in "Taken-Together" reflect
+# the caller's exact wording (brand names, drinks, or herbal teas) and are NOT
+# standardized codes. Outcomes are unverified self-reports, not confirmed adverse events.
+
+---
+Report-ID: RPT-001
+Logged: 2026-01-14
+Taken-Together: Zocor (simvastatin) 20mg + fresh ruby grapefruit juice every morning
+Reported-Outcome: aching soreness in both calves after 10 days
+Triage-Note: referred to prescribing physician; caller drinks 250 mL juice daily
+
+---
+Report-ID: RPT-002
+Logged: 2026-01-17
+Taken-Together: Advil 400mg + morning double espresso
+Reported-Outcome: mild stomach sourness and jittery hands for two hours
+Triage-Note: taken on empty stomach before work
+
+---
+Report-ID: RPT-003
+Logged: 2026-01-21
+Taken-Together: Tylenol Extra Strength + 2 glasses of red wine nightly
+Reported-Outcome: dark urine and right upper abdominal discomfort on day 4
+Triage-Note: advised urgent medical evaluation; total daily Tylenol dose unclear
+
+---
+Report-ID: RPT-004
+Logged: 2026-01-24
+Taken-Together: Zoloft 50mg + St Johns Wort tea (2 cups daily)
+Reported-Outcome: profuse sweating, racing heartbeat, and leg twitching
+Triage-Note: advised stopping herbal tea and seeking prompt clinical review
+
+---
+Report-ID: RPT-005
+Logged: 2026-01-28
+Taken-Together: Zyrtec 10mg + iced coffee (triple shot)
+Reported-Outcome: felt wide awake and jittery all afternoon
+Triage-Note: caller normally drinks decaf; likely caffeine stimulant effect alone
+
+---
+Report-ID: RPT-006
+Logged: 2026-01-30
+Taken-Together: Synthroid 75mcg + Tums chewable at breakfast
+Reported-Outcome: routine blood test showed TSH climbed from 2.1 to 7.4
+Triage-Note: caller chewed two Tums right after thyroid tablet each morning
+
+---
+Report-ID: RPT-007
+Logged: 2026-02-02
+Taken-Together: Coumadin + Ginkgo supplement 120mg
+Reported-Outcome: two prolonged nosebleeds this week
+Triage-Note: asked patient to contact anticoagulation clinic for INR check
+
+---
+Report-ID: RPT-008
+Logged: 2026-02-04
+Taken-Together: Paracetamol 500mg + Prilosec 20mg
+Reported-Outcome: mild afternoon headache
+Triage-Note: caller skipped lunch and drank no water since 8am; confounded self-report
+
+---
+Report-ID: RPT-009
+Logged: 2026-02-05
+Taken-Together: Zocor 20mg + Ruby Red Grapefruit Juice
+Reported-Outcome: calf soreness and leg fatigue
+Triage-Note: duplicate submission of RPT-001 via online web form from same household
+
+---
+Report-ID: RPT-010
+Logged: 2026-02-07
+Taken-Together: Bayer Aspirin 81mg + Advil 200mg
+Reported-Outcome: new bruising on forearms
+Triage-Note: taking Advil 200mg twice daily for knee pain alongside daily low-dose aspirin
+
+---
+Report-ID: RPT-011
+Logged: 2026-02-09
+Taken-Together: Matcha concentrate capsules + Coumadin
+Reported-Outcome: home INR reading dipped from 2.4 to 1.9
+Triage-Note: started concentrated green tea supplement 3 weeks ago; clinic follow-up scheduled

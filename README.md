@@ -44,9 +44,50 @@ Every `Meaning` block organizes statements into three epistemic units:
 | `Claim` | What is asserted regardless of use? | Contextless fact (definition, grain, cardinality); carries no limitations |
 | `Limitation` | What must a reader not infer? | Exclusion, absence, or ceiling; lives strictly inside a `Purpose` |
 
-## What Authoring Looks Like
+## Quickstart (AI-First, Local-Only)
 
-Both axes stay independent—`Sites` names no graph node, and `Site` names no table—until `node_binding` states the fulfilment between them:
+### 1. Start in any folder of your own data (zero global config)
+
+Open your data folder in OpenCode 2 (with no plugins pre-installed) and say:
+
+```text
+Run `uvx --from git+https://github.com/kpto/ekatlas.git ekatlas onboard` and build a knowledge graph from the files here to answer: [your question].
+```
+
+`ekatlas onboard` inspects the folder without modifying any file and instructs the agent to ask your approval for exactly what will be created and installed (`./graph/`, `./graph/.venv`, and local `./opencode.json` with read-only output permissions). Once you approve, `ekatlas onboard --apply` scaffolds locally, OpenCode reactively activates `opencode-ekatlas` for that folder only (never touching global OpenCode config), opens the **Design Viewer** (`/`) and **Iteration Console** (`/console/`), and lets you steer by **purpose and reviewable revisions**—with `/ekatlas_auto` available to finish layers hands-off up to the revision gate.
+
+### 2. Try the bundled Everyday Interactions `demo/`
+
+```console
+git clone https://github.com/kpto/ekatlas.git
+```
+
+Open `ekatlas/demo` in OpenCode 2 (`demo/opencode.json` already registers `../plugin` locally) and say:
+
+```text
+/ekatlas_init read PURPOSE.md for what I want
+```
+
+`demo/` holds an **Everyday Medicines, Food & Supplement Interactions** dataset spanning official leaflet warnings, *in-vitro* enzyme assays, substrate pathways, and consumer self-reports. Naive bare-triple knowledge graphs flatten these incompatible evidence grades into a single `interacts_with` edge and treat missing rows as safe (*in-vitro != clinical*, *anecdote != verified*, *missing != safe*), whereas Ekatlas separates epistemic layers, keeps raw flaws visible, and states explicit `Limitation`s.
+
+### 3. Inspect or build directly from the CLI
+
+For engineers and CI pipelines, scaffold the built-in conformance example to inspect a compiled argument, build plan, and viewer right away:
+
+```console
+ekatlas init example --fixture
+cd example
+uv sync
+uv run ekatlas check --project project
+uv run ekatlas run --project project
+uv run ekatlas up --project .
+```
+
+`ekatlas check` prints the authored semantic argument and review notes; `ekatlas run` compiles and executes the `WorkflowPlan`; `ekatlas up` opens both the Design Viewer and Iteration Console. To start an empty project manually instead, run `ekatlas init my-project && cd my-project && uv sync && uv run pytest` (which starts red until `START-HERE.md` and the root `Graph` purpose are answered).
+
+## What the AI Writes Under the Hood (and Why You Can Audit It)
+
+Instead of generating opaque SQL or ETL scripts, the agent authors typed Python declarations across two independent axes—`Sites` names no graph node, and `Site` names no table—until `node_binding` states the fulfilment between them:
 
 ```python
 from ekatlas import (
@@ -123,34 +164,6 @@ Ekatlas ships two browser surfaces via `ekatlas up` (or `ekatlas console`), so r
 - **Iteration Console (`/console/`)** — reads the append-only scientific lab notebook under `journal/events/` (`finding`, `proposal`, `revision`, `evaluation`), where earlier claims are superseded through explicit withdrawals rather than silent edits.
 
 The bundled OpenCode plugin (`plugin/`) adds `/ekatlas_init` and `/ekatlas_auto` so an AI agent can scaffold, declare, check, and build layer-by-layer—or autonomously until gates pass—while humans steer at the level of purpose and reviewable revisions.
-
-## Quickstart
-
-### 1. Inspect a complete worked graph first
-
-Scaffold the built-in conformance example to see a compiled argument, build plan, and viewer right away:
-
-```console
-ekatlas init example --fixture
-cd example
-uv sync
-uv run ekatlas check --project project
-uv run ekatlas run --project project
-uv run ekatlas up --project .
-```
-
-`ekatlas check` prints the authored semantic argument and review notes; `ekatlas run` compiles and executes the `WorkflowPlan`; `ekatlas up` opens both the Design Viewer and Iteration Console.
-
-### 2. Start a new graph from intention
-
-```console
-ekatlas init my-project
-cd my-project
-uv sync
-uv run pytest   # starts red until START-HERE.md and the graph's Purpose are answered
-```
-
-An empty project leaves `START-HERE.md` and the root `Graph` purpose unanswered on purpose—the failing gate is the first task. Answer the intention directly, or install the [OpenCode plugin](plugin/README.md) and run `/ekatlas_init` to author interactively with an agent.
 
 ## Where to Go Next
 

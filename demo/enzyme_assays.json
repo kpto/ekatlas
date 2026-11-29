@@ -1,0 +1,156 @@
+{
+  "dataset": "HLM_Transporter_Panel_2025Q4",
+  "note": "In-vitro human liver microsome and recombinant transporter screening. IC50 values indicate enzymatic or transporter activity in vitro and do not establish clinical interaction without systemic exposure and clinical evidence.",
+  "assays": [
+    {
+      "assay_id": "ASY-001",
+      "perpetrator_id": "SUB-010",
+      "target_pathway": "CYP3A4",
+      "ic50_uM": 1.8,
+      "outcome": "potent_inhibition",
+      "assay_type": "HLM_midazolam_1OH",
+      "qc_status": "passed",
+      "reference_pmid": "15286097"
+    },
+    {
+      "assay_id": "ASY-002",
+      "perpetrator_id": "SUB-010",
+      "target_pathway": "OATP1B1",
+      "ic50_uM": 4.2,
+      "outcome": "moderate_inhibition",
+      "assay_type": "HEK293_estradiol_uptake",
+      "qc_status": "passed",
+      "reference_pmid": "20538725"
+    },
+    {
+      "assay_id": "ASY-003",
+      "perpetrator_id": "SUB-010",
+      "target_pathway": "CYP2C9",
+      "ic50_uM": null,
+      "outcome": "no_inhibition_at_100uM",
+      "assay_type": "HLM_diclofenac_4OH",
+      "qc_status": "passed",
+      "reference_pmid": "15286097"
+    },
+    {
+      "assay_id": "ASY-004",
+      "perpetrator_id": "SUB-013",
+      "target_pathway": "CYP3A4",
+      "ic50_uM": 3.1,
+      "outcome": "acute_inhibition_in_vitro_note_induces_in_vivo",
+      "assay_type": "rhCYP3A4_testosterone_6beta",
+      "qc_status": "passed",
+      "reference_pmid": "11061578"
+    },
+    {
+      "assay_id": "ASY-005",
+      "perpetrator_id": "SUB-013",
+      "target_pathway": "CYP2C19",
+      "ic50_uM": 12.4,
+      "outcome": "moderate_inhibition",
+      "assay_type": "rhCYP2C19_Smephenytoin",
+      "qc_status": "passed",
+      "reference_pmid": "11061578"
+    },
+    {
+      "assay_id": "ASY-006",
+      "perpetrator_id": "SUB-014",
+      "target_pathway": "CYP2C9",
+      "ic50_uM": 84.0,
+      "outcome": "weak_inhibition_unlikely_clinical_at_standard_dose",
+      "assay_type": "HLM_tolbutamide_4OH",
+      "qc_status": "passed",
+      "reference_pmid": "17441013"
+    },
+    {
+      "assay_id": "ASY-007",
+      "perpetrator_id": "SUB-014",
+      "target_pathway": "CYP3A4",
+      "ic50_uM": 68.5,
+      "outcome": "weak_inhibition_unlikely_clinical_at_standard_dose",
+      "assay_type": "HLM_midazolam_1OH",
+      "qc_status": "passed",
+      "reference_pmid": "17441013"
+    },
+    {
+      "assay_id": "ASY-008",
+      "perpetrator_id": "SUB-016",
+      "target_pathway": "CYP2C9",
+      "ic50_uM": 92.5,
+      "outcome": "weak_inhibition_supraphysiologic",
+      "assay_type": "HLM_diclofenac_4OH",
+      "qc_status": "passed",
+      "reference_pmid": "19450712"
+    },
+    {
+      "assay_id": "ASY-009",
+      "perpetrator_id": "SUB-016",
+      "target_pathway": "OATP1B1",
+      "ic50_uM": 7.8,
+      "outcome": "moderate_transporter_inhibition",
+      "assay_type": "HEK293_rosuvastatin_uptake",
+      "qc_status": "passed",
+      "reference_pmid": "24162544"
+    },
+    {
+      "assay_id": "ASY-010",
+      "perpetrator_id": "SUB-007",
+      "target_pathway": "CYP2C19",
+      "ic50_uM": 5.4,
+      "outcome": "potent_inhibition",
+      "assay_type": "HLM_Smephenytoin_4OH",
+      "qc_status": "passed",
+      "reference_pmid": "16267762"
+    },
+    {
+      "assay_id": "ASY-011",
+      "perpetrator_id": "SUB-002",
+      "target_pathway": "CYP2C9",
+      "ic50_uM": 110.0,
+      "outcome": "negligible_inhibition",
+      "assay_type": "HLM_warfarin_7OH",
+      "qc_status": "passed",
+      "reference_pmid": "12891221"
+    },
+    {
+      "assay_id": "ASY-012",
+      "perpetrator_id": "SUB-011",
+      "target_pathway": "CYP1A2",
+      "ic50_uM": null,
+      "outcome": "measurement_not_performed",
+      "assay_type": "HLM_phenacetin_Odeethylation",
+      "qc_status": "passed",
+      "reference_pmid": null
+    },
+    {
+      "assay_id": "ASY-013",
+      "perpetrator_id": "SUB-008",
+      "target_pathway": "CYP3A4",
+      "ic50_uM": null,
+      "outcome": "no_inhibition_at_100uM",
+      "assay_type": "HLM_midazolam_1OH",
+      "qc_status": "passed",
+      "reference_pmid": "10421882"
+    },
+    {
+      "assay_id": "ASY-014",
+      "perpetrator_id": "SUB-012",
+      "target_pathway": "CYP3A4",
+      "ic50_uM": 14.2,
+      "outcome": "apparent_inhibition_artifact",
+      "assay_type": "HLM_midazolam_1OH",
+      "qc_status": "flagged_precipitate",
+      "reference_pmid": "18000001"
+    },
+    {
+      "assay_id": "ASY-015",
+      "perpetrator_id": "SUB-016",
+      "target_pathway": "CYP3A4",
+      "ic50_uM": 1.2,
+      "outcome": "potent_inhibition_claimed",
+      "assay_type": "rhCYP3A4_fluorescence_screen",
+      "qc_status": "retracted",
+      "reference_pmid": "16999999"
+    }
+  ]
+}

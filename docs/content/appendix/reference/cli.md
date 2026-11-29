@@ -27,6 +27,7 @@ perspective: reference
 
 | Command | Job |
 | --- | --- |
+| `ekatlas onboard [workspace] [--project-dir DIR] [--apply] [--no-sync]` | Inspect a workspace and print an approval plan (dry-run by default), or with `--apply`, scaffold `<project-dir>/`, sync `.venv`, and write local `opencode.json` for OpenCode without modifying global config or existing files. |
 | `ekatlas init [PATH] [--fixture]` | Write an empty project (or the conformance example with `--fixture`) into an empty directory, point its `pyproject.toml` at the framework, and create the iteration ledger. Refuses a non-empty directory unless `--force` is passed. |
 | `ekatlas check --project PATH` | Read the blueprint and print the authored semantic argument: graph purpose, records, relations, bindings and review notes. It is a reading report, not a proof; the project's tests remain the gate. |
 | `ekatlas blueprint --project PATH [--output PATH]` | Build and print, or write, the blueprint document. |
@@ -39,6 +40,20 @@ perspective: reference
 
 The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
 console are a separate surface: [Iteration ledger](/appendix/reference/iteration).
+
+## `ekatlas onboard`
+
+```console
+uvx --from git+https://github.com/kpto/ekatlas.git ekatlas onboard
+ekatlas onboard [workspace] [--project-dir DIR] [--apply] [--no-sync]
+```
+
+| Flag | Effect |
+| --- | --- |
+| `workspace` | Target workspace directory; defaults to the current working directory. |
+| `--project-dir DIR` | Subdirectory for the scaffolded project; defaults to `graph`. |
+| `--apply` | Execute the plan: scaffold `<project-dir>/`, create `<project-dir>/.venv` via `uv sync` (unless `--no-sync` is passed), and write local `opencode.json` with plugin registration and edit-deny permissions. |
+| `--no-sync` | With `--apply`, skip `uv sync` when creating the scaffold. |
 
 ## `ekatlas generate`
 
@@ -100,6 +115,15 @@ for snapshot lookup order, dev setup, and building and packaging both apps.
 `compile` and `execute` are Python calls, not console commands. Use `compile` to turn a blueprint into a plan and `execute` to run it; the calls are listed on [API surface](/appendix/reference/api) and walked through on [Generation](/book/part-2/09-generation).
 
 ## Details
+
+`ekatlas onboard` inspects a workspace without writing anything by default and
+prints the approval plan (`<project-dir>/` scaffold, `<project-dir>/.venv`,
+local `opencode.json`, and keeping existing files untouched). Passing `--apply`
+executes that plan without modifying global OpenCode configuration: it creates
+the scaffold, runs `uv sync` unless `--no-sync` is passed, and registers the
+bundled plugin and read-only output permissions in workspace `opencode.json`.
+Once applied, `/ekatlas_init` detects the fresh unanswered `START-HERE.md` and
+continues straight into authoring.
 
 `ekatlas generate` runs one desired-state pass over every discovered request. It writes declaration source; it does not read graph data, compile a plan or execute a build. The project layout it scans is described on [Project](/book/part-1/03-a-project).
 

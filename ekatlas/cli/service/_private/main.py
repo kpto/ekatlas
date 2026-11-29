@@ -16,6 +16,7 @@ from ekatlas.generation.code_generation.service.internal import (
 from .init import add_init_command
 from .iteration import add_iteration_commands
 from .manifest_command import add_manifest_commands
+from .onboard import add_onboard_command
 from .view import add_view_command
 
 
@@ -95,7 +96,7 @@ def _parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "command groups:\n"
-            "  model      init, generate, blueprint, workflow, check, run\n"
+            "  model      onboard, init, generate, blueprint, workflow, check, run\n"
             "  iteration  finding, proposal, revision, evaluation\n"
             "  read       view, console, up, guide\n"
         ),
@@ -103,6 +104,7 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     add_generate_command(commands)
     add_init_command(commands)
+    add_onboard_command(commands)
     add_manifest_commands(commands)
     add_view_command(commands)
     add_iteration_commands(commands)

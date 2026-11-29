@@ -30,20 +30,18 @@ and the project's tools and permissions.
 
 ### Installation
 
-Add the checkout's `plugin/` directory to `plugins` in your
-[OpenCode 2 configuration](https://opencode.ai/docs/plugins), for example
-`~/.config/opencode/opencode.jsonc`. Keep your existing settings and replace the
-example paths with your own:
+`opencode-ekatlas` activates locally per workspace without touching global OpenCode configuration:
 
-```jsonc
+1. **Any data folder via `uvx` (approval-gated onboarding):** run `uvx --from git+https://github.com/kpto/ekatlas.git ekatlas onboard` in the workspace (or ask an OpenCode agent to run it). Without `--apply`, `ekatlas onboard` inspects the folder without modifying files and prints the approval plan. Once the user approves, `ekatlas onboard --apply` scaffolds `./graph/`, installs `./graph/.venv` with the bundled plugin, and writes a local `./opencode.json` so OpenCode activates `opencode-ekatlas` for that workspace alone.
+2. **Bundled `demo/` workspace:** `demo/opencode.json` already registers `../plugin`, and the plugin auto-detects the enclosing checkout as `frameworkUrl`.
+3. **Manual local wiring (reference):** when configuring a workspace by hand instead of using `ekatlas onboard --apply`, add a local `opencode.json` at the workspace root (`options.frameworkUrl` is optional when loading from a checkout):
+
+```json
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
     {
-      "package": "/path/to/ekatlas/plugin",
-      "options": {
-        "frameworkUrl": "/path/to/ekatlas"
-      }
+      "package": "/path/to/ekatlas/plugin"
     }
   ]
 }
@@ -51,8 +49,8 @@ example paths with your own:
 
 | Option | Default | Effect |
 | --- | --- | --- |
-| `frameworkUrl` | `https://github.com/your-org/ekatlas` (placeholder) | Set this to an existing local checkout or a Git URL. The setup instructions tell the agent to copy a local directory or clone a Git repository. |
-| `frameworkDirectory` | `ekatlas` | Where `/ekatlas_init` asks the agent to put the framework checkout inside the workspace. |
+| `frameworkUrl` | Enclosing checkout when `pyproject.toml` sits alongside `plugin/`, otherwise `https://github.com/kpto/ekatlas.git` | Set this to an existing local checkout or a Git URL. Local checkouts run directly without copying; remote Git URLs are cloned into `frameworkDirectory`. |
+| `frameworkDirectory` | `ekatlas` | Where `/ekatlas_init` asks the agent to clone the framework when `frameworkUrl` is a remote Git URL. |
 | `projectDirectory` | `graph` | Where `/ekatlas_init` scaffolds the project, including `project/`, `journal/` and `tests/`. |
 
 Use the default `projectDirectory` if you want `/ekatlas_auto` and the project hooks
@@ -66,21 +64,43 @@ workspace. Discovery requires `journal/events/` and an immediate child with
 
 ### Starting a project
 
-- Run `/ekatlas_init` from the workspace root. Existing input files can stay in
-  place. The command refuses to start if the configured project path already
-  exists, if there is a workspace-root `.ekatlas`, or if the root `pyproject.toml`
-  contains `ekatlas`. Setup requires `uv` on `PATH` and Git if cloning.
+- Run `/ekatlas_init` from the workspace root. Existing input files stay in
+  place. If `<projectDirectory>/` already holds a fresh unanswered scaffold from
+  `ekatlas onboard --apply` (detected by `"Replace this with the project's answer."`
+  in `<projectDirectory>/START-HERE.md`), `/ekatlas_init` continues directly into
+  authoring without throwing an in-use error and skips scaffolding and `uv sync`.
+  If `<projectDirectory>/` is already an authored project, or if a workspace-root
+  `.ekatlas` exists when `<projectDirectory>/` is absent, `/ekatlas_init` refuses
+  to start. Setup requires `uv` on `PATH` and Git if cloning.
+- When `<projectDirectory>/` is not yet scaffolded (such as inside `demo/`), the
+  setup instructions enforce an approval gate before creating directories or
+  installing packages: the agent tells the user what will be added
+  (`<projectDirectory>/` scaffold, `<projectDirectory>/.venv` via `uv sync`,
+  read-only output permissions in `opencode.json`, and the local loopback
+  viewer/console on `127.0.0.1:8787`) while keeping existing files untouched,
+  and waits for approval once before running setup Steps 1–7.
 - The agent is instructed to inspect the workspace and named sources, state
-  assumptions, and ask at most one question. If you give neither data nor a
-  purpose, it asks what you want to find out and where the data is. If you give
-  a purpose but there is no data in the workspace and you name no source, it
-  proposes public sources with their coverage and licences and waits for your
-  agreement before fetching.
-- The setup prompt directs the agent to copy or clone the framework, run
-  `uv run --project ekatlas ekatlas init graph` with the configured paths,
-  add workspace edit-deny rules for the project's `build/*` and `exports/*`
-  matching `graph/.opencode/opencode.json`, and run `uv sync` from the scaffold.
-  Edit protection comes from the OpenCode permissions the agent configures.
+  assumptions, and ask at most one question. If neither data nor a purpose is
+  supplied, it asks what to find out and where the data lives. If a purpose is
+  given with no data in the workspace and no named source, it proposes public
+  sources with their coverage and licences and waits for agreement before
+  fetching.
+- When scaffolding from scratch with a local `frameworkUrl` checkout, the setup
+  prompt directs the agent to read from that checkout in place without copying
+  it and run `uv run --project "<frameworkUrl>" ekatlas init <projectDirectory>`
+  (which rewrites `pyproject.toml` to depend on that checkout). When
+  `frameworkUrl` is a remote Git URL, the agent clones it into
+  `frameworkDirectory` and runs `ekatlas init` from there. The agent then
+  creates or merges workspace `opencode.json`—preserving existing keys such as
+  `plugins`—so `permissions` includes edit-deny rules for
+  `<projectDirectory>/build/*`, `<projectDirectory>/journal/events/*`,
+  `<projectDirectory>/exports/*`, `<projectDirectory>/*graph.jsonl`, and
+  `<projectDirectory>/*meta_graph.json` (matching
+  `<projectDirectory>/.opencode/opencode.json`), and runs `uv sync` from the
+  scaffold. Edit protection comes from the OpenCode permissions the agent
+  configures. When `ekatlas onboard --apply` has already created the fresh
+  scaffold, `.venv`, and `opencode.json`, those steps are skipped and the agent
+  starts directly from `cd <projectDirectory> && uv run ekatlas guide`.
 - The agent is asked to run `uv run ekatlas check --project project`, compile
   the workflow to `build/workflow_plan.json` with
   `uv run ekatlas workflow --project project --output build/workflow_plan.json`,

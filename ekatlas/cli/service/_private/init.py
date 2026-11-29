@@ -8,6 +8,8 @@ from importlib.metadata import PackageNotFoundError, distribution
 import json
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 from ekatlas.iteration import ledger_directory
 
@@ -74,14 +76,46 @@ def _rewrite_pyproject(target: Path) -> None:
         except (PackageNotFoundError, FileNotFoundError):
             direct = None
         if direct:
-            url = json.loads(direct).get("url", "")
-            if url.startswith("file://"):
-                wheel = Path(url.removeprefix("file://"))
-                if wheel.is_file():
-                    text = text.rstrip() + (
-                        "\n\n[tool.uv.sources]\n"
-                        f"ekatlas = {{ path = {str(wheel)!r} }}\n"
+            info = json.loads(direct)
+            if isinstance(info, dict):
+                url = info.get("url", "")
+                vcs_info = info.get("vcs_info")
+                if (
+                    isinstance(vcs_info, dict)
+                    and vcs_info.get("vcs") == "git"
+                    and isinstance(url, str)
+                    and url
+                ):
+                    requested = vcs_info.get("requested_revision")
+                    commit_id = vcs_info.get("commit_id")
+                    rev = (
+                        requested
+                        if isinstance(requested, str) and requested
+                        else (
+                            commit_id
+                            if isinstance(commit_id, str) and commit_id
+                            else ""
+                        )
                     )
+                    source_entry = (
+                        f"ekatlas = {{ git = {url!r}, rev = {rev!r} }}"
+                        if rev
+                        else f"ekatlas = {{ git = {url!r} }}"
+                    )
+                    text = text.rstrip() + f"\n\n[tool.uv.sources]\n{source_entry}\n"
+                elif isinstance(url, str) and url.startswith("file://"):
+                    parsed = urlparse(url)
+                    raw_path = (
+                        f"//{parsed.netloc}{parsed.path}"
+                        if parsed.netloc and parsed.netloc.lower() != "localhost"
+                        else parsed.path
+                    )
+                    resolved = Path(url2pathname(raw_path))
+                    if resolved.is_file() or resolved.is_dir():
+                        text = text.rstrip() + (
+                            "\n\n[tool.uv.sources]\n"
+                            f"ekatlas = {{ path = {str(resolved)!r} }}\n"
+                        )
     path.write_text(text, encoding="utf-8")
 
 

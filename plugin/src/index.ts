@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process"
 import { existsSync, readdirSync } from "node:fs"
 import { readdir, readFile, rename } from "node:fs/promises"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 
@@ -22,7 +22,10 @@ type Options = {
   projectDirectory?: string
 }
 
-const DEFAULT_URL = "https://github.com/your-org/ekatlas"
+const REMOTE_URL = "https://github.com/kpto/ekatlas.git"
+const BUNDLED_FRAMEWORK = resolve(
+  fileURLToPath(new URL("../..", import.meta.url)),
+)
 const DEFAULT_FRAMEWORK_DIRECTORY = "ekatlas"
 const DEFAULT_PROJECT_DIRECTORY = "graph"
 const REQUEST_POLL_MS = 1000
@@ -208,7 +211,22 @@ function instructions(
   frameworkDirectory: string,
   projectDirectory: string,
   request: string,
+  alreadyScaffolded = false,
 ): string {
+  const isLocal =
+    !/^(https?:\/\/|git@|ssh:\/\/|file:\/\/)/i.test(frameworkUrl) &&
+    existsSync(frameworkUrl)
+  const guideCommand = alreadyScaffolded
+    ? `cd ${projectDirectory} && uv run ekatlas guide`
+    : isLocal
+      ? `uv run --project "${frameworkUrl}" ekatlas guide`
+      : `uv run --project ${frameworkDirectory} ekatlas guide`
+  const step1 = isLocal
+    ? `Verify the local framework checkout at "${frameworkUrl}" and read framework files from "${frameworkUrl}" when needed (do not copy it into the workspace, and do not read any other checkout on the host).`
+    : `Clone the framework:\n   \`git clone "${frameworkUrl}" ${frameworkDirectory}\`\n   Use that checkout for all framework reading; do not read another copy of\n   the framework on the host.`
+  const step2 = isLocal
+    ? `uv run --project "${frameworkUrl}" ekatlas init ${projectDirectory}`
+    : `uv run --project ${frameworkDirectory} ekatlas init ${projectDirectory}`
   const stated = request.trim()
   const conversation = `This is a conversation, not one request with one answer. Work in stages:
 read and propose, then declare one layer, then the next. At the end of each
@@ -254,34 +272,59 @@ A graph is an argument, so start with the argument. Read before you ask.
    source, propose two or three public sources, say what each covers and its
    licence, and fetch only after the user agrees; keep the raw response under
    \`data/source/\`.`
-  return `${opening}
-
-${conversation}
-
-${audience}
-
-This is a declaration-first framework. The declaration is the product and the
-build is replaceable. Read its philosophy after step 1 with
-\`uv run --project ${frameworkDirectory} ekatlas guide\`.
+  const setupSection = alreadyScaffolded
+    ? `A fresh scaffold at \`${projectDirectory}/\`, its \`.venv\` environment, and local \`opencode.json\` permissions are already in place and approved (for example via \`ekatlas onboard --apply\`). Skip scaffolding and \`uv sync\`, and start directly from inside \`${projectDirectory}/\` (if \`${projectDirectory}/.venv\` is missing because \`--no-sync\` was used, run \`cd ${projectDirectory} && uv sync\` first):
 
 Preconditions:
-1. If this is already an ekatlas project (\`${projectDirectory}/\`,
-   \`.ekatlas/\`, or a \`pyproject.toml\` declaring \`ekatlas\`), stop and say
-   so. Other files are input; do not delete or move them.
+1. Other files in the workspace are input; do not delete or move them.
 2. If \`uv\` is not on PATH, stop and say so.
 
 Steps, in order:
-1. If ${frameworkUrl} is a local directory, copy it:
-   \`cp -R \"${frameworkUrl}\" ${frameworkDirectory}\`
-   Otherwise clone it:
-   \`git clone ${frameworkUrl} ${frameworkDirectory}\`
-   Use that checkout for all framework reading; do not read another copy of
-   the framework on the host.
-2. \`uv run --project ${frameworkDirectory} ekatlas init ${projectDirectory}\`
-3. Write \`opencode.json\` in this directory (the workspace root) with edit-deny
-   rules for \`${projectDirectory}/build/*\` and
-   \`${projectDirectory}/exports/*\`, copying the shape from
-   \`${projectDirectory}/.opencode/opencode.json\`. This is how generated
+1. Read the framework philosophy with \`${guideCommand}\`
+2. \`cd ${projectDirectory} && uv run ekatlas check --project project\`
+3. \`cd ${projectDirectory} && uv run ekatlas workflow --project project --output build/workflow_plan.json\`
+4. Start the single console and design-viewer host in the background from
+   \`${projectDirectory}/\` (logging to \`.ekatlas/console.log\`) and give the
+   user both URLs:
+   \`cd ${projectDirectory} && mkdir -p .ekatlas && uv run ekatlas console --project . --host 127.0.0.1 --port 8787 --no-open > .ekatlas/console.log 2>&1 < /dev/null &\`
+   (On Windows PowerShell, launch the same command in the background writing to
+   \`.ekatlas/console.log\`.)
+   This single host serves **both** \`http://127.0.0.1:8787/console/\` (decisions:
+   Findings, Proposals, Revisions and Evaluations) and \`http://127.0.0.1:8787/\`
+   (the graph design viewer, reading \`build/workflow_plan.json\` at
+   \`/snapshot\`). Keep it running for the session; if 8787 is taken, pick the
+   next free port and report it. Use \`--host 0.0.0.0\` only when the user needs
+   to reach it from another machine. After a design change, rerun
+   \`uv run ekatlas workflow --project project --output build/workflow_plan.json\`
+   (and restart the console host if needed so \`/snapshot\` picks up the new
+   file) and tell the user to refresh \`/\`.
+5. When the project has a target, \`cd ${projectDirectory} && uv run ekatlas run --project project\` executes
+   the declared plan and writes the artifact the target names. On a fresh
+   scaffold with no target there is nothing to write. Read the report; if it
+   fails, fix the declaration it names.
+6. \`cd ${projectDirectory} && uv run pytest -q\`
+
+Step 6 is expected to fail on a fresh project: the template's tests demand an
+answered START-HERE.md and a graph declaration with a purpose. That failure is
+the next task, not a defect.`
+    : `Preconditions:
+1. If \`${projectDirectory}/\` is already an authored project or \`.ekatlas/\` exists at the workspace root, stop and say so. Other files are input; do not delete or move them.
+2. If \`uv\` is not on PATH, stop and say so.
+
+Approval gate:
+Before creating directories or installing packages, tell the user briefly what will be added (${projectDirectory}/ scaffold, ${projectDirectory}/.venv Python environment via uv sync, read-only output permissions in opencode.json, and the local loopback viewer/console on 127.0.0.1:8787) while keeping existing files untouched, and get their approval once. Only after they approve, run Steps 1–7.
+
+Steps, in order:
+1. ${step1}
+   Read its philosophy after step 1 with \`${guideCommand}\`.
+2. \`${step2}\`
+3. Create or merge into \`opencode.json\` in this directory (the workspace root),
+   preserving any existing keys such as \`"plugins"\`, so \`"permissions"\`
+   includes edit-deny rules for \`${projectDirectory}/build/*\`,
+   \`${projectDirectory}/journal/events/*\`, \`${projectDirectory}/exports/*\`,
+   \`${projectDirectory}/*graph.jsonl\`, and
+   \`${projectDirectory}/*meta_graph.json\` (matching
+   \`${projectDirectory}/.opencode/opencode.json\`). This is how generated
    artifacts become read-only for the rest of the session.
 4. \`cd ${projectDirectory} && uv sync\`
 5. \`uv run ekatlas check --project project\`
@@ -309,7 +352,17 @@ Steps, in order:
 
 Step 7 is expected to fail on a fresh project: the template's tests demand an
 answered START-HERE.md and a graph declaration with a purpose. That failure is
-the next task, not a defect.
+the next task, not a defect.`
+  return `${opening}
+
+${conversation}
+
+${audience}
+
+This is a declaration-first framework. The declaration is the product and the
+build is replaceable.
+
+${setupSection}
 
 Then write the purpose into the project:
 - fill section 1 of \`START-HERE.md\`: the question, the reader, what it must not
@@ -365,7 +418,10 @@ export default Plugin.define({
   id: "ekatlas",
   async setup(ctx) {
     const options = (ctx.options ?? {}) as Options
-    const frameworkUrl = options.frameworkUrl ?? DEFAULT_URL
+    const defaultFramework = existsSync(join(BUNDLED_FRAMEWORK, "pyproject.toml"))
+      ? BUNDLED_FRAMEWORK
+      : REMOTE_URL
+    const frameworkUrl = options.frameworkUrl ?? defaultFramework
     const frameworkDirectory =
       options.frameworkDirectory ?? DEFAULT_FRAMEWORK_DIRECTORY
     const projectDirectory =
@@ -430,21 +486,24 @@ export default Plugin.define({
           "Initialise an ekatlas project; with a request, start from the purpose the user states",
         execute: async ({ sessionID, prompt, delivery }) => {
           const projectPath = join(directory, projectDirectory)
-          let declaredProject = false
-          try {
-            declaredProject = (
-              await readFile(join(directory, "pyproject.toml"), "utf8")
-            ).includes("ekatlas")
-          } catch {
-            declaredProject = false
-          }
-          if (
-            existsSync(projectPath) ||
-            existsSync(join(directory, ".ekatlas")) ||
-            declaredProject
-          ) {
+          const startHere = join(projectPath, "START-HERE.md")
+          let alreadyScaffolded = false
+          if (existsSync(projectPath)) {
+            if (
+              existsSync(startHere) &&
+              (await readFile(startHere, "utf8")).includes(
+                "Replace this with the project's answer.",
+              )
+            ) {
+              alreadyScaffolded = true
+            } else {
+              throw new Error(
+                `/ekatlas_init expects an uninitialised workspace or a fresh scaffold; ${projectPath} is already in use`,
+              )
+            }
+          } else if (existsSync(join(directory, ".ekatlas"))) {
             throw new Error(
-              `/ekatlas_init expects a workspace without an ekatlas project; ${projectPath} is already in use`,
+              `/ekatlas_init expects an uninitialised workspace or a fresh scaffold; ${join(directory, ".ekatlas")} is already in use`,
             )
           }
           const input: any = {
@@ -454,6 +513,7 @@ export default Plugin.define({
               frameworkDirectory,
               projectDirectory,
               prompt.text,
+              alreadyScaffolded,
             ),
             delivery,
           }

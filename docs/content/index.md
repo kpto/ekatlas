@@ -105,6 +105,7 @@ The [step-by-step guide](/book/index) pairs a preface on intention with four seq
 
 ## How to navigate
 
+- **Start in any data folder with OpenCode.** Run `uvx --from git+https://github.com/kpto/ekatlas.git ekatlas onboard` for an approval-gated, local-only setup (`./graph/`, `./graph/.venv`, and `./opencode.json`), or open the bundled `demo/` workspace and run `/ekatlas_init`. See [OpenCode plugin](/appendix/reference/opencode-plugin) and [CLI](/appendix/reference/cli).
 - **First time with the mentality.** Read [Preface: how to describe a graph](/book/intent) or [Philosophy](/appendix/philosophy/index), then follow the [four-part guide](/book/index) in order.
 - **Need one concept across every lens.** Open [Index of subjects](/appendix/subjects/index) and switch between *Overview*, *Guide*, *Spec*, *API*, *Philosophy* and *Review*.
 - **Need to build and inspect.** Start with [A first build](/book/part-1/02-a-first-build) and [A project](/book/part-1/03-a-project), then inspect with [Design viewer](/appendix/reference/design-viewer) and [Iteration console](/appendix/reference/iteration-console).

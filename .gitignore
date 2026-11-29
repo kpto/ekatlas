@@ -24,3 +24,8 @@ docs/.quartz-cache/
 
 # Developer-local ekatlas dev commands
 .env
+
+# Demo workspace runtime outputs
+demo/graph/
+demo/.ekatlas/
+demo/ekatlas/

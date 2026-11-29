@@ -1,0 +1,20 @@
+warning_id,substance_a_id,substance_b_id,severity,clinical_effect,guidance,source_monograph,last_reviewed
+WRN-001,SUB-001,SUB-002,major,Increased gastrointestinal bleeding and prolonged prothrombin time,Avoid concurrent NSAID use unless closely monitored with INR checks,DailyMed-Warfarin-2025,2025-11-10
+WRN-002,SUB-001,SUB-004,major,Additive antiplatelet effect markedly increases hemorrhage risk,Avoid concomitant non-prescribed aspirin; monitor for bruising or melena,DailyMed-Warfarin-2025,2025-11-10
+WRN-003,SUB-001,SUB-013,major,Reduced anticoagulant effect and subtherapeutic INR via CYP2C9/CYP3A4 induction,Contraindicated; discontinue St. John's Wort only with INR monitoring,MHRA-DrugSafety-2024,2024-09-15
+WRN-004,SUB-001,SUB-014,moderate,Possible additive bleeding risk via platelet-activating factor antagonism,Advise patient to report unusual bleeding; monitor INR if started or stopped,NHS-SPS-Herbal-2025,2025-03-20
+WRN-005,SUB-001,SUB-003,moderate,High or prolonged acetaminophen doses (>2 g/day) may elevate INR,Limit acetaminophen dose and monitor INR during multi-day courses,DailyMed-Warfarin-2025,2025-11-10
+WRN-006,SUB-001,SUB-012,moderate,Acute binge intake inhibits warfarin metabolism; chronic intake induces clearance,Counsel patient to avoid heavy or erratic alcohol consumption,FDA-MedWatch-2024,2024-06-01
+WRN-007,SUB-005,SUB-010,major,Substantially elevated simvastatin plasma exposure and risk of myopathy/rhabdomyolysis,Avoid grapefruit and grapefruit juice while taking simvastatin,DailyMed-Simvastatin-2025,2025-08-18
+WRN-008,SUB-005,SUB-013,moderate,Reduced simvastatin exposure and diminished LDL-lowering efficacy,Avoid St. John's Wort or monitor lipid panel after initiation,MHRA-DrugSafety-2024,2024-09-15
+WRN-009,SUB-006,SUB-013,major,"Increased risk of serotonin syndrome (agitation, hyperreflexia, diaphoresis)",Do not combine; allow washout period before switching,DailyMed-Sertraline-2025,2025-10-04
+WRN-010,SUB-006,SUB-002,moderate,Additive impairment of platelet serotonin uptake increases upper GI bleeding risk,Consider gastroprotection or non-NSAID analgesic if regular use is needed,NHS-SPS-SSRI-2025,2025-02-11
+WRN-011,SUB-006,SUB-002,major,Elevated upper GI hemorrhage risk in older adults or patients with ulcer history,Avoid routine OTC NSAID co-use without pharmacist/prescriber review,Stockley-Pocket-2025,2025-05-02
+WRN-012,SUB-006,SUB-004,moderate,Increased bleeding risk due to additive antiplatelet effects,"Monitor for bruising, epistaxis, or GI bleeding",DailyMed-Sertraline-2025,2025-10-04
+WRN-013,SUB-003,SUB-012,major,Increased risk of hepatotoxicity via CYP2E1 induction and glutathione depletion,Avoid heavy alcohol use; cap daily acetaminophen below standard OTC maximum,FDA-OTC-Label-2024,2024-12-01
+WRN-014,SUB-002,SUB-004,moderate,Ibuprofen can competitively interfere with low-dose aspirin cardioprotection and raise GI bleeding risk,Separate immediate-release aspirin and ibuprofen dosing or consult pharmacist,FDA-NSAID-Guidance-2024,2024-07-19
+WRN-015,SUB-002,SUB-012,moderate,Additive gastric mucosal irritation and gastrointestinal bleeding risk,Advise limiting alcohol while taking regular ibuprofen,DailyMed-Ibuprofen-2025,2025-04-09
+WRN-016,SUB-009,SUB-015,moderate,Chelation in the gut reduces levothyroxine absorption and elevates TSH,Separate calcium carbonate and levothyroxine by at least 4 hours,DailyMed-Levothyroxine-2025,2025-09-22
+WRN-017,SUB-009,SUB-011,moderate,Reduced oral levothyroxine absorption when taken simultaneously with coffee,Take levothyroxine on an empty stomach with water 30-60 minutes before coffee,ATA-Hypothyroid-Notes-2024,2024-11-05
+WRN-018,SUB-007,SUB-013,,CYP2C19/CYP3A4 induction may lower omeprazole plasma concentration,Clinical significance under monograph review; monitor symptom control,EMEA-Herbal-Review-2025,2025-06-14
+WRN-019,SUB-001,SUB-016,,Concentrated catechins and variable vitamin K content may alter anticoagulation response,Severity classification pending; advise consistent intake and INR monitoring,NHS-SPS-Herbal-2025,2025-03-20
