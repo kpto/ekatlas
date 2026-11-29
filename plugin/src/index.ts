@@ -11,7 +11,7 @@ import { Plugin, Skill } from "@opencode/plugin"
  * The entry point for an ekatlas project.
  *
  * It teaches four things the source cannot say by itself: the design skill is
- * attached when design work starts, six invariants ride every request, generated artifacts
+ * attached when design work starts, seven invariants ride every request, generated artifacts
  * are protected by the project's permissions, and a failed `ekatlas check` or test
  * run is fed back to the session that caused it.
  */
@@ -37,11 +37,12 @@ Every declaration's Meaning (Purpose with Limitations, Claims) is a premise in o
 An adapter decodes only; transformations are declared relations, stages or steps.
 Split DerivedRelations at epistemic boundaries (one domain concept / caveat set, no god derivations); keep pure operator mechanics inline or in a private Stage.
 A target is a consumer: add it only when the graph's purpose names who consumes it.
+Shipped readers, expressions and targets are a baseline, never a ceiling: write project-local value operations (expression/), relation operations, source adapters, passes or output targets (modules/) and compose them in manifest.py whenever the data, domain or consumer needs them — never distort the design to fit bundled defaults or write post-build scripts.
 Read only this workspace and named sources; use the workspace framework checkout; run \`ekatlas check\` and \`pytest\` before reporting done.`
 
 const AUTONOMY = `AUTONOMOUS MODE. Work the user's request to completion without asking for approval between layers.
 - Read the data and make the semantic decisions yourself; state an assumption instead of asking, unless a missing fact blocks you.
-- Declare sources, records, edges, derived relations and the target; run \`ekatlas check\`, \`ekatlas workflow --project project --output build/workflow_plan.json\`, \`ekatlas run --project project\` and \`pytest\`; reconcile the outputs.
+- Declare sources, records, edges, derived relations and targets — adding project-local value operations (\`expression/\`), relation operations, source adapters, passes or custom targets (\`modules/\`) composed in \`manifest.py\` whenever the data, domain or consumer needs them; run \`ekatlas check\`, \`ekatlas workflow --project project --output build/workflow_plan.json\`, \`ekatlas run --project project\` and \`pytest\`; reconcile the outputs.
 - Do not ask for approval to edit, declare, or continue. Finish the task.
 - Fix a failure by changing the declaration, never the test or a built artifact; rerun until the gates pass.
 - Record findings and proposals as you go.

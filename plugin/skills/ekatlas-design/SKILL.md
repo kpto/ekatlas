@@ -8,8 +8,9 @@ A graph is an argument. You change it by declaring, not by transforming data.
 records      graph/        what the graph asserts, each with a Meaning
 relations    relation/     what the domain contains: source or derived
 bindings     binding/      how a relation fulfils a record: grain, identity, coverage
+expressions  expression/   project-local value operations (OperationSpec + Operation)
 workflow     manifest.py   the steps that build and publish the graph
-             modules/      project-local steps and adapters
+             modules/      project-local SQL emitters, relation ops, adapters, passes and targets
 ```
 
 ## Rules
@@ -88,6 +89,30 @@ Right: "A reader diffs files in git, so file; nobody queries a database, so no N
 annotator step, not a `HAVING` clause or a filter hidden in a relation. The
 shipped graph is the projection of the annotated graph.
 
+**8. Shipped components are a baseline, never a ceiling.** Never rely only on
+what `ekatlas` bundles (`csv`/`json`/`parquet` readers, `DEFAULT_OPERATIONS`,
+`File`/`Neo4j`/`MetaGraph` targets), never bend a domain concept to fit a
+missing operator, and never write a post-build side-car script. Extending a
+project locally in `expression/` and `modules/` is ordinary, trivial authoring
+(~25–50 lines, composed in `manifest.py`, no registries):
+
+1. **New SQL / value operation (1 row -> 1 value):** `OperationSpec` +
+   `Operation` in `expression/`; `ExpressionEmitter` (`sqlglot`) in `modules/`;
+   composed with `ExpressionsLanguage((*DEFAULT_OPERATIONS, SPEC))` and
+   `DuckDbInstructionEmitter().with_operators(...)` in `manifest.py`.
+2. **New relation / grain-changing operation:** `RelationOperationSpec` +
+   `RelationOperation` + `RowSourceEmitter` in `modules/`; composed with
+   `DuckDbInstructionEmitter().with_row_sources(...)`; published by a
+   `DerivedRelation` or `Stage`.
+3. **New source format adapter:** `Planner` + `StepExecutor` in `modules/`
+   outputting `CoreArtifactTypes.table(<relation_name>)` (decodes raw
+   structure/text without filtering or joining).
+4. **New workflow pass or consumer output step:** `Planner` + `StepExecutor` in
+   `modules/` (for example, consuming `ArtifactPattern.of("core", "graph",
+   "**")` / `CoreArtifactTypes.graph_records(...)` to annotate/prune or write a
+   custom consumer file or endpoint), added to `planners` and `executors` in
+   `manifest.py`.
+
 ## Where to look
 
 | Question | Read |
@@ -96,6 +121,8 @@ shipped graph is the projection of the annotated graph.
 | Meaning vocabulary | `ekatlas/distribution/languages/meaning/model/public` |
 | Relations and row sources | the project's `<package>/relation/`; `languages/data/` |
 | Bindings | the project's `<package>/binding/`; `languages/binding/service/_private/factories.py` |
+| Value / SQL operations | `<package>/expression/README.md`; `templates/fixture/project/expression/hello.py`; `templates/fixture/project/modules/hello_emitter.py`; `templates/fixture/project/manifest.py` |
+| Relation ops, adapters & custom steps/targets | `<package>/modules/README.md`; `templates/fixture/project/modules/count_rows.py`; `templates/fixture/project/modules/hello_world.py` |
 | Steps, artifacts, extension | `kernel/model/public/workflow.py`; `distribution/modules/file/service/_private/planner.py`; `service/internal/assembly.py` |
 | Worked example | `ekatlas init --fixture`; `tests/typecheck/authoring.py`; the framework's `reference_project/` |
 | Rules to obey | `ekatlas guide`, `PHILOSOPHY.md`, the project's `AGENTS.md`, each directory's `README.md` |
@@ -125,10 +152,29 @@ single-concept mechanics inline or in a private stage, and split distinct
 epistemic decisions into separate `DerivedRelation`s even with one downstream
 reader.
 
-**Add a target.** Name the consumer, add the target to `manifest.py`, and say in
-the plan review who reads it. No consumer, no target. Then run
-`uv run ekatlas run --project project`; a declared target that is not executed is not
-an output. Read the report and the artifact it names.
+**Add a value / SQL operation.** Declare `OperationSpec` and a typed
+`Operation` handle in `expression/<op>.py`, and an `ExpressionEmitter`
+(`sqlglot`) in `modules/<op>_emitter.py`. Compose them in `manifest.py` with
+`ExpressionsLanguage((*DEFAULT_OPERATIONS, SPEC))` and
+`DuckDbInstructionEmitter().with_operators(...)`.
+
+**Add a relation operation.** Define `RelationOperationSpec`,
+`RelationOperation`, and a `RowSourceEmitter` (over `RowOperationDTO`) in
+`modules/<op>.py`. Compose the emitter with
+`DuckDbInstructionEmitter().with_row_sources(...)` in `manifest.py`, then
+publish its result through a `DerivedRelation` or `Stage`.
+
+**Add a workflow pass or custom target.** Write a `Planner` + `StepExecutor` in
+`modules/<name>.py` (for example consuming `ArtifactPattern.of("core", "graph",
+"**")` / `CoreArtifactTypes.graph_records(...)` to annotate, project, or write
+a custom consumer file via `OutputStorage`), and add them to `planners` and
+`executors` in `manifest.py`.
+
+**Add a target.** Name the consumer, add a bundled target (`FilePlanner`,
+`Neo4jPlanner`, `MetaGraphPlanner`) or a custom `Planner` + `StepExecutor` to
+`manifest.py`, and say in the plan review who reads it. No consumer, no target.
+Then run `uv run ekatlas run --project project`; a declared target that is not
+executed is not an output. Read the report and the artifact it names.
 
 **Keep the ledger.** Record each decision as you take it; the chat is not the
 record. `uv run ekatlas finding add --observation "<what you found>" --evidence

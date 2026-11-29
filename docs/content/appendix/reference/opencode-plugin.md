@@ -153,11 +153,16 @@ changes session instructions; OpenCode permissions still govern tool calls.
 
 ### Session checks and request queue
 
-In a discovered project, the plugin injects six project invariants into the
+In a discovered project, the plugin injects the project invariants into the
 session `context` hook (declaration-first edits, `Meaning` as one composed
 global argument, decode-only adapters, splitting `DerivedRelation`s at epistemic
-boundaries rather than operator mechanics, consumer-backed targets, and
-workspace/gate checks) and attaches the bundled `ekatlas-design` skill
+boundaries rather than operator mechanics, consumer-backed targets,
+workspace/gate checks, and treating shipped readers, expressions, and targets as
+a starter baseline rather than a limit—adding project-local value operations in
+`expression/`, or relation operations, source adapters, workflow passes, and
+consumer output targets in `modules/` composed in `manifest.py` whenever the
+data, domain, or consumer requires them, never distorting the design or adding
+post-build scripts) and attaches the bundled `ekatlas-design` skill
 (`Knowledge Atlas design`) on the first prompt and on design-related prompts.
 When a top-level session goes idle and the working tree has changes, the plugin
 runs `uv run ekatlas check --project <package>` and, if that succeeds,

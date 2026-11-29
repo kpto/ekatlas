@@ -136,6 +136,80 @@ name the executor registers; `table.columns` states the declared columns and
 types. The executor decodes exactly those columns and casts to those types. It
 does not invent a schema or add a domain decision.
 
+## A custom pass or output step
+
+Bundled targets (`FilePlanner`, `Neo4jPlanner`, `MetaGraphPlanner`) are only a
+baseline. A custom workflow pass or consumer output step is ~35 lines of
+`Planner` + `StepExecutor` consuming graph records (`ArtifactPattern.of("core",
+"graph", "**")`) and writing to `OutputStorage`, composed in `manifest.py`:
+
+```python
+from collections.abc import Sequence
+from pathlib import PurePosixPath
+
+from ekatlas.distribution.model.public.artifacts import graph_record_artifact
+from ekatlas.distribution.modules.duckdb import DuckDbService
+from ekatlas.distribution.modules.runtime import (
+    OutputStorage, instruction_payload, skipped, succeeded,
+)
+from ekatlas.kernel import (
+    ArtifactPattern, ArtifactType, DisruptedExecutionContext, ExecutionContext,
+    Input, Instruction, InstructionKind, Key, PlanContext, Publication, Step,
+    StepOutcome,
+)
+
+SUMMARY_KIND = InstructionKind("custom_summary", "default")
+
+
+class SummaryPlanner:
+    component_id = "custom_summary"
+    version = "1"
+    runtime_fields = ()
+
+    def plan(self, model: object, context: PlanContext) -> Sequence[Step]:
+        del model, context
+        return (
+            Step(
+                component=self.component_id,
+                name="write.summary",
+                inputs=(Input(ArtifactPattern.of("core", "graph", "**"), None, "records"),),
+                outputs=(Publication(ArtifactType.of(self.component_id, "summary"), Key(("summary",))),),
+                instruction=Instruction(SUMMARY_KIND, {"relative_path": "summary.tsv"}),
+                assembly_preference="deferred",
+            ),
+        )
+
+
+class SummaryExecutor:
+    kinds = (SUMMARY_KIND,)
+    resources = (DuckDbService, OutputStorage)
+
+    def execute(
+        self, context: ExecutionContext | DisruptedExecutionContext, instruction: Instruction,
+    ) -> StepOutcome:
+        if isinstance(context, DisruptedExecutionContext):
+            return skipped(context)
+        duckdb = context.resources.get(DuckDbService)
+        relative_path = str(instruction_payload(instruction)["relative_path"])
+        path = context.resources.get(OutputStorage).child(PurePosixPath(relative_path))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lines = ["kind\tcomponent\trows"]
+        for item in context.inputs.get("records", ()):
+            if item.artifact is None:
+                continue
+            identity = graph_record_artifact(item.artifact.type)
+            if identity is None:
+                continue
+            relation = duckdb.relations.reference(item.artifact.value)
+            row = duckdb.relations.query(f"SELECT COUNT(*) FROM {relation}").fetchone()
+            lines.append(f"{identity.kind}\t{identity.component}\t{row[0] if row else 0}")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return succeeded(context, {"location": str(path)})
+```
+
+Compose it in `manifest.py` by adding `SummaryPlanner()` to `planners=(...)` and
+`SummaryExecutor()` to `executors=(*DEFAULT_TOOLCHAIN.executors, SummaryExecutor())`.
+
 ## Support
 
 Imports the framework only. Read `../relation/source/README.md` for the relation

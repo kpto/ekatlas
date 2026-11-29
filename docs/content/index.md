@@ -65,14 +65,14 @@ Read [Preface: how to describe a graph](/book/intent) before the build chapters.
 
 ## Extension is expected
 
-The supplied graph distribution is one composition of Easpel, not the framework's boundary. A project extends it directly:
+Bundled readers (`csv`/`json`/`parquet`), expressions, and targets (`File`/`Neo4j`/`MetaGraph`) are a starter baseline rather than a ceiling. Whenever a dataset, domain calculation, or consumer needs something outside the defaults, a project or AI agent defines it directly inside the project (`expression/`, `modules/`, `manifest.py`) in a few dozen lines without modifying Easpel or `ekatlas`:
 
-- a **value operation** in `expression/` for one value per row;
-- a **relation operation** in `modules/` for a different row count or shape;
-- a **source adapter** for a physical input format;
-- a **planner and executor module** for a new pass over records.
+- a **SQL / value operation** (`OperationSpec` + `ExpressionEmitter`) in `expression/` and `modules/` for one calculated value per row;
+- a **relation operation** (`RelationOperationSpec` + `RowSourceEmitter`) in `modules/` for a different row count, grain, or aggregate shape;
+- a **decode-only source adapter** (`Planner` + `StepExecutor` outputting `CoreArtifactTypes.table(name)`) in `modules/` for any physical input format;
+- a **workflow pass or output step** (`Planner` + `StepExecutor` reading `CoreArtifactTypes.records`) in `modules/` for a new pass over records or consumer output format.
 
-The six Easpel protocols are for a different composition. Read [Extension reference](/appendix/reference/extension) and [Easpel reference](/appendix/kernel/index) for the exact surfaces and limits.
+The six Easpel protocols support entirely different compositions. Read [Extension reference](/appendix/reference/extension) and [Easpel reference](/appendix/kernel/index) for the exact surfaces and limits, or scaffold `ekatlas init example --fixture` for runnable project-local extensions.
 
 ## The vocabulary
 

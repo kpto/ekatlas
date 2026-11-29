@@ -156,6 +156,39 @@ site_binding = node_binding(
 )
 ```
 
+## Bundled Defaults Are a Baseline — Extending a Project Is Trivial
+
+Neither an author nor an AI agent is ever restricted to the readers (`csv`/`json`/`parquet`), expressions, or targets (`File`/`Neo4j`/`MetaGraph`) bundled with `ekatlas`. Whenever a dataset, domain calculation, policy rule, or consumer demands something new, the project defines it locally in `expression/` or `modules/` and composes it in `manifest.py`—no global registries, no fork of `ekatlas`, and no post-build side-car scripts.
+
+| Need | Project-local unit | Composed in `manifest.py` |
+| --- | --- | --- |
+| New SQL / value calculation (1 row -> 1 value) | `OperationSpec` + `Operation` (`expression/`) + `ExpressionEmitter` (`modules/`) | `ExpressionsLanguage` + `DuckDbInstructionEmitter().with_operators(...)` |
+| New grain-changing / aggregate query | `RelationOperationSpec` + `RowSourceEmitter` (`modules/`), published by a `DerivedRelation` or `Stage` | `DuckDbInstructionEmitter().with_row_sources(...)` |
+| New input format (e.g. `demo/community_reports.txt`, XML, SQL dumps) | Decode-only `Planner` + `StepExecutor` (`modules/`) outputting `CoreArtifactTypes.table(name)` | `default_toolchain(planners=..., executors=...)` |
+| New workflow pass or consumer output format | `Planner` + `StepExecutor` (`modules/`) consuming `ArtifactPattern.of("core", "graph", "**")` (e.g. keep/prune pass, evidence sidecar, custom export) | `default_toolchain(planners=..., executors=...)` |
+
+A complete custom SQL operator takes ~20 lines in `expression/` and `modules/` (taken from the built-in conformance fixture):
+
+```python
+# expression/hello.py — typed spec and authoring handle
+HELLO = OperationSpec(name="hello", arity=1, arguments=(ArgumentSpec(expected=STR),), result_type=STR)
+hello: Operation[[Selection[str]], str] = Operation(HELLO)
+
+# modules/hello_emitter.py — DuckDB SQL emission via sqlglot.exp
+class HelloEmitter:
+    operator = "hello"
+
+    def emit(self, expression: object, operands: Sequence[Operand], context: EmissionContext):
+        del expression, context
+        return exp.Anonymous(this="concat", expressions=[exp.Literal.string("hello "), operands[0].sql()])
+
+# manifest.py — compose locally into the project's language and toolchain
+expressions = ExpressionsLanguage((*DEFAULT_OPERATIONS, HELLO))
+engine = DuckDbSqlEmitter(instruction_emitter=DuckDbInstructionEmitter().with_operators(HelloEmitter()))
+```
+
+Run `ekatlas init example --fixture` to inspect runnable examples of a custom value operation, a relation operation, and a custom workflow step inside one project.
+
 ## Visual Review & The Iteration Ledger
 
 Ekatlas ships two browser surfaces via `ekatlas up` (or `ekatlas console`), so reviewers can inspect the argument without reading pipeline code:
