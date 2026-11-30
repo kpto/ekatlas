@@ -268,7 +268,10 @@ missing, not the code.
   content; a subject's detail belongs to one region.
 - Production serving is the static viewer and console exports behind the Python
   host; a source checkout commits those exports so a clone serves without Node,
-  and a wheel packages the committed exports by default. Rebuilding them is
+  and a wheel packages the committed exports by default. A published export is a
+  folder: it carries the project data beside the page, the host marker
+  (`.nojekyll`), and URLs rewritten for the path it is served under, and it is a
+  snapshot of that data at export time. Rebuilding them is
   opt-in. Dev mode may run the shipped source commands, or the framework `.env`
   overrides, behind a ekatlas reverse proxy; each command prints its port first, and
   ekatlas remains the public origin and owns the snapshot and project API. A source

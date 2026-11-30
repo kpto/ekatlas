@@ -45,7 +45,7 @@ class ViewerHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
-        if path in {"/snapshot", "/api/snapshot"}:
+        if path in {"/snapshot", "/api/snapshot", "/snapshot.json", "/api/snapshot.json"}:
             self.send_response(200)
             self.send_header("Content-Type", self.server.snapshot_type)
             self.send_header("Content-Length", str(len(self.server.snapshot_bytes)))

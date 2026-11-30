@@ -451,15 +451,23 @@ async function fetchGzipJson(url: string, timeoutMs: number): Promise<unknown> {
  * client detects the gzip magic. No project dataset is bundled in the viewer.
  */
 export async function loadSnapshot(source = ""): Promise<ViewerSnapshot> {
-  const url = source || "/snapshot";
-  try {
-    return loadSnapshotFromObject(await fetchGzipJson(url, SNAPSHOT_TIMEOUT_MS));
-  } catch (error) {
-    throw new Error(
-      `Could not load the snapshot from ${url}. ${
-        error instanceof Error ? error.message : String(error)
-      }. Start the viewer with a configured snapshot source or pass ?snapshot=<url>.`,
-    );
+  // A static export puts `snapshot.json` beside the page, so the relative URL
+  // is tried first; the composition root serves `/snapshot` instead.
+  const candidates = source ? [source] : ["snapshot.json", "/snapshot"];
+  let lastError: unknown;
+  for (const url of candidates) {
+    try {
+      return loadSnapshotFromObject(
+        await fetchGzipJson(url, SNAPSHOT_TIMEOUT_MS),
+      );
+    } catch (error) {
+      lastError = error;
+    }
   }
+  throw new Error(
+    `Could not load the snapshot from ${candidates.join(" or ")}. ${
+      lastError instanceof Error ? lastError.message : String(lastError)
+    }. Start the viewer with a configured snapshot source or pass ?snapshot=<url>.`,
+  );
 }
 

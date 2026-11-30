@@ -574,7 +574,7 @@ export function IterationGraph({
     let mounted = true;
     async function load() {
       try {
-        const response = await fetch("api/revisions", { cache: "no-store" });
+        const response = await fetch("api/revisions.json", { cache: "no-store" });
         if (!response.ok) {
           throw new Error(`revisions request failed: ${response.status}`);
         }
@@ -615,7 +615,7 @@ export function IterationGraph({
     setFocusLoading(true);
     try {
       const response = await fetch(
-        `api/revisions?focus=${encodeURIComponent(id)}`,
+        `api/revisions/${encodeURIComponent(id)}.json`,
         { cache: "no-store" },
       );
       if (!response.ok) {

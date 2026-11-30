@@ -196,6 +196,8 @@ Ekatlas ships two browser surfaces via `ekatlas up` (or `ekatlas console`), so r
 - **Design Viewer (`/`)** — reads `build/workflow_plan.json` to display the graph's constitution, per-record `Meaning`, relation contracts, binding fulfilment, and step lineage.
 - **Iteration Console (`/console/`)** — reads the append-only scientific lab notebook under `journal/events/` (`finding`, `proposal`, `revision`, `evaluation`), where earlier claims are superseded through explicit withdrawals rather than silent edits.
 
+`ekatlas export --console --base-path /<repo>` writes both surfaces as a static site (snapshot and ledger responses included) for hosting at a URL path such as a GitHub Pages project site.
+
 The bundled OpenCode plugin (`plugin/`) adds `/ekatlas_init` and `/ekatlas_auto` so an AI agent can scaffold, declare, check, and build layer-by-layer—or autonomously until gates pass—while humans steer at the level of purpose and reviewable revisions.
 
 ## Where to Go Next

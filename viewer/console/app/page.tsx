@@ -244,8 +244,8 @@ export default function ConsolePage() {
     async function load() {
       try {
         const [relationsResponse, configResponse] = await Promise.all([
-          fetch("api/relations", { cache: "no-store" }),
-          fetch("api/config", { cache: "no-store" }),
+          fetch("api/relations.json", { cache: "no-store" }),
+          fetch("api/config.json", { cache: "no-store" }),
         ]);
         if (!relationsResponse.ok) {
           throw new Error(`relations request failed: ${relationsResponse.status}`);
@@ -306,7 +306,7 @@ export default function ConsolePage() {
       let known = details;
       if (!known) {
         try {
-          const response = await fetch("api/revisions", { cache: "no-store" });
+          const response = await fetch("api/revisions.json", { cache: "no-store" });
           if (!response.ok) return;
           const body = (await response.json()) as {
             details?: Record<string, Detail>;

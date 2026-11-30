@@ -13,6 +13,7 @@ from typing import Any, Sequence, cast
 from ekatlas.generation.code_generation.service.internal import (
     add_generate_command,
 )
+from .export import add_export_command
 from .init import add_init_command
 from .iteration import add_iteration_commands
 from .manifest_command import add_manifest_commands
@@ -98,7 +99,7 @@ def _parser() -> argparse.ArgumentParser:
             "command groups:\n"
             "  model      onboard, init, generate, blueprint, workflow, check, run\n"
             "  iteration  finding, proposal, revision, evaluation\n"
-            "  read       view, console, up, guide\n"
+            "  read       view, console, up, export, guide\n"
         ),
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -107,6 +108,7 @@ def _parser() -> argparse.ArgumentParser:
     add_onboard_command(commands)
     add_manifest_commands(commands)
     add_view_command(commands)
+    add_export_command(commands)
     add_iteration_commands(commands)
 
     console = commands.add_parser(

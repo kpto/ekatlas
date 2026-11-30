@@ -37,6 +37,7 @@ perspective: reference
 | `ekatlas view ...` | Serve the bundled design viewer for a plan, blueprint or snapshot. |
 | `ekatlas console ...` | Serve the iteration console and design viewer on one host and open the console. |
 | `ekatlas up ...` | Serve the same host as `ekatlas console` and open both pages. |
+| `ekatlas export ...` | Write the design viewer and, with `--console`, the iteration console as a static site for hosting at a URL path. |
 
 The iteration nouns (`finding`, `proposal`, `revision`, `evaluation`) and the
 console are a separate surface: [Iteration ledger](/appendix/reference/iteration).
@@ -113,6 +114,34 @@ See [Serving and developing the viewers](/appendix/reference/serving-viewers)
 for snapshot lookup order, dev setup, and building and packaging both apps.
 
 `compile` and `execute` are Python calls, not console commands. Use `compile` to turn a blueprint into a plan and `execute` to run it; the calls are listed on [API surface](/appendix/reference/api) and walked through on [Generation](/book/part-2/09-generation).
+
+## `ekatlas export`
+
+Writes a static site: the design viewer at `/` and, with `--console`, the
+iteration console at `/console/`. The project's snapshot and — for the console —
+its ledger responses are written beside the export, so the folder is hostable
+without Python.
+
+| Flag | Effect |
+| --- | --- |
+| `--project PATH` | Project directory; defaults to `.`. |
+| `--snapshot PATH` | Workflow plan, blueprint, viewer snapshot or gzip of one. Defaults to a search starting with the project's `build/workflow_plan.json`; writes an empty snapshot if none can be read. |
+| `--output DIR` | Output directory; defaults to `<project>/exports/site`. |
+| `--console` | Also write the console and its ledger data: `relations.json`, `config.json`, `revisions.json`, and one `revisions/<id>.json` per object. |
+| `--base-path PATH` | URL path prefix the site is served under, for example `/my-repo`; `auto` reads `GITHUB_REPOSITORY`. Defaults to the root. |
+| `--force` | Replace a non-empty output directory. |
+| `--json` | Print a JSON result instead of a summary. |
+| `-h`, `--help` | Print command help and exit. |
+
+The output contains `index.html`, `snapshot.json`, `.nojekyll` and, with
+`--console`, a `console/` tree. `--base-path` prefixes the viewer's `/_next/`
+and `/tutorial/` URLs and the console's `/console/_next/` URLs, so one folder
+works at `/repo/` on a GitHub Pages project site. The viewer tries
+`snapshot.json` beside the page before `/snapshot`, so the exported page loads
+without a query string. A static console is a snapshot of the ledger at export
+time; re-export to publish later events.
+
+See [Publish a static site](/appendix/reference/serving-viewers#publish-a-static-site).
 
 ## Details
 

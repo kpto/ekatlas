@@ -6,7 +6,7 @@ import json
 import signal
 import webbrowser
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from ..console import _urls, config_payload, relations_payload, revision_payload
 from ..serve import open_server
@@ -80,15 +80,39 @@ def _local_data(
 
     def local(path: str) -> tuple[int, str, bytes] | None:
         parsed = urlsplit(path)
-        if parsed.path in {"/snapshot", "/api/snapshot"}:
+        if parsed.path in {
+            "/snapshot",
+            "/api/snapshot",
+            "/snapshot.json",
+            "/api/snapshot.json",
+        }:
             return 200, snapshot_type, snapshot
-        if parsed.path in {"/console/api/relations", "/api/relations"}:
+        if parsed.path in {
+            "/console/api/relations",
+            "/api/relations",
+            "/console/api/relations.json",
+            "/api/relations.json",
+        }:
             return _json(relations_payload(root))
-        if parsed.path in {"/console/api/config", "/api/config"}:
+        if parsed.path in {
+            "/console/api/config",
+            "/api/config",
+            "/console/api/config.json",
+            "/api/config.json",
+        }:
             return _json(config_payload(root))
-        if parsed.path in {"/console/api/revisions", "/api/revisions"}:
+        if parsed.path in {
+            "/console/api/revisions",
+            "/api/revisions",
+            "/console/api/revisions.json",
+            "/api/revisions.json",
+        }:
             focus = (parse_qs(parsed.query).get("focus") or [None])[0]
             return _json(revision_payload(root, focus))
+        for prefix in ("/console/api/revisions/", "/api/revisions/"):
+            if parsed.path.startswith(prefix) and parsed.path.endswith(".json"):
+                identifier = unquote(parsed.path[len(prefix) : -len(".json")])
+                return _json(revision_payload(root, identifier))
         return None
 
     return local

@@ -116,6 +116,37 @@ Vitest suite. Serve the rebuilt exports with `ekatlas up` without `--dev` and
 verify that `/` loads the project's design and `/console/` loads its ledger.
 Commit each affected `out/` export with its source changes.
 
+### Publish a static site
+
+`ekatlas export` writes the design viewer at `/` and, with `--console`, the
+iteration console at `/console/`, with the project's snapshot and ledger
+responses beside them. The output is a plain folder:
+
+| Path | Contents |
+| --- | --- |
+| `index.html`, `_next/`, `tutorial/` | the design viewer |
+| `snapshot.json` | the project snapshot the viewer loads |
+| `console/` | the iteration console, when `--console` is passed |
+| `console/api/relations.json`, `config.json`, `revisions.json`, `revisions/<id>.json` | the console's ledger responses |
+| `.nojekyll` | keeps GitHub Pages from dropping `_next/` |
+
+```console
+ekatlas export --project my-project --console --base-path /my-repo --output dist
+```
+
+Serve it over HTTP (GitHub Pages, or `python -m http.server --directory dist`).
+For a GitHub Pages project site, pass `--base-path /<repo>` — or `--base-path
+auto` under `GITHUB_REPOSITORY` — and publish the folder to the `gh-pages`
+branch or a `/docs` directory; the same folder then works at
+`https://<user>.github.io/<repo>/`. `--base-path` prefixes the viewer's
+`/_next/` and `/tutorial/` URLs and the console's `/console/_next/` URLs.
+
+The viewer tries `snapshot.json` beside the page before `/snapshot`, so the
+exported page loads without a query string. A static console is a snapshot of
+the ledger at export time: later findings, proposals and revisions appear only
+after another `ekatlas export`. The live `ekatlas console` reads the ledger on
+every request.
+
 ### Package a wheel
 
 From the framework root, `uv build --wheel` packages both committed exports by

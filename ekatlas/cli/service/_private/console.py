@@ -18,7 +18,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from ekatlas.iteration import (
     EvaluationCreated,
@@ -259,21 +259,41 @@ class ConsoleHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
-        if path in {"/console/api/relations", "/api/relations"}:
+        if path in {
+            "/console/api/relations",
+            "/api/relations",
+            "/console/api/relations.json",
+            "/api/relations.json",
+        }:
             self._json(relations_payload(self.server.root))
             return
-        if path in {"/console/api/revisions", "/api/revisions"}:
+        if path in {
+            "/console/api/config",
+            "/api/config",
+            "/console/api/config.json",
+            "/api/config.json",
+        }:
+            self._json(config_payload(self.server.root))
+            return
+        if path in {
+            "/console/api/revisions",
+            "/api/revisions",
+            "/console/api/revisions.json",
+            "/api/revisions.json",
+        }:
             query = parse_qs(urlparse(self.path).query)
             focus = (query.get("focus") or [None])[0]
             self._json(revision_payload(self.server.root, focus))
             return
-        if path in {"/console/api/config", "/api/config"}:
-            self._json(config_payload(self.server.root))
-            return
+        for prefix in ("/console/api/revisions/", "/api/revisions/"):
+            if path.startswith(prefix) and path.endswith(".json"):
+                identifier = unquote(path[len(prefix) : -len(".json")])
+                self._json(revision_payload(self.server.root, identifier))
+                return
         if path == "/console/api/revision-view":
             self._json({"error": "the iteration ledger keeps no captured views"}, 404)
             return
-        if path in {"/snapshot", "/api/snapshot"}:
+        if path in {"/snapshot", "/api/snapshot", "/snapshot.json", "/api/snapshot.json"}:
             self.send_response(200)
             self.send_header("Content-Type", self.server.snapshot_type)
             self.send_header("Content-Length", str(len(self.server.snapshot_bytes)))
