@@ -57,6 +57,8 @@ export interface AxisRelation {
   columns: Array<{ name: string; type: string }>;
   /** Relations a derived relation scans; empty for a source relation. */
   scanned: string[];
+  /** True for a private stage: declared, but not a published component. */
+  internal?: boolean;
   meaningCount: number;
 }
 
@@ -102,7 +104,8 @@ export function axisRelationFor(
 ): AxisRelation | undefined {
   const source = index.relationByName.get(name);
   if (source) return sourceRelationModel(index, source);
-  const derived = index.projectionByName.get(name);
+  const derived =
+    index.allProjectionByName.get(name) ?? index.projectionByName.get(name);
   if (derived) return derivedRelationModel(index, derived);
   return undefined;
 }
@@ -146,6 +149,7 @@ function derivedRelationModel(
       type: logicalTypeName(column.logical_type),
     })),
     scanned: relationNamesFromRowSource(relation.row_source),
+    internal: relation.visibility === "internal",
     meaningCount: meaningCount(relation.meaning ?? relation.semantics),
   };
 }

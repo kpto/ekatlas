@@ -30,7 +30,7 @@ import {
 } from "@/lib/axis";
 import { collectFieldRefs } from "@/lib/expressions";
 import { relationNamesFromRowSource, resolveAssetName, stepKey } from "@/lib/indexes";
-import type { IndexedBinding, ViewerIndex } from "@/lib/types";
+import type { IndexedBinding, ProjectionDTO, ViewerIndex } from "@/lib/types";
 import type { CollectionId } from "@/workbench/collections";
 
 import {
@@ -334,30 +334,55 @@ function relationKey(relation: AxisRelation): string {
 }
 
 /**
- * One relation's provenance: a derived relation reads its scanned relations,
- * and an asset-backed source relation shows its asset. Every scanned relation
- * is kept, not just the first, and the asset hangs under the source relation.
+ * The branches one scanned relation contributes.
+ *
+ * A derived relation reads its scanned relations; an asset-backed source
+ * relation shows its asset. Every scanned relation is kept, not just the
+ * first, and the asset hangs under the source relation.
+ *
+ * A private stage is mechanics, not a component of the argument: it is left out
+ * of the tree and its own dependencies are lifted to the consumer, so a
+ * published relation declared over a stage still shows the relations and assets
+ * it reads rather than a dead end.
  */
-function relationTree(
+function relationBranches(
   index: ViewerIndex,
   relation: AxisRelation,
   subject: ConstitutionSubjectLike,
   seen: Set<string>,
-): ConstitutionRelation {
+): ConstitutionRelation[] {
   const key = relationKey(relation);
-  const node = relationNode(
-    index,
-    relation,
-    (subject.level === "relation" || subject.level === "projection") &&
-      relation.name === subject.component,
-  );
-  if (seen.has(key)) return { node, children: [] };
+  if (seen.has(key)) return [];
   const next = new Set(seen).add(key);
+  const children = relationChildren(index, relation, subject, next);
+  if (relation.internal) return children;
+  return [
+    {
+      node: relationNode(
+        index,
+        relation,
+        (subject.level === "relation" || subject.level === "projection") &&
+          relation.name === subject.component,
+      ),
+      children,
+    },
+  ];
+}
+
+/** The relations and asset that produce one relation, one level down. */
+function relationChildren(
+  index: ViewerIndex,
+  relation: AxisRelation,
+  subject: ConstitutionSubjectLike,
+  seen: Set<string>,
+): ConstitutionRelation[] {
   const children: ConstitutionRelation[] = [];
   if (relation.kind === "derived") {
     for (const name of relation.scanned) {
       const scanned = axisRelationFor(index, name);
-      if (scanned) children.push(relationTree(index, scanned, subject, next));
+      if (scanned) {
+        children.push(...relationBranches(index, scanned, subject, seen));
+      }
     }
   }
   // A source relation is asset-backed. A derived relation's asset is reached
@@ -379,7 +404,44 @@ function relationTree(
       children: [],
     });
   }
-  return { node, children };
+  return children;
+}
+
+/**
+ * The published derived relations that read one relation, following private
+ * stages. A stage is transparent: whatever reads a stage reads the relation it
+ * scans, so the consumer sees the published relation that reads it, never the
+ * stage in between.
+ */
+function dependentDerivedRelations(
+  index: ViewerIndex,
+  name: string,
+): AxisRelation[] {
+  const readers = new Map<string, ProjectionDTO[]>();
+  for (const projection of index.allProjectionByName.values()) {
+    for (const scanned of relationNamesFromRowSource(projection.row_source)) {
+      const list = readers.get(scanned) ?? [];
+      list.push(projection);
+      readers.set(scanned, list);
+    }
+  }
+  const found = new Map<string, AxisRelation>();
+  const visited = new Set<string>();
+  const visit = (current: string) => {
+    if (visited.has(current)) return;
+    visited.add(current);
+    for (const projection of readers.get(current) ?? []) {
+      if (projection.name === current) continue;
+      if (projection.visibility === "internal") {
+        visit(projection.name);
+        continue;
+      }
+      const axis = axisRelationFor(index, projection.name);
+      if (axis && axis.name !== name) found.set(axis.name, axis);
+    }
+  };
+  visit(name);
+  return [...found.values()];
 }
 
 /**
@@ -404,10 +466,10 @@ function relationTrees(
       relations.find((entry) => entry.name === subject.component) ??
       axisRelationFor(index, subject.component);
     if (!relation) return [];
-    return relationTree(index, relation, subject, new Set()).children;
+    return relationChildren(index, relation, subject, new Set());
   }
-  return relations.map((relation) =>
-    relationTree(index, relation, subject, new Set()),
+  return relations.flatMap((relation) =>
+    relationBranches(index, relation, subject, new Set()),
   );
 }
 
@@ -423,7 +485,7 @@ function bindingRelations(
   return [...new Set(relationNamesFromRowSource(binding.binding.rows))]
     .map((name) => axisRelationFor(index, name))
     .filter((relation): relation is AxisRelation => Boolean(relation))
-    .map((relation) => relationTree(index, relation, subject, new Set()));
+    .flatMap((relation) => relationBranches(index, relation, subject, new Set()));
 }
 
 function bindingDisplayName(binding: IndexedBinding): string {
@@ -829,22 +891,11 @@ export function contributionModel(
     }
     case "relation":
     case "projection": {
-      for (const projection of index.projections) {
-        if (projection.name === subject.component) continue;
-        if (
-          !relationNamesFromRowSource(projection.row_source).includes(
-            subject.component,
-          )
-        ) {
-          continue;
-        }
-        const axis = axisRelationFor(index, projection.name);
-        if (axis) {
-          model.relation.push({
-            node: relationNode(index, axis, false),
-            children: [],
-          });
-        }
+      for (const axis of dependentDerivedRelations(index, subject.component)) {
+        model.relation.push({
+          node: relationNode(index, axis, false),
+          children: [],
+        });
       }
       for (const binding of index.bindings) {
         if (

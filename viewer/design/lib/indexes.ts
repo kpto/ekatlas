@@ -699,6 +699,11 @@ export function buildViewerIndex(snapshot: ViewerSnapshot): ViewerIndex {
       (projection) => [projection.name, projection] as const,
     ),
   );
+  // Private stages stay out of the catalog, but provenance must be able to
+  // reach through them: a published relation is often declared over a stage.
+  const allProjectionByName = new Map(
+    derivedRelations.map((projection) => [projection.name, projection] as const),
+  );
   const structByName = new Map(
     (blueprint.data?.structs ?? []).map((struct) => [struct.name, struct] as const),
   );
@@ -757,6 +762,7 @@ export function buildViewerIndex(snapshot: ViewerSnapshot): ViewerIndex {
     topologyPropertyByName,
     relationByName,
     projectionByName,
+    allProjectionByName,
     structByName,
     operationsByName,
     dataEntityByName,
@@ -795,7 +801,9 @@ export function findComponentPropertyBindings(
 export function resolveAssetName(index: ViewerIndex, relationName: string): string | undefined {
   const relation = index.relationByName.get(relationName);
   if (relation?.asset?.[2]) return relation.asset[2];
-  const projection = index.projectionByName.get(relationName);
+  const projection =
+    index.allProjectionByName.get(relationName) ??
+    index.projectionByName.get(relationName);
   if (projection?.asset?.[2]) return projection.asset[2];
   if (projection?.row_source) {
     for (const scanned of relationNamesFromRowSource(projection.row_source)) {

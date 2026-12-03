@@ -628,6 +628,8 @@ export interface ViewerIndex extends SearchSource {
   topologyPropertyByName: Map<string, TopologyProperty>;
   relationByName: Map<string, RelationDTO>;
   projectionByName: Map<string, ProjectionDTO>;
+  /** Every derived relation, including private stages the catalog hides. */
+  allProjectionByName: Map<string, ProjectionDTO>;
   structByName: Map<string, StructDTO>;
   operationsByName: Map<string, OperationDTO>;
   dataEntityByName: Map<string, RelationDTO | ProjectionDTO | StructDTO>;
