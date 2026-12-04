@@ -175,6 +175,38 @@ function DetailIndex({
     };
   }, [deckRef]);
 
+  // The reader's place in the rail: the card at the deck's leading edge is the
+  // current section, so its item keeps a highlight, like a hovered tab.
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  useEffect(() => {
+    const deck = deckRef.current;
+    if (!deck) return;
+    let frame: number | null = null;
+    const update = () => {
+      frame = null;
+      const left = deck.getBoundingClientRect().left;
+      const bands = Array.from(
+        deck.querySelectorAll<HTMLElement>("[data-detail-band]"),
+      ).filter((band) => !band.parentElement?.closest("[data-detail-band]"));
+      let current: HTMLElement | undefined;
+      for (const band of bands) {
+        if (band.getBoundingClientRect().left <= left + 1) current = band;
+        else break;
+      }
+      const next = (current ?? bands[0])?.id ?? null;
+      setCurrentId((previous) => (previous === next ? previous : next));
+    };
+    const onScroll = () => {
+      if (frame === null) frame = requestAnimationFrame(update);
+    };
+    update();
+    deck.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      deck.removeEventListener("scroll", onScroll);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [deckRef, sections]);
+
   if (sections.length < 2) return null;
   return (
     <nav
@@ -188,6 +220,7 @@ function DetailIndex({
             <a
               className={cx(styles.indexLink, styles.indexLinkTop)}
               href={`#${section.id}`}
+              aria-current={currentId === section.id ? "true" : undefined}
               onClick={(event) => {
                 event.preventDefault();
                 const deck = deckRef.current;
@@ -243,15 +276,14 @@ export function DetailDocument({
   const bodyRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const sections = useDetailSections(bodyRef);
-  const scrollFrame = useRef<number | null>(null);
-  const scrollRestore = useRef<(() => void) | null>(null);
 
-  // Open on the section carried from the previous document, once this pane is
-  // the active one. Watching the pane's active flag also covers returning to an
-  // already-open document, which does not remount. This runs once, not per
-  // section update: a cleanup between renders would cancel the scroll the first
-  // run started after it had already taken the pending section.
-  useEffect(() => {
+  // Land on the section carried from the previous document, once this pane is
+  // the active one, positioned before the first paint so the document never
+  // shows its first card and then scrolls. Watching the pane's active flag also
+  // covers returning to an already-open document, which does not remount. This
+  // runs once: a cleanup between renders would otherwise undo the jump after it
+  // had already taken the pending section.
+  useLayoutEffect(() => {
     const pane = rootRef.current?.closest<HTMLElement>(
       '[data-testid="editor-pane"]',
     );
@@ -270,12 +302,13 @@ export function DetailDocument({
         bands.find((band) => band.dataset.detailSection === requested) ??
         bands[0];
       if (!match) return;
-      scrollCardTo(
-        deck,
-        match.id,
-        match.dataset.detailTitle ?? "",
-        scrollFrame,
-        scrollRestore,
+      // Jump, do not animate: the index rail still eases through scrollCardTo.
+      const deckRect = deck.getBoundingClientRect();
+      const targetRect = match.getBoundingClientRect();
+      const max = Math.max(0, deck.scrollWidth - deck.clientWidth);
+      deck.scrollLeft = Math.max(
+        0,
+        Math.min(max, deck.scrollLeft + targetRect.left - deckRect.left),
       );
     };
     apply();
@@ -289,10 +322,6 @@ export function DetailDocument({
     return () => {
       onActive.disconnect();
       onBands.disconnect();
-      if (scrollFrame.current !== null) {
-        cancelAnimationFrame(scrollFrame.current);
-      }
-      scrollRestore.current?.();
     };
   }, []);
 

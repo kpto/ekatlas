@@ -135,6 +135,13 @@
   color: var(--color-text);
 }
 
+/* The current section keeps the hover highlight, so the rail shows the place
+   the reader is at, not only where the pointer is. */
+.indexLink[aria-current="true"] {
+  background-color: var(--color-panel-soft);
+  color: var(--color-text);
+}
+
 .indexMark {
   width: 24px;
   height: 24px;
