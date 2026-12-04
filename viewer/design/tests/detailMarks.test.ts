@@ -79,8 +79,9 @@ describe("detail section marks", () => {
     expect(markup).toContain("data-detail-mark=\"connections\"");
   });
 
-  it("orders every section, leading with meaning, constitution, contribution", () => {
-    expect(DETAIL_SECTION_ORDER.slice(0, 3)).toEqual([
+  it("orders every section, leading with the visualiser", () => {
+    expect(DETAIL_SECTION_ORDER[0]).toBe("visualiser");
+    expect(DETAIL_SECTION_ORDER.slice(1, 4)).toEqual([
       "meaning",
       "constitution",
       "contribution",
@@ -89,6 +90,7 @@ describe("detail section marks", () => {
     for (const kind of DETAIL_SECTION_KINDS) {
       expect(DETAIL_SECTION_ORDER).toContain(kind);
     }
+    expect(sectionRank("visualiser")).toBeLessThan(sectionRank("meaning"));
     expect(sectionRank("meaning")).toBeLessThan(sectionRank("constitution"));
     expect(sectionRank("constitution")).toBeLessThan(sectionRank("contribution"));
     expect(sectionRank("contribution")).toBeLessThan(

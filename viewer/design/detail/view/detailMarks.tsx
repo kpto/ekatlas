@@ -36,15 +36,15 @@ export type DetailSectionKind = (typeof DETAIL_SECTION_KINDS)[number];
 
 /**
  * The canonical order of a detail document's sections, most important to a
- * reviewer first. Every view follows it, so the same concern leads the same
- * document kind: what it is for, how it comes to be, then what depends on it.
- * A section not listed keeps its position after every listed one.
+ * reviewer first. Every view follows it. The visualiser leads where a document
+ * has one, then the argument: what it is for, how it comes to be, what depends
+ * on it. A section not listed keeps its position after every listed one.
  */
 export const DETAIL_SECTION_ORDER: DetailSectionKind[] = [
+  "visualiser",
   "meaning",
   "constitution",
   "contribution",
-  "visualiser",
   "members",
   "connections",
   "sources",
