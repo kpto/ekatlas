@@ -3,10 +3,11 @@
 /**
  * Detail document view: one design subject read in full.
  *
- * Every record detail renders the same band order: Meaning, Constitution,
- * Properties, Connections and Bindings. The binding document also carries the
- * Expression, and every kind ends with Involved steps. A kind includes or omits
- * a band; it never invents a second section grammar. The content contract is
+ * Every record detail renders the same bands in one canonical order
+ * (`DETAIL_SECTION_ORDER`): the visualiser first where a document has one, then
+ * the overview, constitution, contribution, properties, connections, sources,
+ * bindings, coverage, involved steps and the rest. A kind includes or omits a
+ * band; it never invents a second section grammar. The content contract is
  * `DETAIL_CONTENT.md`.
  */
 
