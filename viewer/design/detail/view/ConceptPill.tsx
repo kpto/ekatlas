@@ -5,6 +5,7 @@ import { ConceptGlyph } from "@/shared/ui/ConceptMark";
 import { useConceptNavigation } from "@/shared/ui/ConceptNavigation";
 import { useConceptPreview } from "@/shared/ui/ConceptPreview";
 import { concepts } from "@/shared/ui/concepts";
+import { currentDetailSection } from "./detailSection";
 import styles from "./ConceptPill.module.css";
 
 export interface ConceptPillProps {
@@ -140,9 +141,11 @@ export function ConceptPill({
             : undefined
         }
         onBlur={showPreview ? preview.scheduleClose : undefined}
-        onClick={() => {
+        onClick={(event) => {
           preview.dismiss();
-          navigation.open(target);
+          navigation.open(target, {
+            section: currentDetailSection(event.currentTarget) ?? undefined,
+          });
         }}
         onMouseDown={(event) => {
           if (event.button === 1) event.preventDefault();

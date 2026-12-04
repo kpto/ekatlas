@@ -23,6 +23,7 @@ import type { SubjectSelection } from "@/workbench/types";
 import type { WorkflowStepRow } from "@/workflow/model/WorkflowViewModel";
 import { involvedWorkflowRows } from "../model/involvedSteps";
 import { DetailBand } from "./DetailChrome";
+import { currentDetailSection } from "./detailSection";
 import styles from "../detail.module.css";
 
 export function InvolvedSteps({
@@ -67,12 +68,15 @@ export function InvolvedSteps({
 
   const openStep = (node: WorkflowDagNode) => {
     if (!node.row || !navigation) return;
-    navigation.open({
-      concept: "step",
-      name: node.row.name,
-      component: node.row.component,
-      stepId: node.row.id,
-    });
+    navigation.open(
+      {
+        concept: "step",
+        name: node.row.name,
+        component: node.row.component,
+        stepId: node.row.id,
+      },
+      { section: currentDetailSection(null) ?? undefined },
+    );
   };
 
   return (

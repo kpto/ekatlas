@@ -11,8 +11,9 @@ import type { ConceptTarget } from "@/lib/concepts";
  */
 export interface ConceptNavigation {
   /** Open a target; a background open appends a permanent tab without
-   * activating it and leaves the current view in place. */
-  open(target: ConceptTarget, options?: { background?: boolean }): void;
+   * activating it and leaves the current view in place. A section names the
+   * card the reader was on, so the target can open on its equivalent. */
+  open(target: ConceptTarget, options?: { background?: boolean; section?: string }): void;
 }
 
 const ConceptNavigationContext = createContext<ConceptNavigation | null>(null);

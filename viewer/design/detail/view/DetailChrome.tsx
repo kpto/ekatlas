@@ -22,6 +22,7 @@ import {
 import { TabBanner, type TabBannerFact } from "@/shared/ui/TabBanner";
 import { Panel } from "@ekatlas/design";
 import { cx } from "@ekatlas/design";
+import { consumeDetailSection } from "./detailSection";
 import styles from "../detail.module.css";
 
 /** The page header's concept, so every section mark takes its colour. */
@@ -240,10 +241,65 @@ export function DetailDocument({
   children,
 }: DetailDocumentProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const sections = useDetailSections(bodyRef);
+  const scrollFrame = useRef<number | null>(null);
+  const scrollRestore = useRef<(() => void) | null>(null);
+
+  // Open on the section carried from the previous document, once this pane is
+  // the active one. Watching the pane's active flag also covers returning to an
+  // already-open document, which does not remount. This runs once, not per
+  // section update: a cleanup between renders would cancel the scroll the first
+  // run started after it had already taken the pending section.
+  useEffect(() => {
+    const pane = rootRef.current?.closest<HTMLElement>(
+      '[data-testid="editor-pane"]',
+    );
+    const deck = bodyRef.current;
+    if (!pane || !deck) return;
+    const apply = () => {
+      if (pane.getAttribute("data-active") !== "true") return;
+      const bands = Array.from(
+        deck.querySelectorAll<HTMLElement>("[data-detail-band]"),
+      ).filter((band) => !band.parentElement?.closest("[data-detail-band]"));
+      if (!bands.length) return;
+      const requested = consumeDetailSection();
+      if (requested === null) return;
+      // The equivalent card when the target has one; its first card otherwise.
+      const match =
+        bands.find((band) => band.dataset.detailSection === requested) ??
+        bands[0];
+      if (!match) return;
+      scrollCardTo(
+        deck,
+        match.id,
+        match.dataset.detailTitle ?? "",
+        scrollFrame,
+        scrollRestore,
+      );
+    };
+    apply();
+    const onActive = new MutationObserver(apply);
+    onActive.observe(pane, {
+      attributes: true,
+      attributeFilter: ["data-active"],
+    });
+    const onBands = new MutationObserver(apply);
+    onBands.observe(deck, { childList: true, subtree: true });
+    return () => {
+      onActive.disconnect();
+      onBands.disconnect();
+      if (scrollFrame.current !== null) {
+        cancelAnimationFrame(scrollFrame.current);
+      }
+      scrollRestore.current?.();
+    };
+  }, []);
+
   return (
     <DetailPageConceptContext.Provider value={concept}>
       <div
+        ref={rootRef}
         className={styles.root}
         data-testid={testId}
         data-concept={concept}
@@ -258,7 +314,7 @@ export function DetailDocument({
         />
         <div className={styles.body}>
           <DetailIndex sections={sections} deckRef={bodyRef} />
-          <div className={styles.deck} ref={bodyRef}>
+          <div className={styles.deck} ref={bodyRef} data-detail-deck>
             {children}
           </div>
         </div>

@@ -10,6 +10,7 @@ import type { ViewerIndex, ViewerSnapshot } from "@/lib/types";
 import { ConceptNavigationProvider } from "@/shared/ui/ConceptNavigation";
 import { ConceptPreviewProvider } from "@/shared/ui/ConceptPreview";
 import { cx } from "@ekatlas/design";
+import { requestDetailSection } from "@/detail/view/detailSection";
 import { CommandPalette } from "./CommandPalette";
 import { EditorArea } from "./EditorArea";
 import { SideBar } from "./SideBar";
@@ -131,7 +132,7 @@ function WorkbenchShell() {
     () => ({
       open: (
         target: ConceptTarget,
-        options?: { background?: boolean },
+        options?: { background?: boolean; section?: string },
       ) => {
         const destination = destinationForConceptTarget(state.index, target);
         if (!destination) return;
@@ -143,6 +144,9 @@ function WorkbenchShell() {
           if (!options?.background) actions.showWorkflow();
           return;
         }
+        // Carry the section the reader is on, so the target opens on its
+        // equivalent card (or its first) rather than always at the top.
+        if (!options?.background) requestDetailSection(options?.section);
         actions.openTab(
           options?.background
             ? { selection: destination.selection, background: true }
