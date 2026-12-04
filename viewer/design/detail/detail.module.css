@@ -1827,8 +1827,8 @@ button.expressionToggle:hover {
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0 var(--space-region);
-  margin: 0;
+  gap: var(--space-group) var(--space-region);
+  margin: 0 0 var(--space-section);
 }
 
 .fact {
@@ -1837,8 +1837,7 @@ button.expressionToggle:hover {
   grid-template-columns: 76px minmax(0, 1fr);
   align-items: baseline;
   gap: var(--space-group);
-  padding: var(--space-inline) 0;
-  border-bottom: var(--border-hairline) dotted var(--color-line-soft);
+  padding: 0;
 }
 
 .factLabel {
