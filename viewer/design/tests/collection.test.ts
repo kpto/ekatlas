@@ -121,13 +121,13 @@ describe("virtual collection model", () => {
     );
   });
 
-  it("does not add an empty-binding note to a constitution", () => {
+  it("does not add an empty-binding note to a constitution", async () => {
     const model = constitutionModel(contractIndex, {
       level: "abstract",
       component: "documented",
       abstract: true,
     });
-    const scene = buildConstitutionScene(model);
+    const scene = await buildConstitutionScene(model);
     expect(scene.notes.map((note) => note.text)).not.toContain(
       "No binding meets these two axes.",
     );
@@ -141,7 +141,7 @@ describe("virtual collection model", () => {
     ).toEqual(["core"]);
   });
 
-  it("reads a collection's actual subjects as a constitution DAG", () => {
+  it("reads a collection's actual subjects as a constitution DAG", async () => {
     const collection = collectionModel(index, "derivedRelations");
     const dag = collectionDagModel(index, collection, "dependency");
     expect(dag.direction).toBe("dependency");
@@ -154,7 +154,7 @@ describe("virtual collection model", () => {
       { source: "asset:estate", target: "relation:surveys" },
       { source: "relation:surveys", target: "projection:defect" },
     ]);
-    const scene = buildConstitutionScene(dag);
+    const scene = await buildConstitutionScene(dag);
     expect(scene.frames.map((frame) => frame.id)).toEqual(["relation"]);
     for (const node of scene.nodes) {
       expect(
@@ -192,7 +192,7 @@ describe("virtual collection model", () => {
     );
   });
 
-  it("states that assets are the origin in the collection constitution", () => {
+  it("states that assets are the origin in the collection constitution", async () => {
     const dag = collectionDagModel(
       index,
       collectionModel(index, "assets"),
@@ -200,7 +200,7 @@ describe("virtual collection model", () => {
     );
     expect(dag.layers?.map((layer) => layer.name)).toEqual(["estate"]);
     expect(dag.note).toContain("origin");
-    const scene = buildConstitutionScene(dag);
+    const scene = await buildConstitutionScene(dag);
     expect(scene.notes.map((note) => note.text)).toContain(
       "Assets are the origin. No layer is below an asset.",
     );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import type { ConceptKind } from "@/lib/concepts";
 import { concepts } from "@/shared/ui/concepts";
@@ -152,12 +152,29 @@ function ConstitutionSceneView({
         .map((edge) => edge.id),
     );
   }, [scene.edges, selectedId]);
+  const markerId = `constitution-arrow-${useId().replaceAll(":", "")}`;
 
   return (
     <>
       <g
         transform={`translate(${scene.offset.x} ${scene.offset.y})`}
       >
+        <defs>
+          <marker
+            id={markerId}
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="12"
+            markerHeight="12"
+            orient="auto-start-reverse"
+          >
+            <path
+              d="M 0 0 L 10 5 L 0 10 z"
+              className={styles.constitutionArrow}
+            />
+          </marker>
+        </defs>
         <g data-constitution-frames pointerEvents="none">
           {scene.frames.map((frame) => (
             <rect
@@ -180,27 +197,17 @@ function ConstitutionSceneView({
               ? "var(--color-selection-strong)"
               : "var(--color-selection)";
             return (
-              <g
+              <path
                 key={edge.id}
+                d={edge.path}
+                fill="none"
+                stroke={stroke}
+                strokeWidth={highlighted ? 1.6 : 1}
+                data-constitution-edge={edge.id}
+                data-active={highlighted || undefined}
+                markerEnd={`url(#${markerId})`}
                 opacity={selectedId && !highlighted ? 0.12 : 1}
-              >
-                <path
-                  d={edge.path}
-                  fill="none"
-                  stroke={stroke}
-                  strokeWidth={highlighted ? 1.6 : 1}
-                  data-constitution-edge={edge.id}
-                  data-active={highlighted || undefined}
-                />
-                {edge.head ? (
-                  <polygon
-                    points="-10,-5 0,0 -10,5"
-                    transform={`translate(${edge.head.x} ${edge.head.y}) rotate(${edge.head.angle})`}
-                    fill={stroke}
-                    data-constitution-head={edge.id}
-                  />
-                ) : null}
-              </g>
+              />
             );
           })}
         </g>
@@ -277,35 +284,45 @@ export function Constitution({
   label = "Constitution",
 }: ConstitutionProps) {
   const [selectedId, setSelectedId] = useState<string>();
+  const [scene, setScene] = useState<ConstitutionScene | null>(null);
 
-  const scene = useMemo(() => buildConstitutionScene(model), [model]);
-  const fitKey = useMemo(
-    () =>
-      [
+  useEffect(() => {
+    let current = true;
+    void buildConstitutionScene(model).then((next) => {
+      if (current) setScene(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [model]);
+
+  const fitKey = scene
+    ? [
         ...scene.nodes.map((node) => node.id),
         ...scene.edges.map((edge) => edge.id),
-      ].join("|"),
-    [scene],
-  );
+      ].join("|")
+    : "";
 
   return (
     <div className={styles.constitution} aria-label={label}>
-      <GraphCanvas
-        width={scene.width}
-        height={scene.height}
-        className={styles.constitutionCanvas}
-        testId="constitution-graph"
-        ariaLabel={`${label} graph`}
-        minFitScale={0.4}
-        fitKey={fitKey}
-        onBackgroundClick={() => setSelectedId(undefined)}
-      >
-        <ConstitutionSceneView
-          scene={scene}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-        />
-      </GraphCanvas>
+      {scene ? (
+        <GraphCanvas
+          width={scene.width}
+          height={scene.height}
+          className={styles.constitutionCanvas}
+          testId="constitution-graph"
+          ariaLabel={`${label} graph`}
+          minFitScale={0.4}
+          fitKey={fitKey}
+          onBackgroundClick={() => setSelectedId(undefined)}
+        >
+          <ConstitutionSceneView
+            scene={scene}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+        </GraphCanvas>
+      ) : null}
     </div>
   );
 }

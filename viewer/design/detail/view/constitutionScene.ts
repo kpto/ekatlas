@@ -1,17 +1,17 @@
 /**
  * The constitution as one directed acyclic graph: how the subject comes to be.
  *
- * A record is one DAG: its graph ancestry sits on the left, its relation
- * provenance on the right, and its binding nodes between them inside the
- * fulfilment frame. A relation, binding or asset has the subject at
- * the top and only the declarations that produce it below. The graph is laid
- * out by dagre as a layered DAG, so ranks, ordering and edge routes are
- * computed rather than hand-placed. A declaration is one node: a source
- * relation or asset shared by several consumers appears once and carries one
- * edge per consumer. Every edge points from the supply to the consumer.
+ * A record is one DAG: its graph ancestry, its binding nodes and its relation
+ * provenance are ranked and ordered by the layered layout rather than pinned
+ * to a fixed side. A relation, binding or asset has the subject at the top and
+ * only the declarations that produce it below. The graph is laid out by ELK as
+ * a layered DAG, so ranks, ordering and edge routes are computed rather than
+ * hand-placed. A declaration is one node: a source relation or asset shared by
+ * several consumers appears once and carries one edge per consumer. Every edge
+ * points from the supply to the consumer.
  */
 
-import { graphlib, layout } from "@dagrejs/dagre";
+import ELK, { type ElkNode } from "elkjs/lib/elk.bundled.js";
 
 import type {
   ConstitutionBinding,
@@ -42,8 +42,6 @@ export interface ConstitutionSceneEdge {
   source: string;
   target: string;
   path: string;
-  /** The arrowhead tip and direction, in scene coordinates. */
-  head?: { x: number; y: number; angle: number };
 }
 
 export interface ConstitutionSceneLabel {
@@ -93,13 +91,13 @@ const FRAME_LABEL_INSET = 12;
 const FRAME_LABEL_BASELINE = 16;
 const NOTE_GAP = 24;
 const NOTE_HEIGHT = 24;
-/** The perpendicular approach into a box edge; the arrowhead sits on it. */
-const ENTRY_STUB = 12;
 
-/** dagre's layered engine: top-to-bottom edges read bottom-to-top. */
+/** The scene's rank direction: a `BT` DAG reads bottom-to-top. */
 const RANKDIR = "BT";
-const NODE_SEP = 24;
-const RANK_SEP = 48;
+const NODE_SEP = 32;
+// The rank gap is the edge's bend space: a wider gap gives the route a longer
+// straight run between two ranks.
+const RANK_SEP = 128;
 
 export function sceneNodeId(node: ConstitutionNode): string {
   if (node.kind === "binding" && node.bindingIndex !== undefined) {
@@ -108,7 +106,7 @@ export function sceneNodeId(node: ConstitutionNode): string {
   return `${node.kind}:${node.name}`;
 }
 
-/** dagre edge points are already routed; keep them as one polyline. */
+/** ELK's routed section points become one sharp polyline, translated by dx/dy. */
 function routedPath(
   points: ReadonlyArray<{ x: number; y: number }>,
   dx: number,
@@ -141,64 +139,95 @@ interface LayeredLayout {
 }
 
 /**
- * Lay out one layered DAG and translate it into the scene by `offset`.
+ * Lay out one layered DAG with ELK and translate it into the scene by `offset`.
  *
- * The scene supplies nodes, edges and any rank constraint; dagre computes the
- * ranks, the ordering within a rank and the edge routes. The result is bound
- * to the origin so the caller only adds its document anchors.
+ * The scene supplies nodes, edges and a rank direction; ELK computes the ranks,
+ * the ordering within each rank, the node coordinates and the edge routes. The
+ * result is bound to the origin so the caller only adds its document anchors.
+ * The scene's `BT` reads as ELK's `UP` and its `LR` as `RIGHT`; the orthogonal
+ * routes come back as section points, joined into a sharp polyline.
  */
-function layeredLayout(
+async function layeredLayout(
   nodes: LayeredNode[],
   edges: LayeredEdge[],
   offset: { x: number; y: number } = { x: 0, y: 0 },
   rankdir: "BT" | "LR" = RANKDIR,
-): LayeredLayout {
-  const graph = new graphlib.Graph();
-  graph.setGraph({
-    rankdir,
-    nodesep: rankdir === "LR" ? 48 : NODE_SEP,
-    ranksep: RANK_SEP,
-  });
-  graph.setDefaultEdgeLabel(() => ({}));
-  nodes.forEach((node) =>
-    graph.setNode(node.id, { width: node.width, height: node.height }),
-  );
-  edges.forEach((edge) => graph.setEdge(edge.source, edge.target));
-  layout(graph);
+): Promise<LayeredLayout> {
+  const direction = rankdir === "LR" ? "RIGHT" : "UP";
+  const layout = (await new ELK().layout({
+    id: "root",
+    layoutOptions: {
+      "elk.algorithm": "layered",
+      "elk.direction": direction,
+      "elk.edgeRouting": "ORTHOGONAL",
+      "elk.spacing.nodeNode": String(NODE_SEP),
+      "elk.layered.spacing.nodeNodeBetweenLayers": String(RANK_SEP),
+      "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
+      "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
+      "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+      "elk.layered.crossingMinimization.semiInteractive": "true",
+      "elk.padding": "[top=0,left=0,bottom=0,right=0]",
+    },
+    children: nodes.map((node) => ({
+      id: node.id,
+      width: node.width,
+      height: node.height,
+    })),
+    edges: edges.map((edge, index) => ({
+      id: `e${index}`,
+      sources: [edge.source],
+      targets: [edge.target],
+    })),
+  })) as ElkNode;
 
-  const placed = nodes.map((node) => {
-    const position = graph.node(node.id);
-    return {
-      node,
-      left: position.x - node.width / 2,
-      top: position.y - node.height / 2,
-      right: position.x + node.width / 2,
-      bottom: position.y + node.height / 2,
-    };
-  });
-  const minX = Math.min(...placed.map((entry) => entry.left));
-  const minY = Math.min(...placed.map((entry) => entry.top));
-  const maxX = Math.max(...placed.map((entry) => entry.right));
-  const maxY = Math.max(...placed.map((entry) => entry.bottom));
+  const placed = new Map<string, { x: number; y: number }>();
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const child of layout.children ?? []) {
+    const x = child.x ?? 0;
+    const y = child.y ?? 0;
+    const width = child.width ?? 0;
+    const height = child.height ?? 0;
+    placed.set(child.id, { x, y });
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x + width);
+    maxY = Math.max(maxY, y + height);
+  }
   const dx = offset.x - minX;
   const dy = offset.y - minY;
 
   const positions = new Map(
-    placed.map((entry) => [
-      entry.node.id,
-      { x: entry.left + dx, y: entry.top + dy },
+    [...placed].map(([id, point]) => [
+      id,
+      { x: point.x + dx, y: point.y + dy },
     ]),
   );
   const paths = new Map<string, string>();
-  edges.forEach((edge) => {
-    const routed = graph.edge(edge.source, edge.target);
-    if (!routed?.points?.length) return;
-    paths.set(
-      `${edge.source}->${edge.target}`,
-      routedPath(routed.points, dx, dy),
-    );
-  });
-  return { positions, paths, width: maxX - minX, height: maxY - minY };
+  for (const routed of layout.edges ?? []) {
+    const index = Number(routed.id.replace(/^e/, ""));
+    const edge = edges[index];
+    if (!edge) continue;
+    const points: Array<{ x: number; y: number }> = [];
+    for (const section of routed.sections ?? []) {
+      points.push(
+        section.startPoint,
+        ...(section.bendPoints ?? []),
+        section.endPoint,
+      );
+    }
+    if (!points.length) continue;
+    paths.set(`${edge.source}->${edge.target}`, routedPath(points, dx, dy));
+  }
+  const hasNodes = Number.isFinite(minX) && Number.isFinite(minY);
+  return {
+    positions,
+    paths,
+    width: hasNodes ? maxX - minX : 0,
+    height: hasNodes ? maxY - minY : 0,
+  };
 }
 
 interface RelationProvenance {
@@ -284,145 +313,6 @@ function bindingRelationEdges(
   return edges;
 }
 
-/**
- * A produced subject enters the subject's bottom edge at its assigned point
- * along a short perpendicular stub, so the arrowhead points into the box
- * instead of along a shallow diagonal.
- */
-function componentToSubjectPath(
-  source: ConstitutionSceneNode,
-  subject: ConstitutionSceneNode,
-  entryX: number,
-): string {
-  const edgeY = subject.y + subject.height;
-  return `M ${source.x + source.width / 2} ${source.y} L ${entryX} ${
-    edgeY + ENTRY_STUB
-  } L ${entryX} ${edgeY}`;
-}
-
-/** The last segment gives the arrowhead tip and direction. */
-function edgeHead(
-  path: string,
-): ConstitutionSceneEdge["head"] | undefined {
-  const values = path.match(/-?\d+(?:\.\d+)?/g)?.map(Number);
-  if (!values || values.length < 4) return undefined;
-  const x1 = values[values.length - 4];
-  const y1 = values[values.length - 3];
-  const x2 = values[values.length - 2];
-  const y2 = values[values.length - 1];
-  return {
-    x: x2,
-    y: y2,
-    angle: (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI,
-  };
-}
-
-function pathPoints(path: string): Array<{ x: number; y: number }> {
-  const points: Array<{ x: number; y: number }> = [];
-  const pattern = /[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g;
-  for (const match of path.matchAll(pattern)) {
-    points.push({ x: Number(match[1]), y: Number(match[2]) });
-  }
-  return points;
-}
-
-/**
- * End a routed edge on a target's bottom edge with a perpendicular stub. The
- * final segment points up into the box, so several incoming edges keep parallel
- * arrowheads instead of pointing at each other along shallow diagonals.
- */
-function bottomEntryPath(
-  path: string,
-  x: number,
-  y: number,
-  stub = ENTRY_STUB,
-): string {
-  const points = pathPoints(path);
-  if (!points.length) return path;
-  const previous = points[points.length - 2];
-  if (previous && Math.abs(previous.x - x) < 0.01 && previous.y >= y) {
-    points[points.length - 1] = { x, y };
-  } else {
-    points[points.length - 1] = { x, y: y + stub };
-    points.push({ x, y });
-  }
-  return points
-    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
-    .join(" ");
-}
-
-/**
- * End a routed edge on a target's left edge with a perpendicular stub, so a
- * horizontal contribution keeps its arrowhead pointing into the box.
- */
-function leftEntryPath(
-  path: string,
-  x: number,
-  y: number,
-  stub = ENTRY_STUB,
-): string {
-  const points = pathPoints(path);
-  if (!points.length) return path;
-  const previous = points[points.length - 2];
-  if (previous && Math.abs(previous.y - y) < 0.01 && previous.x <= x) {
-    points[points.length - 1] = { x, y };
-  } else {
-    points[points.length - 1] = { x: x - stub, y };
-    points.push({ x, y });
-  }
-  return points
-    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
-    .join(" ");
-}
-
-/**
- * Every consumer edge enters its target on one centred, evenly spaced set of
- * points along the target's bottom edge. The subject is routed explicitly by
- * the scene and is skipped here.
- */
-function distributeConnections(
-  edges: ConstitutionSceneEdge[],
-  nodes: ConstitutionSceneNode[],
-  skip: Set<string>,
-): void {
-  const byId = new Map(nodes.map((node) => [node.id, node]));
-  const groups = new Map<string, ConstitutionSceneEdge[]>();
-  for (const edge of edges) {
-    if (skip.has(edge.target)) continue;
-    const group = groups.get(edge.target) ?? [];
-    group.push(edge);
-    groups.set(edge.target, group);
-  }
-  for (const [targetId, group] of groups) {
-    const target = byId.get(targetId);
-    if (!target) continue;
-    group.sort((left, right) => {
-      const leftSource = byId.get(left.source);
-      const rightSource = byId.get(right.source);
-      return (
-        (leftSource ? leftSource.x + leftSource.width / 2 : 0) -
-        (rightSource ? rightSource.x + rightSource.width / 2 : 0)
-      );
-    });
-    const count = group.length;
-    const spacing =
-      count > 1
-        ? Math.min(24, (target.width - 32) / (count - 1))
-        : 0;
-    const centre = target.x + target.width / 2;
-    group.forEach((edge, index) => {
-      const entryX =
-        centre + (index - (count - 1) / 2) * spacing;
-      edge.path = bottomEntryPath(
-        edge.path,
-        entryX,
-        target.y + target.height,
-      );
-      edge.head = edgeHead(edge.path);
-    });
-  }
-}
-
 /** The padded bounds of one group: a topology-style category frame. */
 function frameFor(
   id: ConstitutionSceneFrame["id"],
@@ -455,7 +345,7 @@ function isComponentsSubject(kind: ConstitutionNode["kind"]): boolean {
  * subject box and the bindings converge on the subject; no separator or axis
  * frame divides them.
  */
-function buildRecordScene(model: ConstitutionModel): ConstitutionScene {
+async function buildRecordScene(model: ConstitutionModel): Promise<ConstitutionScene> {
   const nodes: ConstitutionSceneNode[] = [];
   const edges: ConstitutionSceneEdge[] = [];
   const labels: ConstitutionSceneLabel[] = [];
@@ -480,7 +370,7 @@ function buildRecordScene(model: ConstitutionModel): ConstitutionScene {
   const bindings = model.bindings.map(bindingNode);
   const provenance = relationProvenance(model.relation);
   const relations = [...provenance.nodes.values()].map(relationNode);
-  const dagreNodes = [subject, ...graphNodes, ...bindings, ...relations];
+  const sceneNodes = [subject, ...graphNodes, ...bindings, ...relations];
 
   const rootByName = new Map<string, string>();
   provenance.roots.forEach((id) => {
@@ -505,25 +395,11 @@ function buildRecordScene(model: ConstitutionModel): ConstitutionScene {
   );
   provenance.down.forEach((edge) => addLink(edge.child, edge.parent));
 
-  const layered = layeredLayout(dagreNodes, links);
-  const positioned = dagreNodes.map((node) => ({
+  const layered = await layeredLayout(sceneNodes, links);
+  const positioned = sceneNodes.map((node) => ({
     ...node,
     ...(layered.positions.get(node.id) ?? { x: 0, y: 0 }),
   }));
-  const subjectPositioned = positioned.find(
-    (node) => node.id === subject.id,
-  )!;
-  const graphNodesPositioned = positioned.filter(
-    (node) => node.axis === "graph",
-  );
-  if (graphNodesPositioned.length) {
-    // The subject belongs to the GRAPH frame, so it sits in the ancestry
-    // column. The layered layout still chooses where that column is relative
-    // to the other frames.
-    subjectPositioned.x = Math.min(
-      ...graphNodesPositioned.map((node) => node.x),
-    );
-  }
   nodes.push(...positioned);
   const positionedById = new Map(
     positioned.map((node) => [node.id, node]),
@@ -539,10 +415,8 @@ function buildRecordScene(model: ConstitutionModel): ConstitutionScene {
       source: edge.source,
       target: edge.target,
       path,
-      head: edgeHead(path),
     });
   });
-  distributeConnections(edges, positioned, new Set());
   const bindingNodes = positioned.filter((node) => node.axis === "binding");
   const axes = [
     {
@@ -641,7 +515,9 @@ function buildRecordScene(model: ConstitutionModel): ConstitutionScene {
  * frames its provenance as RELATION; a binding frames its target record as
  * GRAPH and its relations as RELATION. An asset has no producer at all.
  */
-function buildComponentsScene(model: ConstitutionModel): ConstitutionScene {
+async function buildComponentsScene(
+  model: ConstitutionModel,
+): Promise<ConstitutionScene> {
   const subject: ConstitutionSceneNode = {
     id: "subject",
     axis: "subject",
@@ -728,7 +604,7 @@ function buildComponentsScene(model: ConstitutionModel): ConstitutionScene {
   provenance.roots.forEach((id) => addLink(id, subject.id));
   provenance.down.forEach((edge) => addLink(edge.child, edge.parent));
 
-  const layered = layeredLayout(nodes, links);
+  const layered = await layeredLayout(nodes, links);
   nodes.forEach((node) => {
     const position = layered.positions.get(node.id);
     if (position) {
@@ -736,51 +612,17 @@ function buildComponentsScene(model: ConstitutionModel): ConstitutionScene {
       node.y = position.y;
     }
   });
-  const positionedById = new Map(nodes.map((node) => [node.id, node]));
-  const subjectSources = nodes
-    .filter((node) =>
-      links.some(
-        (link) => link.source === node.id && link.target === subject.id,
-      ),
-    )
-    .sort((left, right) => left.x - right.x);
-  const entrySpacing =
-    subjectSources.length > 1
-      ? Math.min(
-          24,
-          (subject.width - 32) / (subjectSources.length - 1),
-        )
-      : 0;
-  const entryCentre = subject.x + subject.width / 2;
-  const entryX = new Map(
-    subjectSources.map((source, index) => [
-      source.id,
-      entryCentre +
-        (index - (subjectSources.length - 1) / 2) * entrySpacing,
-    ]),
-  );
   links.forEach((edge) => {
-    const source = positionedById.get(edge.source);
-    if (!source) return;
-    const path =
-      edge.target === subject.id
-        ? componentToSubjectPath(
-            source,
-            subject,
-            entryX.get(source.id) ?? entryCentre,
-          )
-        : layered.paths.get(`${edge.source}->${edge.target}`);
+    const path = layered.paths.get(`${edge.source}->${edge.target}`);
     if (!path) return;
     edges.push({
       id: `${edge.source}->${edge.target}`,
       source: edge.source,
       target: edge.target,
       path,
-      head: edgeHead(path),
     });
   });
 
-  distributeConnections(edges, nodes, new Set([subject.id]));
   const frames: ConstitutionSceneFrame[] = [];
   const labels: ConstitutionSceneLabel[] = [];
   const addFrame = (
@@ -888,15 +730,14 @@ function layerAxis(frame: ConstitutionFrameId | undefined): ConstitutionSceneNod
  * decides whether the edge enters the subject (dependency) or the contribution
  * boxes (contribution).
  */
-function buildBoundaryScene(
+async function buildBoundaryScene(
   model: ConstitutionModel,
   nodes: ConstitutionSceneNode[],
   links: LayeredEdge[],
-  entry: "target" | "subject",
   note?: string,
   orientation: "vertical" | "horizontal" = "vertical",
   withFrames = true,
-): ConstitutionScene {
+): Promise<ConstitutionScene> {
   const subject = nodes.find((node) => node.id === "subject");
   if (!subject) {
     return {
@@ -911,7 +752,12 @@ function buildBoundaryScene(
     };
   }
   const horizontal = orientation === "horizontal";
-  const layered = layeredLayout(nodes, links, { x: 0, y: 0 }, horizontal ? "LR" : "BT");
+  const layered = await layeredLayout(
+    nodes,
+    links,
+    { x: 0, y: 0 },
+    horizontal ? "LR" : "BT",
+  );
   nodes.forEach((node) => {
     const position = layered.positions.get(node.id);
     if (position) {
@@ -919,74 +765,16 @@ function buildBoundaryScene(
       node.y = position.y;
     }
   });
-  const positionedById = new Map(nodes.map((node) => [node.id, node]));
-
-  const subjectSources =
-    entry === "subject"
-      ? nodes
-          .filter(
-            (node) =>
-              node.id !== subject.id &&
-              links.some(
-                (link) => link.source === node.id && link.target === subject.id,
-              ),
-          )
-          .sort((left, right) =>
-            horizontal ? left.y - right.y : left.x - right.x,
-          )
-      : [];
-  const span = horizontal ? subject.height : subject.width;
-  const spacing =
-    subjectSources.length > 1
-      ? Math.min(24, (span - 32) / (subjectSources.length - 1))
-      : 0;
-  const entryCentre = horizontal
-    ? subject.y + subject.height / 2
-    : subject.x + subject.width / 2;
-  const entryOffset = new Map(
-    subjectSources.map((source, index) => [
-      source.id,
-      entryCentre + (index - (subjectSources.length - 1) / 2) * spacing,
-    ]),
-  );
 
   const edges: ConstitutionSceneEdge[] = [];
   links.forEach((link) => {
-    const source = positionedById.get(link.source);
-    const target = positionedById.get(link.target);
-    if (!source || !target) return;
-    const routed = layered.paths.get(`${link.source}->${link.target}`);
-    if (!routed) return;
-    const path =
-      target.id === subject.id
-        ? horizontal
-          ? leftEntryPath(
-              routed,
-              subject.x,
-              entryOffset.get(source.id) ?? entryCentre,
-            )
-          : bottomEntryPath(
-              routed,
-              entryOffset.get(source.id) ?? entryCentre,
-              subject.y + subject.height,
-            )
-        : horizontal
-          ? leftEntryPath(
-              routed,
-              target.x,
-              target.y + target.height / 2,
-            )
-          : bottomEntryPath(
-              routed,
-              target.x + target.width / 2,
-              target.y + target.height,
-            );
+    const path = layered.paths.get(`${link.source}->${link.target}`);
+    if (!path) return;
     edges.push({
       id: `${link.source}->${link.target}`,
       source: link.source,
       target: link.target,
       path,
-      head: edgeHead(path),
     });
   });
 
@@ -1062,7 +850,9 @@ function buildBoundaryScene(
 }
 
 /** One level above the subject, in the same box grammar as the constitution. */
-function buildContributionScene(model: ConstitutionModel): ConstitutionScene {
+async function buildContributionScene(
+  model: ConstitutionModel,
+): Promise<ConstitutionScene> {
   const subject: ConstitutionSceneNode = {
     id: "subject",
     axis: "subject",
@@ -1107,7 +897,6 @@ function buildContributionScene(model: ConstitutionModel): ConstitutionScene {
     model,
     nodes,
     links,
-    "target",
     nodes.length > 1
       ? undefined
       : model.note ?? "No contribution is declared.",
@@ -1116,7 +905,9 @@ function buildContributionScene(model: ConstitutionModel): ConstitutionScene {
 }
 
 /** A workflow subject: the producing or consuming steps, one level only. */
-function buildWorkflowScene(model: ConstitutionModel): ConstitutionScene {
+async function buildWorkflowScene(
+  model: ConstitutionModel,
+): Promise<ConstitutionScene> {
   const subject: ConstitutionSceneNode = {
     id: "subject",
     axis: "subject",
@@ -1146,7 +937,6 @@ function buildWorkflowScene(model: ConstitutionModel): ConstitutionScene {
     model,
     nodes,
     links,
-    dependency ? "subject" : "target",
     workflowNodes.length ? undefined : model.note,
     "horizontal",
     false,
@@ -1156,9 +946,12 @@ function buildWorkflowScene(model: ConstitutionModel): ConstitutionScene {
 /**
  * A collection boundary with no root: the collection's actual items and their
  * merged dependencies or contributions, laid out as one layered DAG. Connected
- * items take different ranks; dagre orders each rank and routes every edge.
+ * items take different ranks; the layered engine orders each rank and routes
+ * every edge.
  */
-function buildSubjectSetScene(model: ConstitutionModel): ConstitutionScene {
+async function buildSubjectSetScene(
+  model: ConstitutionModel,
+): Promise<ConstitutionScene> {
   const layers: ConstitutionSceneNode[] = (model.layers ?? []).map((node) => ({
     id: sceneNodeId(node),
     axis: layerAxis(node.frame),
@@ -1173,13 +966,13 @@ function buildSubjectSetScene(model: ConstitutionModel): ConstitutionScene {
     ...NODE.graph,
   }));
   // The collection is one layered DAG, not fixed bands: connected items take
-  // different ranks, and dagre orders and routes them. Items with no edges
-  // share a rank, which is the only case where a row is natural.
+  // different ranks, and the layered engine orders and routes them. Items with
+  // no edges share a rank, which is the only case where a row is natural.
   const links: LayeredEdge[] = (model.layerEdges ?? []).map((link) => ({
     source: link.source,
     target: link.target,
   }));
-  const layered = layeredLayout(
+  const layered = await layeredLayout(
     layers.map((node) => ({
       id: node.id,
       width: node.width,
@@ -1201,10 +994,8 @@ function buildSubjectSetScene(model: ConstitutionModel): ConstitutionScene {
       source: link.source,
       target: link.target,
       path,
-      head: edgeHead(path),
     });
   }
-  distributeConnections(edges, positioned, new Set());
 
   // A workflow group is steps, not records: it declares no graph, relation or
   // fulfilment layer, so its DAG carries no frame.
@@ -1266,11 +1057,14 @@ function buildSubjectSetScene(model: ConstitutionModel): ConstitutionScene {
 
 export function buildConstitutionScene(
   model: ConstitutionModel,
-): ConstitutionScene {
-  if (model.subjectSet) return buildSubjectSetScene(model);
-  if (model.subject.kind === "step") return buildWorkflowScene(model);
-  if (model.direction === "contribution") return buildContributionScene(model);
-  return isComponentsSubject(model.subject.kind)
-    ? buildComponentsScene(model)
-    : buildRecordScene(model);
+): Promise<ConstitutionScene> {
+  return model.subjectSet
+    ? buildSubjectSetScene(model)
+    : model.subject.kind === "step"
+      ? buildWorkflowScene(model)
+      : model.direction === "contribution"
+        ? buildContributionScene(model)
+        : isComponentsSubject(model.subject.kind)
+          ? buildComponentsScene(model)
+          : buildRecordScene(model);
 }

@@ -53,7 +53,7 @@ const stageIndex = buildViewerIndex(
 );
 
 describe("constitution through a private stage", () => {
-  it("shows the relations and asset a published relation reads through a stage", () => {
+  it("shows the relations and asset a published relation reads through a stage", async () => {
     const model = constitutionModel(stageIndex, {
       level: "projection",
       component: "defect",
@@ -68,7 +68,7 @@ describe("constitution through a private stage", () => {
     // The private stage is mechanics, not a component.
     expect(JSON.stringify(model.relation)).not.toContain("defect_stage");
 
-    const scene = buildConstitutionScene(model);
+    const scene = await buildConstitutionScene(model);
     expect(scene.nodes.some((entry) => entry.node.name === "surveys")).toBe(
       true,
     );

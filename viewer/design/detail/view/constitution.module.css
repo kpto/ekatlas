@@ -48,6 +48,10 @@
   --frame-color: var(--color-concept-source);
 }
 
+.constitutionArrow {
+  fill: context-stroke;
+}
+
 .constitutionSceneLabel {
   fill: var(--color-faint);
   font-family: var(--font-mono);
