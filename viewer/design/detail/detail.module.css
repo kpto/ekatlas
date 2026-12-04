@@ -1787,7 +1787,7 @@ button.expressionToggle:hover {
   min-height: 0;
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-region) 0 0 var(--space-page);
+  padding: var(--space-region) 0 0;
 }
 
 .bandBodyFull {
@@ -2202,12 +2202,4 @@ button.memberRow:focus-visible {
 
 .coverageItem .coverageReading {
   grid-column: 1 / -1;
-}
-
-/* Without the index rail the page margin stays on the body, so the card carries
-   no extra inset. This follows the base card rule so it wins at narrow widths. */
-@media (max-width: 1180px) {
-  .band {
-    padding: 0;
-  }
 }
