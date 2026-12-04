@@ -54,6 +54,15 @@
     overflow-wrap: anywhere;
   }
 
+  /* A plain-text preview: the full text of a line that truncated. */
+  .text {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-relaxed);
+    overflow-wrap: anywhere;
+  }
+
   .subtitle {
     margin: var(--space-hairline) 0 0;
     color: var(--color-faint);

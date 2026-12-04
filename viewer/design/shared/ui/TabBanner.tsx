@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import type { ConceptKind } from "@/lib/concepts";
 import { ConceptMark } from "./ConceptMark";
+import { useTextPreview } from "./ConceptPreview";
 import { cx } from "@ekatlas/design";
 import styles from "./tabBanner.module.css";
 
@@ -41,6 +42,10 @@ export function TabBanner({
   factsTestId,
   className,
 }: TabBannerProps) {
+  // A string subtitle truncates with an ellipsis; hovering it shows the full
+  // text in the same card a pill uses.
+  const preview = useTextPreview(typeof subtitle === "string" ? subtitle : undefined);
+  const previewable = typeof subtitle === "string";
   return (
     <header className={cx(styles.banner, className)} data-testid={testId}>
       <div className={styles.identity}>
@@ -48,9 +53,31 @@ export function TabBanner({
         <div className={styles.titles}>
           <p className={styles.kicker}>{kicker}</p>
           <h1 className={styles.title}>{title}</h1>
-          {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
+          {subtitle ? (
+            <p
+              className={styles.subtitle}
+              tabIndex={previewable ? 0 : undefined}
+              aria-describedby={preview.describedBy}
+              onMouseEnter={
+                previewable
+                  ? (event) => preview.scheduleOpen(event.currentTarget)
+                  : undefined
+              }
+              onMouseLeave={previewable ? preview.scheduleClose : undefined}
+              onFocus={
+                previewable
+                  ? (event) => preview.open(event.currentTarget)
+                  : undefined
+              }
+              onBlur={previewable ? preview.scheduleClose : undefined}
+            >
+              {subtitle}
+            </p>
+          ) : null}
         </div>
       </div>
+
+      {preview.popup}
 
       {facts.length ? (
         <dl className={styles.overview} data-testid={factsTestId}>

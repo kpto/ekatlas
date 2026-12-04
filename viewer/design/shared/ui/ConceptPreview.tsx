@@ -38,6 +38,11 @@ export interface ConceptPreviewModel {
   kind: string;
   facts: ConceptPreviewFact[];
   meaning?: DesignMeaningValue;
+  /**
+   * A plain-text preview: the card shows only this text and no identity. Used
+   * for a truncated line, such as the detail banner's subtitle.
+   */
+  text?: string;
 }
 
 export interface ConceptPreviewProviderValue {
@@ -78,14 +83,13 @@ const OPEN_DELAY = 350;
 const CLOSE_DELAY = 140;
 
 /**
- * The one hover/focus preview used by pills.
- *
- * The card answers one question — what is this instance? — before the reader
- * commits to opening it. It is grouped into identity, facts and meaning so the
- * preview can be scanned rather than read as a wall of text.
+ * The one hover/focus preview controller, behind pills and plain text alike.
+ * The caller resolves the card's model from the trigger element, so the timing,
+ * placement and dismissal are identical for every preview.
  */
-export function useConceptPreview(target: ConceptTarget) {
-  const provider = useContext(ConceptPreviewContext);
+function usePreviewCard(
+  resolve: (element: HTMLElement) => ConceptPreviewModel | undefined,
+) {
   const [state, setState] = useState<{
     model: ConceptPreviewModel;
     rect: DOMRect;
@@ -160,8 +164,7 @@ export function useConceptPreview(target: ConceptTarget) {
   }, [dismiss, state]);
 
   const open = (element: HTMLElement) => {
-    if (!provider) return;
-    const model = provider.preview(target);
+    const model = resolve(element);
     if (!model) return;
     cancelOpen();
     cancelClose();
@@ -169,7 +172,7 @@ export function useConceptPreview(target: ConceptTarget) {
     setState({ model, rect: element.getBoundingClientRect() });
   };
 
-  /** Open once the pointer has rested on the pill; a leave before then cancels. */
+  /** Open once the pointer has rested on the trigger; a leave before then cancels. */
   const scheduleOpen = (element: HTMLElement) => {
     cancelOpen();
     cancelClose();
@@ -197,6 +200,30 @@ export function useConceptPreview(target: ConceptTarget) {
     describedBy: state ? id : undefined,
     popup,
   };
+}
+
+/**
+ * The one hover/focus preview used by pills.
+ *
+ * The card answers one question — what is this instance? — before the reader
+ * commits to opening it. It is grouped into identity, facts and meaning so the
+ * preview can be scanned rather than read as a wall of text.
+ */
+export function useConceptPreview(target: ConceptTarget) {
+  const provider = useContext(ConceptPreviewContext);
+  return usePreviewCard(() => provider?.preview(target));
+}
+
+/**
+ * The full text of a line that truncates with an ellipsis, shown on hover the
+ * same way a pill previews its concept.
+ */
+export function useTextPreview(text: string | undefined) {
+  return usePreviewCard(() =>
+    text
+      ? { concept: "semantics", name: text, kind: "", facts: [], text }
+      : undefined,
+  );
 }
 
 function ConceptPreviewCard({
@@ -268,7 +295,7 @@ function ConceptPreviewCard({
       ref={cardRef}
       id={id}
       role="tooltip"
-      aria-label={`${model.kind} ${model.name} preview`}
+      aria-label={model.text ? "Full text" : `${model.kind} ${model.name} preview`}
       className={styles.card}
       style={{
         left: position?.left ?? CARD_MARGIN,
@@ -281,34 +308,40 @@ function ConceptPreviewCard({
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
     >
-      <header className={styles.identity}>
-        <ConceptGlyph concept={model.concept} className={styles.mark} />
-        <p className={styles.name}>{model.name}</p>
-      </header>
-      <p className={styles.subtitle}>{model.kind}</p>
+      {model.text ? (
+        <p className={styles.text}>{model.text}</p>
+      ) : (
+        <>
+          <header className={styles.identity}>
+            <ConceptGlyph concept={model.concept} className={styles.mark} />
+            <p className={styles.name}>{model.name}</p>
+          </header>
+          <p className={styles.subtitle}>{model.kind}</p>
 
-      {model.facts.length ? (
-        <dl className={styles.facts}>
-          {model.facts.map((fact) => (
-            <div className={styles.fact} key={fact.label}>
-              <dt>{fact.label}</dt>
-              <dd title={fact.value}>{fact.value}</dd>
+          {model.facts.length ? (
+            <dl className={styles.facts}>
+              {model.facts.map((fact) => (
+                <div className={styles.fact} key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd title={fact.value}>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+
+          {model.meaning && meaningCount(model.meaning) > 0 ? (
+            <div className={styles.meaning}>
+              <DesignMeaning
+                compact
+                claims={model.meaning.claims}
+                limitations={model.meaning.limitations}
+                purpose={model.meaning.purpose}
+                frames={model.meaning.frames}
+              />
             </div>
-          ))}
-        </dl>
-      ) : null}
-
-      {model.meaning && meaningCount(model.meaning) > 0 ? (
-        <div className={styles.meaning}>
-          <DesignMeaning
-            compact
-            claims={model.meaning.claims}
-            limitations={model.meaning.limitations}
-            purpose={model.meaning.purpose}
-            frames={model.meaning.frames}
-          />
-        </div>
-      ) : null}
+          ) : null}
+        </>
+      )}
     </aside>,
     document.body,
   );

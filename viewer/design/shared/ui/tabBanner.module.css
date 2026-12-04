@@ -15,7 +15,8 @@
   .identity {
     display: flex;
     min-width: 0;
-    flex: none;
+    /* The title and subtitle truncate rather than overflow the banner. */
+    flex: 0 1 auto;
     align-items: center;
     gap: var(--space-section);
   }
