@@ -34,6 +34,37 @@ export const DETAIL_SECTION_KINDS = [
 
 export type DetailSectionKind = (typeof DETAIL_SECTION_KINDS)[number];
 
+/**
+ * The canonical order of a detail document's sections, most important to a
+ * reviewer first. Every view follows it, so the same concern leads the same
+ * document kind: what it is for, how it comes to be, then what depends on it.
+ * A section not listed keeps its position after every listed one.
+ */
+export const DETAIL_SECTION_ORDER: DetailSectionKind[] = [
+  "meaning",
+  "constitution",
+  "contribution",
+  "visualiser",
+  "members",
+  "connections",
+  "sources",
+  "bindings",
+  "coverage",
+  "involvedSteps",
+  "branches",
+  "expression",
+  "items",
+  "ports",
+  "payload",
+  "binding",
+];
+
+/** The canonical rank of a section; an unlisted section ranks last. */
+export function sectionRank(kind: DetailSectionKind): number {
+  const rank = DETAIL_SECTION_ORDER.indexOf(kind);
+  return rank === -1 ? DETAIL_SECTION_ORDER.length : rank;
+}
+
 export interface DetailMarkDefinition {
   label: string;
   mark: ReactNode;

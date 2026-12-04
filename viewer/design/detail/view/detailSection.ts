@@ -10,6 +10,42 @@
 
 let pending: string | null = null;
 
+/** The cards of a deck, outermost first, in the order the DOM holds them. */
+export function deckBands(deck: HTMLElement): HTMLElement[] {
+  return Array.from(
+    deck.querySelectorAll<HTMLElement>("[data-detail-band]"),
+  ).filter((band) => !band.parentElement?.closest("[data-detail-band]"));
+}
+
+/**
+ * The card at the deck's leading edge. The deck lays its cards out in the
+ * canonical section order, so the leading card is the one whose left edge is
+ * nearest the deck's left, not the first one in the DOM.
+ */
+export function leadingBand(deck: HTMLElement): HTMLElement | undefined {
+  const deckLeft = deck.getBoundingClientRect().left;
+  const bands = deckBands(deck);
+  let current: HTMLElement | undefined;
+  let bestLeft = -Infinity;
+  for (const band of bands) {
+    const left = band.getBoundingClientRect().left;
+    if (left <= deckLeft + 1 && left > bestLeft) {
+      bestLeft = left;
+      current = band;
+    }
+  }
+  if (current) return current;
+  // Scrolled before the first card: the leftmost one.
+  return bands.reduce<HTMLElement | undefined>(
+    (best, band) =>
+      !best ||
+      band.getBoundingClientRect().left < best.getBoundingClientRect().left
+        ? band
+        : best,
+    undefined,
+  );
+}
+
 /**
  * The section nearest the deck's leading edge in a detail document. `from` is
  * any element inside the document (the clicked pill); the active pane is found
@@ -23,18 +59,7 @@ export function currentDetailSection(from: Element | null): string | null {
       : document.querySelector('[data-testid="editor-pane"][data-active="true"]'));
   const deck = pane?.querySelector<HTMLElement>("[data-detail-deck]");
   if (!deck) return null;
-  const deckLeft = deck.getBoundingClientRect().left;
-  const bands = Array.from(
-    deck.querySelectorAll<HTMLElement>("[data-detail-band]"),
-  ).filter((band) => !band.parentElement?.closest("[data-detail-band]"));
-  // Bands run left to right; the current one is the last whose left edge has
-  // reached the deck's left edge.
-  let current: HTMLElement | undefined;
-  for (const band of bands) {
-    if (band.getBoundingClientRect().left <= deckLeft + 1) current = band;
-    else break;
-  }
-  return (current ?? bands[0])?.dataset.detailSection ?? null;
+  return leadingBand(deck)?.dataset.detailSection ?? null;
 }
 
 /** Carry one section to the next detail document the workbench opens. */

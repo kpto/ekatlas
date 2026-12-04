@@ -6,9 +6,11 @@ import {
   DETAIL_MARK_BOX,
   DETAIL_SECTION_BY_TITLE,
   DETAIL_SECTION_KINDS,
+  DETAIL_SECTION_ORDER,
   DetailMark,
   detailMarks,
   sectionForTitle,
+  sectionRank,
 } from "../detail/view/detailMarks";
 
 const shape = (kind: (typeof DETAIL_SECTION_KINDS)[number]) =>
@@ -75,5 +77,22 @@ describe("detail section marks", () => {
     );
     expect(markup).toContain("color:var(--color-concept-node)");
     expect(markup).toContain("data-detail-mark=\"connections\"");
+  });
+
+  it("orders every section, leading with meaning, constitution, contribution", () => {
+    expect(DETAIL_SECTION_ORDER.slice(0, 3)).toEqual([
+      "meaning",
+      "constitution",
+      "contribution",
+    ]);
+    // Every kind is ranked, so no view can fall back to a stray position.
+    for (const kind of DETAIL_SECTION_KINDS) {
+      expect(DETAIL_SECTION_ORDER).toContain(kind);
+    }
+    expect(sectionRank("meaning")).toBeLessThan(sectionRank("constitution"));
+    expect(sectionRank("constitution")).toBeLessThan(sectionRank("contribution"));
+    expect(sectionRank("contribution")).toBeLessThan(
+      sectionRank("involvedSteps"),
+    );
   });
 });

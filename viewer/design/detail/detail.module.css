@@ -46,6 +46,9 @@
    of leaving the previous card's edge behind it. */
 .deck::after {
   flex: 0 0 calc(var(--space-page) + var(--space-section) + var(--space-region));
+  /* Keep the trailing space after every card, whatever canonical order they
+     take. */
+  order: 999;
   content: "";
 }
 

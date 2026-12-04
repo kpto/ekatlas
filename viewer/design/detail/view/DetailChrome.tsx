@@ -17,12 +17,13 @@ import { concepts } from "@/shared/ui/concepts";
 import {
   DetailMark,
   sectionForTitle,
+  sectionRank,
   type DetailSectionKind,
 } from "./detailMarks";
 import { TabBanner, type TabBannerFact } from "@/shared/ui/TabBanner";
 import { Panel } from "@ekatlas/design";
 import { cx } from "@ekatlas/design";
-import { consumeDetailSection } from "./detailSection";
+import { consumeDetailSection, deckBands, leadingBand } from "./detailSection";
 import styles from "../detail.module.css";
 
 /** The page header's concept, so every section mark takes its colour. */
@@ -113,13 +114,16 @@ function useDetailSections(bodyRef: RefObject<HTMLDivElement | null>) {
       const bands = Array.from(
         body.querySelectorAll<HTMLElement>("[data-detail-band]"),
       ).filter((band) => !band.parentElement?.closest("[data-detail-band]"));
-      const next = bands.map((band) => ({
-        id: band.id,
-        title: band.dataset.detailTitle ?? "",
-        section:
-          (band.dataset.detailSection as DetailSectionKind | undefined) ??
-          "items",
-      }));
+      const next = bands
+        .map((band) => ({
+          id: band.id,
+          title: band.dataset.detailTitle ?? "",
+          section:
+            (band.dataset.detailSection as DetailSectionKind | undefined) ??
+            "items",
+        }))
+        // The rail lists the cards in the canonical order, matching the deck.
+        .sort((a, b) => sectionRank(a.section) - sectionRank(b.section));
       setSections((current) =>
         current.length === next.length &&
         current.every(
@@ -184,16 +188,7 @@ function DetailIndex({
     let frame: number | null = null;
     const update = () => {
       frame = null;
-      const left = deck.getBoundingClientRect().left;
-      const bands = Array.from(
-        deck.querySelectorAll<HTMLElement>("[data-detail-band]"),
-      ).filter((band) => !band.parentElement?.closest("[data-detail-band]"));
-      let current: HTMLElement | undefined;
-      for (const band of bands) {
-        if (band.getBoundingClientRect().left <= left + 1) current = band;
-        else break;
-      }
-      const next = (current ?? bands[0])?.id ?? null;
+      const next = leadingBand(deck)?.id ?? null;
       setCurrentId((previous) => (previous === next ? previous : next));
     };
     const onScroll = () => {
@@ -291,16 +286,20 @@ export function DetailDocument({
     if (!pane || !deck) return;
     const apply = () => {
       if (pane.getAttribute("data-active") !== "true") return;
-      const bands = Array.from(
-        deck.querySelectorAll<HTMLElement>("[data-detail-band]"),
-      ).filter((band) => !band.parentElement?.closest("[data-detail-band]"));
+      const bands = deckBands(deck);
       if (!bands.length) return;
       const requested = consumeDetailSection();
       if (requested === null) return;
-      // The equivalent card when the target has one; its first card otherwise.
+      // The equivalent card when the target has one; otherwise the document's
+      // first card in the canonical order.
+      const rank = (band: HTMLElement) =>
+        sectionRank(
+          (band.dataset.detailSection as DetailSectionKind | undefined) ??
+            "items",
+        );
       const match =
         bands.find((band) => band.dataset.detailSection === requested) ??
-        bands[0];
+        bands.reduce((best, band) => (rank(band) < rank(best) ? band : best));
       if (!match) return;
       // Jump, do not animate: the index rail still eases through scrollCardTo.
       const deckRect = deck.getBoundingClientRect();
@@ -401,6 +400,7 @@ export function DetailBand({
       id={id}
       className={cx(styles.band, fullBleed && styles.bandFullBleed, className)}
       aria-label={question ? `${title}: ${question}` : title}
+      style={{ order: sectionRank(mark) }}
       data-flat
       data-detail-band
       data-detail-title={title}
