@@ -76,6 +76,9 @@ function Box({
   const openPreview = () => {
     if (boxRef.current) preview.open(boxRef.current);
   };
+  const schedulePreview = () => {
+    if (boxRef.current) preview.scheduleOpen(boxRef.current);
+  };
   return (
     <div
       ref={boxRef}
@@ -93,7 +96,7 @@ function Box({
       data-root={root || undefined}
       data-binding={binding || undefined}
       data-current={node.current || undefined}
-      onMouseEnter={openPreview}
+      onMouseEnter={schedulePreview}
       onMouseLeave={preview.scheduleClose}
       onFocus={openPreview}
       onBlur={preview.scheduleClose}

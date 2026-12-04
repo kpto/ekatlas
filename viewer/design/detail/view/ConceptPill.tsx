@@ -130,7 +130,7 @@ export function ConceptPill({
         aria-describedby={describedBy ?? preview.describedBy}
         onMouseEnter={
           showPreview
-            ? (event) => preview.open(event.currentTarget)
+            ? (event) => preview.scheduleOpen(event.currentTarget)
             : undefined
         }
         onMouseLeave={showPreview ? preview.scheduleClose : undefined}

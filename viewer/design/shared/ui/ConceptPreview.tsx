@@ -64,9 +64,17 @@ export function ConceptPreviewProvider({
 /** One preview at a time: opening a pill's preview dismisses the previous one. */
 let activePreviewDismiss: (() => void) | null = null;
 
-const CARD_WIDTH = 380;
-const CARD_MAX_HEIGHT = 420;
+const CARD_WIDTH = 320;
+const CARD_MAX_HEIGHT = 320;
 const CARD_MARGIN = 12;
+/** The gap between the pill and a card placed beside it. */
+const CARD_OFFSET = 12;
+/**
+ * The pointer must rest on a pill this long before its card opens, so a sweep
+ * across the many pills on a page does not throw up previews. Keyboard focus
+ * opens at once, because the reader asked for it.
+ */
+const OPEN_DELAY = 350;
 const CLOSE_DELAY = 140;
 
 /**
@@ -83,8 +91,16 @@ export function useConceptPreview(target: ConceptTarget) {
     rect: DOMRect;
   } | null>(null);
   const closeTimer = useRef<number | null>(null);
+  const openTimer = useRef<number | null>(null);
   const cardRef = useRef<HTMLElement | null>(null);
   const id = `concept-preview-${useId().replace(/:/g, "")}`;
+
+  const cancelOpen = useCallback(() => {
+    if (openTimer.current !== null) {
+      window.clearTimeout(openTimer.current);
+      openTimer.current = null;
+    }
+  }, []);
 
   const cancelClose = useCallback(() => {
     if (closeTimer.current !== null) {
@@ -94,18 +110,23 @@ export function useConceptPreview(target: ConceptTarget) {
   }, []);
 
   const dismiss = useCallback(() => {
+    cancelOpen();
     cancelClose();
     setState(null);
-  }, [cancelClose]);
+  }, [cancelOpen, cancelClose]);
 
   const scheduleClose = useCallback(() => {
+    cancelOpen();
     cancelClose();
     closeTimer.current = window.setTimeout(() => setState(null), CLOSE_DELAY);
-  }, [cancelClose]);
+  }, [cancelOpen, cancelClose]);
 
   useEffect(() => {
-    return () => cancelClose();
-  }, [cancelClose]);
+    return () => {
+      cancelOpen();
+      cancelClose();
+    };
+  }, [cancelOpen, cancelClose]);
 
   useEffect(() => {
     if (!state) return;
@@ -142,9 +163,17 @@ export function useConceptPreview(target: ConceptTarget) {
     if (!provider) return;
     const model = provider.preview(target);
     if (!model) return;
-    activePreviewDismiss?.();
+    cancelOpen();
     cancelClose();
+    activePreviewDismiss?.();
     setState({ model, rect: element.getBoundingClientRect() });
+  };
+
+  /** Open once the pointer has rested on the pill; a leave before then cancels. */
+  const scheduleOpen = (element: HTMLElement) => {
+    cancelOpen();
+    cancelClose();
+    openTimer.current = window.setTimeout(() => open(element), OPEN_DELAY);
   };
 
   const popup =
@@ -161,6 +190,7 @@ export function useConceptPreview(target: ConceptTarget) {
 
   return {
     open,
+    scheduleOpen,
     cancelClose,
     scheduleClose,
     dismiss,
@@ -185,26 +215,53 @@ function ConceptPreviewCard({
   onLeave(): void;
 }) {
   const width = Math.min(CARD_WIDTH, window.innerWidth - CARD_MARGIN * 2);
-  const left = Math.min(
-    Math.max(CARD_MARGIN, rect.left),
-    Math.max(CARD_MARGIN, window.innerWidth - width - CARD_MARGIN),
-  );
   // Place the card from its measured height, not its maximum height, so a
-  // short preview sits next to its pill instead of jumping to the top.
-  const [top, setTop] = useState<number | null>(null);
+  // short preview sits beside its pill instead of jumping to the viewport edge.
+  const [position, setPosition] = useState<{ left: number; top: number } | null>(
+    null,
+  );
 
   useLayoutEffect(() => {
     const element = cardRef.current;
     if (!element) return;
     const height = element.offsetHeight;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const clampTop = (value: number) =>
+      Math.min(
+        Math.max(CARD_MARGIN, value),
+        Math.max(CARD_MARGIN, viewportHeight - height - CARD_MARGIN),
+      );
+    // A card beside its pill never covers the pill, its row or its neighbours.
+    // Prefer the right, then the left, and fall back to below or above only
+    // when neither side has room.
+    if (rect.right + CARD_OFFSET + width + CARD_MARGIN <= viewportWidth) {
+      setPosition({
+        left: rect.right + CARD_OFFSET,
+        top: clampTop(rect.top + rect.height / 2 - height / 2),
+      });
+      return;
+    }
+    if (rect.left - CARD_OFFSET - width - CARD_MARGIN >= 0) {
+      setPosition({
+        left: rect.left - width - CARD_OFFSET,
+        top: clampTop(rect.top + rect.height / 2 - height / 2),
+      });
+      return;
+    }
+    const left = Math.min(
+      Math.max(CARD_MARGIN, rect.left),
+      Math.max(CARD_MARGIN, viewportWidth - width - CARD_MARGIN),
+    );
     const fitsBelow =
-      rect.bottom + 8 + height <= window.innerHeight - CARD_MARGIN;
-    setTop(
-      fitsBelow
+      rect.bottom + 8 + height <= viewportHeight - CARD_MARGIN;
+    setPosition({
+      left,
+      top: fitsBelow
         ? rect.bottom + 8
         : Math.max(CARD_MARGIN, rect.top - height - 8),
-    );
-  }, [cardRef, model, rect]);
+    });
+  }, [cardRef, model, rect, width]);
 
   return createPortal(
     <aside
@@ -214,10 +271,10 @@ function ConceptPreviewCard({
       aria-label={`${model.kind} ${model.name} preview`}
       className={styles.card}
       style={{
-        left,
-        top: top ?? CARD_MARGIN,
+        left: position?.left ?? CARD_MARGIN,
+        top: position?.top ?? CARD_MARGIN,
         width,
-        visibility: top === null ? "hidden" : undefined,
+        visibility: position === null ? "hidden" : undefined,
       }}
       data-testid="concept-preview"
       data-concept={model.concept}

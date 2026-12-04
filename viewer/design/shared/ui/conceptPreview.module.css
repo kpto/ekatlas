@@ -8,7 +8,7 @@
     z-index: var(--z-tooltip);
     display: flex;
     min-width: 0;
-    max-height: min(420px, calc(100vh - 24px));
+    max-height: min(320px, calc(100vh - 24px));
     flex-direction: column;
     overflow: auto;
     overscroll-behavior: contain;
