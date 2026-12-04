@@ -13,7 +13,7 @@ import { useMemo, type JSX } from "react";
 
 import { effectiveLicenseForGraph } from "@/proof/license";
 import { DesignMeaning } from "@/shared/design/DesignMeaning";
-import { graphMeaning, meaningCount } from "@/shared/design/meaning";
+import { graphMeaning } from "@/shared/design/meaning";
 import {
   activeDocument,
   documentSelection,
@@ -22,6 +22,7 @@ import {
 import {
   DetailBand,
   DetailDocument,
+  OverviewBand,
   type DetailFact,
 } from "./view/DetailChrome";
 import { InvolvedSteps } from "./view/InvolvedSteps";
@@ -36,13 +37,11 @@ export function GraphEditor(props: WorkspaceProps): JSX.Element {
   const meaning = useMemo(() => graphMeaning(index), [index]);
   const license = useMemo(() => effectiveLicenseForGraph(index), [index]);
   const abstract = index.topologyNodes.filter((node) => node.abstract).length;
-  const meaningTotal = meaningCount(meaning);
 
   const facts: DetailFact[] = [
     { label: "Nodes", value: `${index.topologyNodes.length}` },
     { label: "Abstract", value: `${abstract}` },
     { label: "Relations", value: `${index.topologyEdges.length}` },
-    { label: "Meaning", value: `${meaningTotal}` },
     {
       label: "License",
       value: license.value,
@@ -89,7 +88,7 @@ export function GraphEditor(props: WorkspaceProps): JSX.Element {
       concept="graph"
       kicker="Graph"
       title={name}
-      facts={facts}
+      subtitle={meaning.purpose}
     >
       <DetailBand
         title="Visualiser"
@@ -103,21 +102,15 @@ export function GraphEditor(props: WorkspaceProps): JSX.Element {
         <TopologyEditor {...props} embedded />
       </DetailBand>
 
-      {meaningTotal > 0 ? (
-        <DetailBand
-          title="Meaning"
-          question="What is this graph for, and what does it exclude?"
-          testId="graph-meaning"
-        >
-          <DesignMeaning
-            purpose={meaning.purpose}
-            claims={meaning.claims}
-            limitations={meaning.limitations}
-            frames={meaning.frames}
-            emptyText="No graph purpose is attached."
-          />
-        </DetailBand>
-      ) : null}
+      <OverviewBand facts={facts}>
+        <DesignMeaning
+          purpose={meaning.purpose}
+          claims={meaning.claims}
+          limitations={meaning.limitations}
+          frames={meaning.frames}
+          emptyText="No graph purpose is attached."
+        />
+      </OverviewBand>
 
       <DetailBand
         title="Coverage"

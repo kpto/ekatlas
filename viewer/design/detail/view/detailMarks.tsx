@@ -79,7 +79,7 @@ export const DETAIL_MARK_BOX = "2.35 2.35 19.3 19.3";
 export const DETAIL_SECTION_BY_TITLE: Record<string, DetailSectionKind> = {
   Constitution: "constitution",
   Visualiser: "visualiser",
-  Meaning: "meaning",
+  Overview: "meaning",
   Contribution: "contribution",
   Properties: "members",
   Fields: "members",
@@ -135,7 +135,7 @@ export const detailMarks: Record<DetailSectionKind, DetailMarkDefinition> = {
     ),
   },
   meaning: {
-    label: "Meaning",
+    label: "Overview",
     box: DETAIL_MARK_BOX,
     mark: (
       <>

@@ -11,7 +11,7 @@ import { RotateCcw, Search } from "lucide-react";
 
 import type { StepId, ViewerIndex, WorkflowStep } from "@/lib/types";
 import { stepKey } from "@/lib/indexes";
-import { DetailBand, DetailDocument } from "@/detail/view/DetailChrome";
+import { DetailBand, DetailDocument, OverviewBand } from "@/detail/view/DetailChrome";
 import { Constitution } from "@/detail/view/Constitution";
 import { stepBoundaryModel } from "@/detail/model/constitution";
 import { ContextMenu } from "@/shared/ui/ContextMenu";
@@ -286,22 +286,24 @@ function StepDetail({
       concept="step"
       kicker={`Step · ${step.id[0]}`}
       title={step.id[1]}
-      facts={[
-        { label: "Step id", value: formatStepId(step.id) },
-        { label: "Component", value: step.id[0] },
-        {
-          label: "Instruction",
-          value: step.instruction.kind?.join(":") ?? "unknown",
-        },
-        { label: "Bindings", value: `${bindings.length}` },
-        {
-          label: "Ports",
-          value: `${step.inputs?.length ?? 0} in · ${
-            step.outputs?.length ?? 0
-          } out`,
-        },
-      ]}
     >
+      <OverviewBand
+        facts={[
+          { label: "Step id", value: formatStepId(step.id) },
+          { label: "Component", value: step.id[0] },
+          {
+            label: "Instruction",
+            value: step.instruction.kind?.join(":") ?? "unknown",
+          },
+          { label: "Bindings", value: `${bindings.length}` },
+          {
+            label: "Ports",
+            value: `${step.inputs?.length ?? 0} in · ${
+              step.outputs?.length ?? 0
+            } out`,
+          },
+        ]}
+      />
 
 
       <DetailBand

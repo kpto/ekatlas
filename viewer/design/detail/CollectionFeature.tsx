@@ -113,7 +113,6 @@ export function CollectionEditor(props: WorkspaceProps) {
       kicker={model.kicker}
       title={model.title}
       subtitle={model.subtitle}
-      facts={model.facts}
     >
       {model.id === "workflow" ? (
         <DetailBand

@@ -20,7 +20,7 @@ import {
   sectionRank,
   type DetailSectionKind,
 } from "./detailMarks";
-import { TabBanner, type TabBannerFact } from "@/shared/ui/TabBanner";
+import { TabBanner } from "@/shared/ui/TabBanner";
 import { Panel } from "@ekatlas/design";
 import { cx } from "@ekatlas/design";
 import { consumeDetailSection, deckBands, leadingBand } from "./detailSection";
@@ -249,7 +249,6 @@ export interface DetailDocumentProps {
   kicker: string;
   title: string;
   subtitle?: ReactNode;
-  facts?: TabBannerFact[];
   testId?: string;
   children: ReactNode;
 }
@@ -264,7 +263,6 @@ export function DetailDocument({
   kicker,
   title,
   subtitle,
-  facts,
   testId,
   children,
 }: DetailDocumentProps) {
@@ -338,7 +336,6 @@ export function DetailDocument({
           kicker={kicker}
           title={title}
           subtitle={subtitle}
-          facts={facts}
         />
         <div className={styles.body}>
           <DetailIndex sections={sections} deckRef={bodyRef} />
@@ -447,6 +444,47 @@ export interface DetailFact {
 }
 
 /** One fact grid for every identity strip. */
+export function DetailFacts({ facts }: { facts: DetailFact[] }) {
+  return (
+    <dl className={styles.facts}>
+      {facts.map((fact) => (
+        <div className={styles.fact} key={fact.label}>
+          <dt className={styles.factLabel}>{fact.label}</dt>
+          <dd
+            className={styles.factValue}
+            title={fact.title}
+            data-honest={fact.absent ? "absent" : undefined}
+            data-wrap={fact.wrap ? "true" : undefined}
+          >
+            {fact.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * The Overview card: what a subject is and what it argues. It carries the
+ * identity properties the header once held, then the meaning.
+ */
+export function OverviewBand({
+  facts,
+  children,
+}: {
+  facts: DetailFact[];
+  children?: ReactNode;
+}) {
+  return (
+    <DetailBand
+      title="Overview"
+      question="What is this, what is it for, and what does it exclude?"
+    >
+      {facts.length ? <DetailFacts facts={facts} /> : null}
+      {children}
+    </DetailBand>
+  );
+}
 
 export interface MemberRow {
   key: string;

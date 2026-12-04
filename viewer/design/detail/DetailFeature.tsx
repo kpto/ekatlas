@@ -63,6 +63,7 @@ import {
   DetailDocument,
   DetailEmptyState,
   MemberTable,
+  OverviewBand,
   type DetailFact,
   type MemberRow,
 } from "./view/DetailChrome";
@@ -102,7 +103,6 @@ import {
   type DesignMeaningValue,
 } from "@/shared/design/meaning";
 import styles from "./detail.module.css";
-import { profileSummary } from "@/lib/summary";
 
 // ---------------------------------------------------------------------------
 // Selection plumbing
@@ -2000,17 +2000,8 @@ function SubjectDetailEditor(props: WorkspaceProps) {
   // A Meaning card exists only when the subject states a meaning. A subject
   // with no purpose, claim or limitation has no Meaning card, rather than a
   // card that only says the section does not apply.
-  const hasMeaning =
-    Boolean(meaning.purpose) ||
-    meaning.claims.length > 0 ||
-    meaning.limitations.length > 0 ||
-    (meaning.frames?.length ?? 0) > 0;
-  const meaningSection = hasMeaning ? (
-    <DetailBand
-      title="Meaning"
-      question="What is this for, and what does it exclude?"
-      testId="detail-meaning"
-    >
+  const overviewSection = (
+    <OverviewBand facts={facts}>
       <DesignMeaning
         claims={meaning.claims}
         limitations={meaning.limitations}
@@ -2018,8 +2009,8 @@ function SubjectDetailEditor(props: WorkspaceProps) {
         frames={meaning.frames}
         emptyText="Meaning omitted for this subject."
       />
-    </DetailBand>
-  ) : null;
+    </OverviewBand>
+  );
   const kindSection = (
     <>
       {model.level === "property" ? (
@@ -2057,15 +2048,10 @@ function SubjectDetailEditor(props: WorkspaceProps) {
       }
       kicker={model.level}
       title={levelTitle(model)}
-      subtitle={
-        model.component?.description ??
-        model.abstract?.description ??
-        profileSummary(model.asset?.profile)
-      }
-      facts={facts}
+      subtitle={meaning.purpose}
     >
       {model.level === "asset" ? null : constitutionSection}
-      {meaningSection}
+      {overviewSection}
       {contributionSection}
       {kindSection}
       {bindingsSection}

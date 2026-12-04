@@ -32,6 +32,7 @@ import {
   DetailBand,
   DetailDocument,
   DetailEmptyState,
+  OverviewBand,
   type DetailFact,
 } from "./view/DetailChrome";
 import {
@@ -194,11 +195,6 @@ export function BindingEditor(props: WorkspaceProps) {
   const meaning = attachedMeaning(
     binding.binding.meaning ?? binding.binding.semantics,
   );
-  const hasMeaning =
-    Boolean(meaning.purpose) ||
-    meaning.claims.length > 0 ||
-    meaning.limitations.length > 0 ||
-    (meaning.frames?.length ?? 0) > 0;
   const chains = bindingExpressionChains(binding);
   const rows = bindingWorkflowRows(index, binding);
   const relations = relationNamesFromRowSource(binding.binding.rows);
@@ -256,8 +252,7 @@ export function BindingEditor(props: WorkspaceProps) {
       concept="binding"
       kicker="Binding"
       title={title}
-      subtitle={binding.binding.mode}
-      facts={facts}
+      subtitle={meaning.purpose}
     >
       {constitution ? (
         <DetailBand
@@ -273,18 +268,12 @@ export function BindingEditor(props: WorkspaceProps) {
         <ContributionSection model={contribution} />
       ) : null}
 
-      {hasMeaning ? (
-        <DetailBand
-          title="Meaning"
-          question="What does this binding fulfil, and what does it exclude?"
-          testId="binding-meaning"
-        >
-          <DesignMeaning
-            {...meaning}
-            emptyText="Meaning omitted for this binding."
-          />
-        </DetailBand>
-      ) : null}
+      <OverviewBand facts={facts}>
+        <DesignMeaning
+          {...meaning}
+          emptyText="Meaning omitted for this binding."
+        />
+      </OverviewBand>
 
       {chains.length ? (
         <ExpressionTree

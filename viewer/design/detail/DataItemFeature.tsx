@@ -26,6 +26,7 @@ import {
   DetailBand,
   DetailDocument,
   MemberTable,
+  OverviewBand,
   type DetailFact,
   type MemberRow,
 } from "./view/DetailChrome";
@@ -127,24 +128,14 @@ export function DataItemEditor(props: WorkspaceProps) {
       <Constitution model={constitution} />
     </DetailBand>
   );
-  const hasMeaning =
-    Boolean(meaning.purpose) ||
-    meaning.claims.length > 0 ||
-    meaning.limitations.length > 0 ||
-    (meaning.frames?.length ?? 0) > 0;
-  const meaningSection = hasMeaning ? (
-      <DetailBand
-        title="Meaning"
-        question="What is this for, and what does it exclude?"
-        testId="detail-meaning"
-      >
-        <DesignMeaning
-          {...meaning}
-          emptyText="Meaning omitted for this declaration."
-        />
-      </DetailBand>
-
-  ) : null;
+  const overviewSection = (
+    <OverviewBand facts={facts}>
+      <DesignMeaning
+        {...meaning}
+        emptyText="Meaning omitted for this declaration."
+      />
+    </OverviewBand>
+  );
   const membersSection = (
       <DetailBand
         title="Fields"
@@ -172,11 +163,10 @@ export function DataItemEditor(props: WorkspaceProps) {
       concept={concept}
       kicker={kind === "relation" ? "Source relation" : "Derived relation"}
       title={model.name || (kind === "relation" ? "Source relation" : "Derived relation")}
-      subtitle={model.description}
-      facts={facts}
+      subtitle={meaning.purpose}
     >
       {constitutionSection}
-      {meaningSection}
+      {overviewSection}
       {membersSection}
       {contributionSection}
       <InvolvedSteps index={index} selection={selection} />
