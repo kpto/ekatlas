@@ -216,11 +216,12 @@ export function useConceptPreview(target: ConceptTarget) {
 
 /**
  * The full text of a line that truncates with an ellipsis, shown on hover the
- * same way a pill previews its concept.
+ * same way a pill previews its concept. The card opens only when the line
+ * actually overflows, so a value that already fits shows no popup.
  */
 export function useTextPreview(text: string | undefined) {
-  return usePreviewCard(() =>
-    text
+  return usePreviewCard((element) =>
+    text && element.scrollWidth > element.clientWidth
       ? { concept: "semantics", name: text, kind: "", facts: [], text }
       : undefined,
   );

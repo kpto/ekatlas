@@ -21,6 +21,7 @@ import {
   type DetailSectionKind,
 } from "./detailMarks";
 import { TabBanner } from "@/shared/ui/TabBanner";
+import { useTextPreview } from "@/shared/ui/ConceptPreview";
 import { Panel } from "@ekatlas/design";
 import { cx } from "@ekatlas/design";
 import { consumeDetailSection, deckBands, leadingBand } from "./detailSection";
@@ -450,17 +451,39 @@ export function DetailFacts({ facts }: { facts: DetailFact[] }) {
       {facts.map((fact) => (
         <div className={styles.fact} key={fact.label}>
           <dt className={styles.factLabel}>{fact.label}</dt>
-          <dd
-            className={styles.factValue}
-            title={fact.title}
-            data-honest={fact.absent ? "absent" : undefined}
-            data-wrap={fact.wrap ? "true" : undefined}
-          >
-            {fact.value}
-          </dd>
+          <FactValue fact={fact} />
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * One property value. A string that truncates with an ellipsis previews its
+ * full text on hover, the same card a pill uses; a value the source states as
+ * an element, such as a pill, previews itself.
+ */
+function FactValue({ fact }: { fact: DetailFact }) {
+  const text = typeof fact.value === "string" ? fact.value : undefined;
+  const preview = useTextPreview(text);
+  return (
+    <dd
+      className={styles.factValue}
+      title={fact.title}
+      data-honest={fact.absent ? "absent" : undefined}
+      data-wrap={fact.wrap ? "true" : undefined}
+      tabIndex={text ? 0 : undefined}
+      aria-describedby={preview.describedBy}
+      onMouseEnter={
+        text ? (event) => preview.scheduleOpen(event.currentTarget) : undefined
+      }
+      onMouseLeave={text ? preview.scheduleClose : undefined}
+      onFocus={text ? (event) => preview.open(event.currentTarget) : undefined}
+      onBlur={text ? preview.scheduleClose : undefined}
+    >
+      {fact.value}
+      {preview.popup}
+    </dd>
   );
 }
 
